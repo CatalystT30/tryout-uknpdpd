@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Visite — Try Out CBT · Dokter Muda</title>
-  <!-- Favicon SVG EKG V Visite -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A2A3A'/%3E%3Cpath d='M10 34h10l5-14 7 26 9-28 5 16h8' fill='none' stroke='%237FD1C0' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,117 +15,78 @@
       background-color: #f8fafc;
       color: #0A2A3A;
     }
-
-    /* Pola halus latar hero */
     .hero-grid-bg {
       background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
       background-size: 24px 24px;
     }
-
-    /* Wadah Fullscreen Portal CBT (menyembunyikan banner Google Apps Script) */
-    #portal-shell {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: #f8fafc;
-      overflow: hidden;
-      display: none;
+    .pkg-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    #portal-shell.active {
-      display: block;
-    }
-   #cbt-iframe {
-      position: absolute;
-      top: -25px;
-      left: 0;
-      width: 121.95%;
-      height: calc(121.95% + 25px);
-      border: none;
-      transform: scale(0.82);
-      transform-origin: top left;
-    }
-    @media (max-width: 640px) {
-      #cbt-iframe {
-        top: -44px;
-        width: 100%;
-        height: calc(100% + 44px);
-        transform: none;
-      }
-    }
-
-    /* Transisi kartu produk */
-    .product-card {
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-    }
-    .product-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 32px -12px rgba(10, 42, 58, 0.16);
+    .pkg-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -10px rgba(10, 42, 58, 0.14);
       border-color: #1C8C7A;
     }
+    /* Custom scrollbar ringan */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
 <body class="antialiased selection:bg-[#1C8C7A] selection:text-white">
 
-  <!-- ==================== PORTAL CBT FULLSCREEN (IFRAME) ==================== -->
-  <div id="portal-shell" aria-hidden="true">
-    <!-- Loading awal saat iframe pertama kali dimuat -->
-    <div id="portal-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-[#f8fafc] z-10">
-      <div class="w-11 h-11 border-4 border-[#EAF0F3] border-t-[#1C8C7A] rounded-full animate-spin mb-3"></div>
-      <p class="text-sm font-bold text-[#0A2A3A]">Membuka Portal Visite CBT...</p>
-      <p class="text-xs text-slate-500 mt-1">Menghubungkan ke server soal &amp; token</p>
-    </div>
+  <!-- =====================================================================
+       KONFIGURASI API GOOGLE APPS SCRIPT (WAJIB ISI URL /exec ANDA)
+       ===================================================================== -->
+  <script>
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzBHZV6HnyZZUKDpLA8u2At-Uq8p_W64zdt0cdWSZJdggml-DbQndXkAAyJRbi_YagC/exec";
+  </script>
 
-    <!-- GANTI URL DI BAWAH INI DENGAN LINK /exec GOOGLE APPS SCRIPT ANDA -->
-    <iframe
-      id="cbt-iframe"
-      data-src="https://script.google.com/macros/s/AKfycbzBHZV6HnyZZUKDpLA8u2At-Uq8p_W64zdt0cdWSZJdggml-DbQndXkAAyJRbi_YagC/exec"
-      allow="clipboard-read; clipboard-write"
-      onload="hidePortalLoader()"
-    ></iframe>
+  <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
+  <div id="global-toast" class="fixed bottom-5 right-5 z-[100] hidden max-w-sm bg-[#0A2A3A] text-white px-4 py-3 rounded-2xl shadow-xl border border-[#1C8C7A]/40 text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-[#7FD1C0] shrink-0"></span>
+    <span id="global-toast-text">Notifikasi</span>
   </div>
 
-  <!-- ==================== LANDING PAGE UTAMA VISITE ==================== -->
-  <div id="landing-shell">
-
-    <!-- 1. STICKY NAVBAR DENGAN LOGO VISITE -->
+  <!-- =====================================================================
+       VIEW 1: LANDING PAGE VISITE (TAMPIL SAAT BELUM MASUK PORTAL)
+       ===================================================================== -->
+  <div id="view-landing">
+    <!-- Sticky Navbar Landing -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-4">
-        <!-- Brand Logo Visite (Vektor EKG V + Wordmark) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
         <a href="#beranda" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#0A2A3A] border border-[#1C8C7A]/40 flex items-center justify-center shadow-sm group-hover:bg-[#113b50] transition shrink-0">
-            <!-- Jika punya file logo-visite.png di GitHub, hapus SVG di bawah dan pakai: <img src="logo-visite.png" alt="Logo Visite" class="w-7 h-7 object-contain" /> -->
-            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <div class="w-10 h-10 rounded-2xl bg-[#0A2A3A] border border-[#1C8C7A]/40 flex items-center justify-center shadow-sm group-hover:bg-[#113b50] transition shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
               <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="#7FD1C0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
               <circle cx="32" cy="19" r="2" fill="#1C8C7A" />
             </svg>
           </div>
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="font-extrabold text-xl sm:text-[22px] text-[#0A2A3A] leading-none tracking-tight">Visite</span>
+              <span class="font-extrabold text-xl text-[#0A2A3A] leading-none tracking-tight">Visite</span>
               <span class="w-1.5 h-1.5 rounded-full bg-[#1C8C7A]"></span>
             </div>
-            <div class="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#1C8C7A] mt-1">
+            <div class="text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-[#1C8C7A] mt-1">
               TRY OUT CBT &middot; DOKTER MUDA
             </div>
           </div>
         </a>
 
-        <!-- Desktop Navigation -->
         <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
           <a href="#beranda" class="hover:text-[#1C8C7A] transition">Beranda</a>
           <a href="#produk" class="hover:text-[#1C8C7A] transition">Produk &amp; Paket</a>
           <a href="#fitur" class="hover:text-[#1C8C7A] transition">Fitur CBT</a>
-          <a href="#cara-kerja" class="hover:text-[#1C8C7A] transition">Alur Ujian</a>
           <a href="#faq" class="hover:text-[#1C8C7A] transition">FAQ</a>
         </nav>
 
-        <!-- Action Buttons -->
         <div class="flex items-center gap-2.5">
-          <button type="button" onclick="openPortal()"
+          <button type="button" onclick="handleEnterPortal('login')"
             class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-[#EAF0F3]/60 text-[#0A2A3A] font-bold text-xs sm:text-sm transition cursor-pointer">
             Masuk Akun
           </button>
-          <button type="button" onclick="openPortal()"
+          <button type="button" onclick="handleEnterPortal('register')"
             class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
             <span>Mulai Try Out</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,18 +97,15 @@
       </div>
     </header>
 
-    <!-- 2. HERO SECTION -->
+    <!-- Hero Section -->
     <section id="beranda" class="relative overflow-hidden bg-gradient-to-b from-white via-[#EAF0F3]/55 to-[#f8fafc] pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-slate-200/70">
       <div class="absolute inset-0 hero-grid-bg opacity-45 pointer-events-none"></div>
-
       <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          
-          <!-- Kolom Kiri: Headline & CTA -->
           <div class="lg:col-span-7 text-center lg:text-left">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1C8C7A]/10 border border-[#1C8C7A]/20 text-[#0A2A3A] text-xs font-bold mb-5">
               <span class="w-2 h-2 rounded-full bg-[#1C8C7A] animate-pulse"></span>
-              <span>Visite &bull; Try Out CBT Dokter Muda</span>
+              <span>Visite &bull; Satu visite soal setiap hari</span>
             </div>
 
             <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#0A2A3A] tracking-tight leading-[1.16] mb-5">
@@ -156,33 +113,31 @@
             </h1>
 
             <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
-              Uji kesiapan menghadapi UKMPPD dan ujian blok klinis bersama <strong>Visite</strong> menggunakan sistem CBT responsif yang dilengkapi <strong>104 Referensi Nilai Normal Lab</strong>, <strong>Kalkulator Ilmiah</strong>, dan <strong>Pembahasan Lengkap</strong> langsung setelah selesai.
+              Persiapkan diri menghadapi UKMPPD dan ujian blok klinis bersama <strong>Visite</strong> menggunakan sistem CBT responsif yang dilengkapi <strong>Nilai Normal Lab</strong>, <strong>Kalkulator Ilmiah</strong>, dan <strong>Pembahasan Lengkap</strong>.
             </p>
 
             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
-              <button type="button" onclick="openPortal()"
+              <button type="button" onclick="handleEnterPortal('login')"
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#0A2A3A]/20 transition cursor-pointer">
                 <span>Masuk Portal Visite</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </button>
-
               <a href="#produk"
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white hover:bg-[#EAF0F3]/60 text-[#0A2A3A] border border-slate-200 font-bold text-sm sm:text-base shadow-sm transition">
                 <span>Lihat Katalog Paket</span>
               </a>
             </div>
 
-            <!-- Baris Statistik Ringkas -->
             <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 mt-10 pt-8 border-t border-slate-200/80 text-left">
               <div>
                 <div class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A]">9+ Paket</div>
                 <div class="text-xs font-medium text-slate-500 mt-0.5">Try Out &amp; Drill Sistem</div>
               </div>
               <div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#1C8C7A]">104 Lab</div>
-                <div class="text-xs font-medium text-slate-500 mt-0.5">Nilai Normal Terintegrasi</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-[#1C8C7A]">Lab &amp; Calc</div>
+                <div class="text-xs font-medium text-slate-500 mt-0.5">Alat Bantu Terintegrasi</div>
               </div>
               <div>
                 <div class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A]">Instan</div>
@@ -191,32 +146,27 @@
             </div>
           </div>
 
-          <!-- Kolom Kanan: Kartu Pratinjau Antarmuka Ujian Visite -->
+          <!-- Kartu Pratinjau Simulasi -->
           <div class="lg:col-span-5">
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/60 overflow-hidden">
-              <!-- Top bar mockup -->
               <div class="bg-[#0A2A3A] px-5 py-3.5 flex items-center justify-between text-white">
                 <div class="flex items-center gap-2">
                   <svg class="w-4 h-4 text-[#7FD1C0]" viewBox="0 0 36 36" fill="none">
                     <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                   <span class="text-xs font-extrabold tracking-wide text-white">Visite CBT</span>
-                  <span class="text-[11px] text-[#7FD1C0] hidden sm:inline">&bull; Simulasi Aktif</span>
+                  <span class="text-[11px] text-[#7FD1C0]">&bull; Simulasi Aktif</span>
                 </div>
                 <span class="font-mono text-xs font-bold bg-[#1C8C7A]/40 text-[#7FD1C0] border border-[#7FD1C0]/30 px-2.5 py-1 rounded-lg">02:28:40</span>
               </div>
-
-              <!-- Isi simulasi vignette singkat -->
               <div class="p-5 sm:p-6">
                 <div class="flex items-center justify-between mb-3">
                   <span class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A] bg-[#EAF0F3] px-2.5 py-1 rounded-lg">Soal No. 14 &bull; Kardiologi</span>
                   <span class="text-[11px] font-bold text-[#1C8C7A] bg-[#1C8C7A]/10 px-2.5 py-1 rounded-lg">Alat Bantu Aktif</span>
                 </div>
-
                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">
-                  Seorang laki-laki usia 58 tahun datang ke IGD dengan nyeri dada kiri menjalar ke lengan kiri sejak 2 jam lalu. Pemeriksaan Troponin I meningkat dan EKG menunjukkan elevasi segmen ST pada sadapan V1–V4...
+                  Seorang laki-laki usia 58 tahun datang ke IGD dengan nyeri dada kiri menjalar ke lengan kiri sejak 2 jam lalu. Troponin I meningkat dan EKG menunjukkan elevasi segmen ST pada sadapan V1–V4...
                 </p>
-
                 <div class="space-y-2 mb-5 text-xs font-semibold">
                   <div class="p-2.5 rounded-xl border border-slate-200 text-slate-600">A. Angina Pektoris Stabil</div>
                   <div class="p-2.5 rounded-xl border-2 border-[#1C8C7A] bg-[#1C8C7A]/10 text-[#0A2A3A] flex items-center justify-between">
@@ -225,8 +175,6 @@
                   </div>
                   <div class="p-2.5 rounded-xl border border-slate-200 text-slate-600">C. Perikarditis Akut</div>
                 </div>
-
-                <!-- Mini Badges Tools -->
                 <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100">
                   <div class="flex items-center gap-2 bg-[#EAF0F3]/60 px-3 py-2 rounded-xl border border-slate-200/80">
                     <span class="w-2 h-2 rounded-full bg-[#1C8C7A]"></span>
@@ -240,14 +188,12 @@
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </section>
 
-    <!-- 3. KATALOG PRODUK & PAKET (#produk — Gaya oneshot.id/#produk) -->
+    <!-- Katalog Produk Landing (#produk) -->
     <section id="produk" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <!-- Header Section -->
       <div class="text-center max-w-2xl mx-auto mb-10">
         <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A] bg-[#1C8C7A]/10 px-3.5 py-1 rounded-full mb-3">
           Katalog Paket Visite
@@ -260,31 +206,29 @@
         </p>
       </div>
 
-      <!-- Tab Filter Kategori Produk -->
-      <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-10" id="product-filter-bar">
-        <button type="button" data-filter="all" onclick="filterProducts('all')"
-          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer">
+      <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-10">
+        <button type="button" data-filter="all" onclick="filterLandingProducts('all')"
+          class="l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer">
           Semua Produk (10)
         </button>
-        <button type="button" data-filter="master" onclick="filterProducts('master')"
-          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
+        <button type="button" data-filter="master" onclick="filterLandingProducts('master')"
+          class="l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
           Master Pass (30 Hari)
         </button>
-        <button type="button" data-filter="tryout" onclick="filterProducts('tryout')"
-          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
+        <button type="button" data-filter="tryout" onclick="filterLandingProducts('tryout')"
+          class="l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
           Try Out Lengkap (150–200 Soal)
         </button>
-        <button type="button" data-filter="drill" onclick="filterProducts('drill')"
-          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
+        <button type="button" data-filter="drill" onclick="filterLandingProducts('drill')"
+          class="l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
           Drill Per Sistem (50 Soal)
         </button>
       </div>
 
-      <!-- Grid Kartu Produk -->
-      <div id="product-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="landing-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- 4. FITUR UNGGULAN CBT (#fitur) -->
+    <!-- Fitur Unggulan (#fitur) -->
     <section id="fitur" class="py-16 sm:py-20 bg-white border-y border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-12">
@@ -294,165 +238,66 @@
           <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mb-3">
             Dirancang Khusus untuk Dokter Muda
           </h2>
-          <p class="text-sm text-slate-600">
-            Semua alat bantu klinis yang dibutuhkan saat mengerjakan soal tersedia dalam satu layar tanpa perlu berpindah aplikasi.
-          </p>
+          <p class="text-sm text-slate-600">Semua alat bantu klinis tersedia langsung di layar ujian tanpa berpindah tab.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
-            <div class="w-11 h-11 rounded-2xl bg-[#0A2A3A] text-[#7FD1C0] flex items-center justify-center mb-4">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
+            <div class="w-11 h-11 rounded-2xl bg-[#0A2A3A] text-[#7FD1C0] flex items-center justify-center mb-4 font-extrabold">01</div>
             <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Timer &amp; Mode Pause</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Simulasi hitung mundur otomatis dengan fitur jeda sementara yang menyembunyikan soal agar tetap objektif.
-            </p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Hitung mundur otomatis dengan fitur jeda sementara yang menyembunyikan soal agar tetap objektif.</p>
           </div>
-
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
-            <div class="w-11 h-11 rounded-2xl bg-[#1C8C7A]/15 text-[#1C8C7A] flex items-center justify-center mb-4">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-              </svg>
-            </div>
-            <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">104 Nilai Normal Lab</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Pencarian instan parameter Hematologi, Kimia Darah, Endokrin, AGD, Urin, LCS, hingga Hemodinamik.
-            </p>
+            <div class="w-11 h-11 rounded-2xl bg-[#1C8C7A] text-white flex items-center justify-center mb-4 font-extrabold">02</div>
+            <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Nilai Normal Lab</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Pencarian instan parameter Hematologi, Kimia Darah, Endokrin, AGD, Urin, dan LCS.</p>
           </div>
-
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
-            <div class="w-11 h-11 rounded-2xl bg-[#7FD1C0]/30 text-[#0A2A3A] flex items-center justify-center mb-4">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-            </div>
+            <div class="w-11 h-11 rounded-2xl bg-[#0A2A3A] text-[#7FD1C0] flex items-center justify-center mb-4 font-extrabold">03</div>
             <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Kalkulator Ilmiah</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Widget kalkulator mengambang untuk menghitung dosis obat, klirens kreatinin, dan koreksi elektrolit dengan cepat.
-            </p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Widget kalkulator untuk menghitung dosis obat, eGFR, dan koreksi elektrolit dengan cepat.</p>
           </div>
-
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
-            <div class="w-11 h-11 rounded-2xl bg-[#1C8C7A] text-white flex items-center justify-center mb-4">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-              </svg>
-            </div>
+            <div class="w-11 h-11 rounded-2xl bg-[#1C8C7A] text-white flex items-center justify-center mb-4 font-extrabold">04</div>
             <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Pembahasan Terfilter</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Evaluasi langsung soal yang Salah atau Ragu-ragu lengkap dengan kunci jawaban dan pembahasan klinisnya.
-            </p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Tinjau khusus soal yang Salah atau Ragu-ragu lengkap dengan kunci jawaban dan penjelasannya.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. ALUR PENGGUNAAN (#cara-kerja) -->
-    <section id="cara-kerja" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A] bg-[#1C8C7A]/10 px-3.5 py-1 rounded-full mb-3">
-          Alur Akses Mudah
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight">
-          3 Langkah Mulai Mengerjakan Try Out
-        </h2>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
-          <div class="w-9 h-9 rounded-xl bg-[#0A2A3A] text-[#7FD1C0] font-extrabold text-sm flex items-center justify-center mb-4">1</div>
-          <h3 class="font-extrabold text-base text-[#0A2A3A] mb-1.5">Masuk atau Daftar Akun</h3>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Klik tombol <strong>Mulai Try Out</strong>, buat akun peserta dalam 10 detik, dan lihat seluruh katalog paket ujian.
-          </p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
-          <div class="w-9 h-9 rounded-xl bg-[#1C8C7A] text-white font-extrabold text-sm flex items-center justify-center mb-4">2</div>
-          <h3 class="font-extrabold text-base text-[#0A2A3A] mb-1.5">Beli &amp; Masukkan Kode Token</h3>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Gunakan menu <strong>+ Beli Token</strong> (QRIS / Transfer Bank) untuk mendapatkan Token Paket Satuan atau Master Token 30 Hari.
-          </p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
-          <div class="w-9 h-9 rounded-xl bg-[#0A2A3A] text-[#7FD1C0] font-extrabold text-sm flex items-center justify-center mb-4">3</div>
-          <h3 class="font-extrabold text-base text-[#0A2A3A] mb-1.5">Kerjakan &amp; Tinjau Pembahasan</h3>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Selesaikan simulasi CBT dengan alat bantu lengkap, lalu pelajari pembahasan setiap nomor secara mendetail.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. FAQ SECTION (#faq) -->
-    <section id="faq" class="py-16 bg-white border-t border-slate-200/80">
+    <!-- FAQ (#faq) -->
+    <section id="faq" class="py-16 bg-[#f8fafc]">
       <div class="max-w-3xl mx-auto px-4 sm:px-6">
         <div class="text-center mb-10">
           <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mb-2">Pertanyaan yang Sering Diajukan</h2>
           <p class="text-sm text-slate-600">Informasi seputar penggunaan token dan akses simulasi CBT Visite.</p>
         </div>
 
-        <div class="space-y-3" id="faq-container">
-          <div class="border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="space-y-3">
+          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
             <button type="button" onclick="toggleFaq(0)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm text-[#0A2A3A] hover:bg-[#EAF0F3]/40 transition cursor-pointer">
               <span>Apa perbedaan Token Paket Satuan dengan Master Token 30 Hari?</span>
               <span class="faq-icon text-[#1C8C7A] text-lg font-extrabold">+</span>
             </button>
             <div class="faq-answer hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-              <strong>Token Paket Satuan</strong> (awalan <code>CBT-</code>) digunakan untuk membuka 1 paket try out atau drill tertentu. Sedangkan <strong>Master Token</strong> (awalan <code>MST-</code>) membuka akses ke <strong>seluruh paket ujian</strong> yang tersedia di portal Visite selama masa aktif 1 bulan penuh pada akun Anda.
+              <strong>Token Paket Satuan</strong> (<code>CBT-</code>) membuka 1 paket try out atau drill tertentu. Sedangkan <strong>Master Token</strong> (<code>MST-</code>) membuka akses ke <strong>seluruh paket ujian</strong> di portal Visite selama 1 bulan penuh pada akun Anda.
             </div>
           </div>
-
-          <div class="border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
             <button type="button" onclick="toggleFaq(1)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm text-[#0A2A3A] hover:bg-[#EAF0F3]/40 transition cursor-pointer">
-              <span>Apakah portal CBT Visite ini bisa dibuka lewat HP maupun laptop?</span>
-              <span class="faq-icon text-[#1C8C7A] text-lg font-extrabold">+</span>
-            </button>
-            <div class="faq-answer hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-              Ya, tampilan portal bersifat responsif sehingga nyaman digunakan baik di layar laptop/PC maupun smartphone Android dan iOS tanpa perlu menginstal aplikasi tambahan.
-            </div>
-          </div>
-
-          <div class="border border-slate-200 rounded-2xl overflow-hidden">
-            <button type="button" onclick="toggleFaq(2)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm text-[#0A2A3A] hover:bg-[#EAF0F3]/40 transition cursor-pointer">
               <span>Bagaimana cara membeli token jika belum punya kode akses?</span>
               <span class="faq-icon text-[#1C8C7A] text-lg font-extrabold">+</span>
             </button>
             <div class="faq-answer hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-              Setelah login ke portal ujian, klik tombol <strong>+ Beli Token</strong> di pojok kanan atas, pilih jenis token dan metode pembayaran (QRIS atau Transfer Bank), lalu konfirmasi pembayaran agar kode token langsung diterbitkan.
+              Masuk ke portal ujian, klik tombol <strong>+ Beli Token</strong> di bilah atas, pilih paket &amp; metode bayar (QRIS / Transfer Bank), lalu konfirmasi agar kode token langsung diterbitkan.
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 7. CTA BANNER & FOOTER VISITE -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div class="bg-gradient-to-br from-[#0A2A3A] via-[#0e394d] to-[#1C8C7A] rounded-3xl p-8 sm:p-12 text-center text-white shadow-xl">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#7FD1C0] text-xs font-bold mb-4">
-          <span>Satu visite soal setiap hari</span>
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
-          Siap Menguji Kemampuan Klinis Anda Sekarang?
-        </h2>
-        <p class="text-xs sm:text-sm text-[#EAF0F3] max-w-xl mx-auto mb-7 leading-relaxed">
-          Masuk ke portal Visite, pilih paket latihan Anda, dan evaluasi hasil pengerjaan secara akurat.
-        </p>
-        <button type="button" onclick="openPortal()"
-          class="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-[#7FD1C0] hover:bg-white text-[#0A2A3A] font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer">
-          <span>Buka Portal Ujian Visite</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-          </svg>
-        </button>
-      </div>
-    </section>
-
+    <!-- Footer -->
     <footer class="border-t border-slate-200 bg-white py-8">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
         <div class="flex items-center gap-2.5">
@@ -467,257 +312,1510 @@
         <div>&copy; 2026 Visite. Seluruh hak cipta dilindungi.</div>
       </div>
     </footer>
-
   </div>
 
-  <!-- ==================== SCRIPT KATALOG & NAVIGASI PORTAL ==================== -->
+  <!-- =====================================================================
+       VIEW 2: PORTAL DASHBOARD (TOP-NAVBAR LEGA TANPA SIDEBAR & TANPA IFRAME)
+       ===================================================================== -->
+  <div id="view-portal" class="hidden min-h-screen flex flex-col">
+    <!-- Top-Navbar Tunggal -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <!-- Kiri: Logo Visite + Tab Menu -->
+        <div class="flex items-center gap-5 sm:gap-7">
+          <button type="button" onclick="backToLanding()" class="flex items-center gap-2.5 text-left group cursor-pointer" title="Kembali ke Beranda Visite">
+            <div class="w-9 h-9 rounded-xl bg-[#0A2A3A] border border-[#1C8C7A]/40 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none">
+                <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="#7FD1C0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="32" cy="19" r="2" fill="#1C8C7A" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1">
+                <span class="font-extrabold text-lg text-[#0A2A3A] leading-none">Visite</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-[#1C8C7A]"></span>
+              </div>
+              <div class="text-[9px] font-extrabold uppercase tracking-[0.11em] text-[#1C8C7A] mt-0.5 hidden sm:block">
+                TRY OUT CBT &middot; DOKTER MUDA
+              </div>
+            </div>
+          </button>
+
+          <!-- Tab Navigasi Horizontal -->
+          <nav class="flex items-center gap-1.5 bg-[#EAF0F3]/70 p-1 rounded-xl">
+            <button type="button" id="tab-btn-paket" onclick="switchPortalTab('paket')"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0A2A3A] shadow-xs transition cursor-pointer">
+              Paket Ujian
+            </button>
+            <button type="button" id="tab-btn-riwayat" onclick="switchPortalTab('riwayat')"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer">
+              Riwayat
+            </button>
+          </nav>
+        </div>
+
+        <!-- Kanan: Tombol Beli Token + Profil Dropdown -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <button type="button" onclick="openBuyTokenModal()"
+            class="inline-flex items-center gap-1.5 bg-[#1C8C7A] hover:bg-[#0A2A3A] text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer shrink-0">
+            <span>+ Beli Token</span>
+          </button>
+
+          <div class="relative" id="user-menu-wrap">
+            <button type="button" onclick="toggleProfileMenu(event)"
+              class="flex items-center gap-2.5 pl-2.5 pr-2 py-1.5 rounded-xl border border-slate-200/80 hover:bg-slate-50 transition cursor-pointer">
+              <div class="text-right hidden md:block">
+                <div id="nav-user-name" class="text-xs font-extrabold text-[#0A2A3A] max-w-[160px] truncate">-</div>
+                <div id="nav-user-info" class="text-[10.5px] text-slate-500 max-w-[160px] truncate">-</div>
+              </div>
+              <div id="nav-user-initials" class="w-8 h-8 rounded-full bg-[#0A2A3A] text-[#7FD1C0] font-extrabold text-xs flex items-center justify-center shrink-0">
+                VS
+              </div>
+            </button>
+
+            <!-- Dropdown Menu Akun -->
+            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50">
+              <div class="px-4 py-2.5 border-b border-slate-100">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#1C8C7A]">Peserta Aktif</div>
+                <div id="dd-user-name" class="text-sm font-extrabold text-[#0A2A3A] truncate mt-0.5">-</div>
+                <div id="dd-user-info" class="text-xs text-slate-500 truncate">-</div>
+              </div>
+              <div class="p-1.5 space-y-1">
+                <button type="button" onclick="closeProfileMenu(); backToLanding();"
+                  class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                  Halaman Beranda Visite
+                </button>
+                <button type="button" onclick="closeProfileMenu(); logoutPortal();"
+                  class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  Keluar Akun
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama Portal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- SUB-VIEW A: KATALOG PAKET UJIAN (MODULAR — SIAP UNTUK INSPIRASI BARU) -->
+      <div id="portal-sub-paket">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A] tracking-tight">Katalog Paket Ujian</h1>
+              <span id="pkg-count-badge" class="text-xs font-extrabold bg-[#1C8C7A]/15 text-[#0A2A3A] px-2.5 py-0.5 rounded-full">Memuat...</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih paket try out atau drill klinis untuk memulai simulasi CBT.</p>
+          </div>
+
+          <!-- Search & Refresh -->
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 sm:w-64">
+              <input id="pkg-search-input" type="text" oninput="renderPortalPackages()" placeholder="Cari nama paket..."
+                class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-[#1C8C7A]" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <button type="button" onclick="loadPackagesFromServer(true)" title="Muat ulang daftar paket"
+              class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Loader Skeleton -->
+        <div id="pkg-loading-box" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse h-48"></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse h-48"></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse h-48"></div>
+        </div>
+
+        <!-- Container Grid Kartu Paket (3 Kolom Lega) -->
+        <div id="portal-pkg-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+
+      <!-- SUB-VIEW B: RIWAYAT PENGERJAAN -->
+      <div id="portal-sub-riwayat" class="hidden">
+        <div class="mb-6">
+          <h1 class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A]">Riwayat Pengerjaan Ujian</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Catatan nilai dan evaluasi simulasi CBT yang telah Anda selesaikan.</p>
+        </div>
+        <div id="history-list-container" class="space-y-3"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 3: RUANG UJIAN CBT FULLSCREEN (TANPA IFRAME)
+       ===================================================================== -->
+  <div id="view-exam" class="hidden min-h-screen flex flex-col bg-[#f8fafc]">
+    <!-- Top Bar Ruang Ujian -->
+    <header class="sticky top-0 z-40 bg-[#0A2A3A] text-white shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-[#1C8C7A] flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 36 36" fill="none">
+              <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div id="exam-header-title" class="font-extrabold text-sm sm:text-base truncate">Nama Paket Ujian</div>
+            <div id="exam-header-progress" class="text-[11px] text-[#7FD1C0]">Soal 1 dari 50</div>
+          </div>
+        </div>
+
+        <!-- Alat Bantu & Timer -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openLabModal()"
+            class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-[#7FD1C0] border border-[#7FD1C0]/30 transition cursor-pointer">
+            Nilai Lab
+          </button>
+          <button type="button" onclick="toggleCalcWidget()"
+            class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white border border-white/20 transition cursor-pointer">
+            Kalkulator
+          </button>
+          <button type="button" onclick="togglePauseExam()"
+            class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-xs font-bold text-amber-300 border border-amber-400/30 transition cursor-pointer hidden sm:inline-flex">
+            Jeda
+          </button>
+          <div id="exam-timer-badge" class="font-mono text-xs sm:text-sm font-extrabold bg-[#1C8C7A] text-white px-3 py-1.5 rounded-xl">
+            00:00:00
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Overlay Pause -->
+    <div id="exam-pause-overlay" class="hidden fixed inset-0 z-50 bg-[#0A2A3A]/95 backdrop-blur-md flex flex-col items-center justify-center text-white p-6 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-[#1C8C7A]/30 border border-[#7FD1C0]/40 flex items-center justify-center text-2xl font-extrabold text-[#7FD1C0] mb-4">||</div>
+      <h2 class="text-2xl font-extrabold mb-2">Simulasi Ujian Dijeda</h2>
+      <p class="text-sm text-slate-300 max-w-md mb-6">Timer dihentikan sementara dan soal disembunyikan untuk menjaga objektivitas latihan Anda.</p>
+      <button type="button" onclick="togglePauseExam()"
+        class="px-7 py-3 rounded-2xl bg-[#7FD1C0] hover:bg-white text-[#0A2A3A] font-extrabold text-sm cursor-pointer transition">
+        Lanjutkan Mengerjakan
+      </button>
+    </div>
+
+    <!-- Konten Soal & Navigasi Nomor -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Kolom Kiri: Teks Soal & Opsi -->
+      <div class="lg:col-span-8 flex flex-col justify-between bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+            <span id="q-number-label" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-lg bg-[#EAF0F3] text-[#0A2A3A]">Soal No. 1</span>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg cursor-pointer">
+              <input id="q-flag-checkbox" type="checkbox" onchange="toggleFlagCurrent()" class="rounded text-amber-600" />
+              <span>Tandai Ragu-ragu</span>
+            </label>
+          </div>
+
+          <div id="q-image-wrap" class="hidden mb-5">
+            <img id="q-image-el" src="" alt="Gambar Soal" class="max-h-72 rounded-2xl border border-slate-200 object-contain mx-auto" />
+          </div>
+
+          <div id="q-text-body" class="text-sm sm:text-[15.5px] text-slate-800 leading-relaxed whitespace-pre-line mb-6 font-medium"></div>
+
+          <div id="q-options-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Navigasi Bawah Soal -->
+        <div class="flex items-center justify-between gap-3 pt-6 mt-8 border-t border-slate-100">
+          <button type="button" id="btn-prev-q" onclick="navigateQuestion(-1)"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 disabled:opacity-40 cursor-pointer">
+            &larr; Sebelumnya
+          </button>
+
+          <button type="button" id="btn-next-q" onclick="navigateQuestion(1)"
+            class="px-5 py-2.5 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+            Selanjutnya &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Peta Nomor Soal & Tombol Selesai -->
+      <div class="lg:col-span-4 flex flex-col gap-4">
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A]">Navigasi Nomor</span>
+            <span id="q-answered-summary" class="text-xs font-bold text-[#1C8C7A]">0 / 0 Terjawab</span>
+          </div>
+
+          <div id="q-nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-100">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#1C8C7A]"></span>Terjawab</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400"></span>Ragu</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-200"></span>Kosong</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="confirmFinishExam()"
+          class="w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-sm transition cursor-pointer">
+          Selesaikan &amp; Kumpulkan Ujian
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 4: HASIL & PEMBAHASAN UJIAN
+       ===================================================================== -->
+  <div id="view-review" class="hidden min-h-screen bg-[#f8fafc] pb-16">
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="font-extrabold text-base sm:text-lg text-[#0A2A3A]">Hasil &amp; Pembahasan Simulasi</div>
+        <button type="button" onclick="exitReviewToPortal()"
+          class="px-4 py-2 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white text-xs sm:text-sm font-bold cursor-pointer">
+          Kembali ke Katalog
+        </button>
+      </div>
+    </header>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-8">
+      <!-- Ringkasan Skor -->
+      <div class="bg-gradient-to-br from-[#0A2A3A] to-[#1C8C7A] rounded-3xl p-6 sm:p-8 text-white shadow-lg mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#7FD1C0]">Evaluasi Selesai</span>
+            <h2 id="rev-exam-name" class="text-xl sm:text-2xl font-extrabold mt-1">-</h2>
+            <p id="rev-meta-text" class="text-xs text-[#EAF0F3] mt-1">-</p>
+          </div>
+          <div class="flex items-center gap-4 bg-white/10 border border-white/15 rounded-2xl px-5 py-4">
+            <div class="text-center">
+              <div id="rev-score-val" class="text-3xl sm:text-4xl font-extrabold text-[#7FD1C0]">0</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-white/80">Skor Akhir</div>
+            </div>
+            <div class="h-10 w-px bg-white/20"></div>
+            <div class="text-xs space-y-1">
+              <div>Benar: <strong id="rev-correct-count" class="text-emerald-300">0</strong></div>
+              <div>Salah: <strong id="rev-wrong-count" class="text-rose-300">0</strong></div>
+              <div>Kosong: <strong id="rev-empty-count" class="text-slate-200">0</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Pembahasan -->
+      <div class="flex flex-wrap items-center gap-2 mb-6">
+        <button type="button" onclick="renderReviewList('all')" class="rev-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-[#0A2A3A] text-white cursor-pointer" data-rfilter="all">Semua Soal</button>
+        <button type="button" onclick="renderReviewList('wrong')" class="rev-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer" data-rfilter="wrong">Jawaban Salah</button>
+        <button type="button" onclick="renderReviewList('flagged')" class="rev-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer" data-rfilter="flagged">Ditandai Ragu-ragu</button>
+      </div>
+
+      <div id="rev-questions-container" class="space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: LOGIN & DAFTAR AKUN PESERTA
+       ===================================================================== -->
+  <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-[#0A2A3A] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-[#7FD1C0]" viewBox="0 0 36 36" fill="none">
+            <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="font-extrabold text-base">Akses Portal Visite</span>
+        </div>
+        <button type="button" onclick="closeAuthModal()" class="text-white/70 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-6">
+        <!-- Switch Tab Login / Daftar -->
+        <div class="grid grid-cols-2 gap-1.5 bg-[#EAF0F3] p-1 rounded-xl mb-5">
+          <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')"
+            class="py-2 rounded-lg text-xs font-extrabold bg-white text-[#0A2A3A] shadow-xs cursor-pointer">
+            Masuk Akun
+          </button>
+          <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')"
+            class="py-2 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer">
+            Daftar Baru
+          </button>
+        </div>
+
+        <div id="auth-error-box" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+        <!-- Form Login -->
+        <form id="form-login" onsubmit="submitLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+            <input id="login-username" type="text" required placeholder="Masukkan username"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1C8C7A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Password / PIN</label>
+            <input id="login-password" type="password" required placeholder="Masukkan password"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1C8C7A]" />
+          </div>
+          <button id="btn-submit-login" type="submit"
+            class="w-full py-3 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-extrabold text-sm transition cursor-pointer">
+            Masuk ke Portal
+          </button>
+        </form>
+
+        <!-- Form Register -->
+        <form id="form-register" onsubmit="submitRegister(event)" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap &amp; Gelar</label>
+            <input id="reg-nama" type="text" required placeholder="Contoh: dr. Budi Santoso"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1C8C7A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Asal Fakultas / Instansi</label>
+            <input id="reg-info" type="text" required placeholder="Contoh: FK UNDANA"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1C8C7A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Buat Username</label>
+            <input id="reg-username" type="text" required placeholder="Tanpa spasi (misal: budi2026)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1C8C7A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Buat Password / PIN</label>
+            <input id="reg-password" type="password" required placeholder="Minimal 4 karakter"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1C8C7A]" />
+          </div>
+          <button id="btn-submit-reg" type="submit"
+            class="w-full py-3 rounded-xl bg-[#1C8C7A] hover:bg-[#0A2A3A] text-white font-extrabold text-sm transition cursor-pointer">
+            Daftar &amp; Masuk
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: INPUT KODE TOKEN UNTUK MEMULAI PAKET UJIAN
+       ===================================================================== -->
+  <div id="modal-token" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <span class="font-extrabold text-base text-[#0A2A3A]">Verifikasi Akses Paket</span>
+        <button type="button" onclick="closeTokenModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-6">
+        <div class="bg-[#EAF0F3]/70 rounded-2xl p-4 mb-4">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#1C8C7A]">Paket Dipilih</div>
+          <div id="tok-modal-pkg-name" class="font-extrabold text-base text-[#0A2A3A] mt-0.5">-</div>
+          <div id="tok-modal-pkg-meta" class="text-xs text-slate-600 mt-0.5">-</div>
+        </div>
+
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Masukkan Kode Token (CBT- / MST-)</label>
+        <input id="tok-input-code" type="text" placeholder="Contoh: CBT-XXXXXX atau MST-XXXXXX"
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 font-mono text-sm uppercase tracking-wider focus:outline-none focus:border-[#1C8C7A]" />
+
+        <div id="tok-error-box" class="hidden mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+        <button id="btn-verify-token" type="button" onclick="submitVerifyToken()"
+          class="w-full mt-4 py-3 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-extrabold text-sm transition cursor-pointer">
+          Mulai Ujian Sekarang
+        </button>
+
+        <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">Belum punya kode token?</span>
+          <button type="button" onclick="closeTokenModal(); openBuyTokenModal();" class="font-extrabold text-[#1C8C7A] hover:underline cursor-pointer">
+            + Beli Token Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: BELI TOKEN & DETAIL PESANAN (OPSI B)
+       ===================================================================== -->
+  <div id="modal-payment" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <span id="pay-modal-title" class="font-extrabold text-base text-[#0A2A3A]">Beli Token Visite</span>
+        <button type="button" onclick="closeBuyTokenModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <!-- STEP 1: FORM PILIH PAKET -->
+      <div id="pay-step-form" class="p-6 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
+          <input id="pay-nama" type="text" placeholder="Contoh: dr. Budi Santoso"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1C8C7A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Aktif *</label>
+          <input id="pay-wa" type="tel" placeholder="Contoh: 081234567890"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1C8C7A]" />
+        </div>
+
+        <!-- Token Satuan -->
+        <div id="pay-box-satuan" class="border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <div class="font-extrabold text-sm text-[#0A2A3A]">Token Try Out Satuan</div>
+            <div class="text-xs text-slate-500">Rp 15.000 / token paket</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changePayQty(-1)" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold cursor-pointer">-</button>
+            <span id="pay-qty-val" class="font-extrabold text-sm w-5 text-center">1</span>
+            <button type="button" onclick="changePayQty(1)" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold cursor-pointer">+</button>
+          </div>
+        </div>
+
+        <!-- Master Token -->
+        <div id="pay-box-master" onclick="togglePayMaster()" class="border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Hemat All-Access</span>
+            <div class="font-extrabold text-sm text-[#0A2A3A] mt-1">Master Token (Semua Paket 30 Hari)</div>
+            <div class="text-xs text-slate-500">Rp 50.000 / 30 hari</div>
+          </div>
+          <input id="pay-chk-master" type="checkbox" class="w-4 h-4 pointer-events-none" />
+        </div>
+
+        <!-- Promo -->
+        <div class="flex gap-2">
+          <input id="pay-promo-code" type="text" placeholder="Kode promo (opsional)"
+            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs uppercase focus:outline-none focus:border-[#1C8C7A]" />
+          <button type="button" onclick="applyPayPromo()"
+            class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-[#0A2A3A] cursor-pointer">
+            Pakai
+          </button>
+        </div>
+
+        <!-- Metode Bayar -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran</label>
+          <select id="pay-metode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1C8C7A]">
+            <option value="QRIS">QRIS (Semua E-Wallet &amp; Mobile Banking)</option>
+            <option value="Transfer BCA">Transfer Bank BCA</option>
+            <option value="Transfer BNI">Transfer Bank BNI</option>
+            <option value="Transfer BRI">Transfer Bank BRI</option>
+            <option value="Transfer Mandiri">Transfer Bank Mandiri</option>
+            <option value="Transfer BSI">Transfer Bank BSI</option>
+          </select>
+        </div>
+
+        <!-- Ringkasan -->
+        <div class="bg-[#EAF0F3]/60 rounded-2xl p-3.5 text-xs space-y-1.5">
+          <div class="flex justify-between text-slate-600">
+            <span>Subtotal</span><span id="pay-sub-text">Rp 15.000</span>
+          </div>
+          <div id="pay-disc-row" class="hidden flex justify-between text-emerald-700 font-semibold">
+            <span>Diskon Promo</span><span id="pay-disc-text">- Rp 0</span>
+          </div>
+          <div class="flex justify-between font-extrabold text-sm text-[#0A2A3A] pt-2 border-t border-slate-200">
+            <span>Total Pembayaran</span><span id="pay-tot-text" class="text-[#1C8C7A]">Rp 15.000</span>
+          </div>
+        </div>
+
+        <button id="btn-create-order" type="button" onclick="submitCreateOrder()"
+          class="w-full py-3 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-extrabold text-sm transition cursor-pointer">
+          Lanjut ke Pembayaran
+        </button>
+      </div>
+
+      <!-- STEP 2: DETAIL PESANAN -->
+      <div id="pay-step-detail" class="hidden p-6 space-y-4">
+        <div class="bg-rose-50 text-rose-700 px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex justify-between">
+          <span>Selesaikan pembayaran dalam</span>
+          <span id="pay-cd-text">59:59</span>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-500">No. Invoice</span><strong id="det-inv-id">-</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Paket</span><strong id="det-pkg-label">-</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Total Transfer</span><strong id="det-tot-label" class="text-[#1C8C7A] text-sm">-</strong></div>
+        </div>
+
+        <div id="det-pay-box" class="border border-slate-200 rounded-2xl p-4 text-center"></div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Unggah Foto Bukti Transfer (Opsional)</label>
+          <input type="file" accept="image/*" onchange="uploadProofFile(this)"
+            class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#EAF0F3] file:text-[#0A2A3A] cursor-pointer" />
+          <div id="det-upload-msg" class="text-xs text-slate-500 mt-1"></div>
+        </div>
+
+        <a id="btn-wa-confirm" href="#" target="_blank"
+          class="block w-full text-center py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm transition">
+          Konfirmasi Pembayaran via WhatsApp
+        </a>
+
+        <div class="bg-[#EAF0F3] text-[#0A2A3A] p-3 rounded-xl text-[11.5px] text-center leading-relaxed">
+          Menunggu verifikasi admin... Halaman ini otomatis menampilkan <strong>Kode Token</strong> begitu status pesanan diubah menjadi LUNAS.
+        </div>
+      </div>
+
+      <!-- STEP 3: TOKEN TERBIT -->
+      <div id="pay-step-success" class="hidden p-6 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xl flex items-center justify-center mx-auto">&#10003;</div>
+        <h3 class="font-extrabold text-lg text-[#0A2A3A]">Pembayaran Terverifikasi!</h3>
+        <p class="text-xs text-slate-500">Salin dan gunakan kode token berikut untuk membuka paket ujian:</p>
+        <div id="issued-tokens-list" class="bg-[#EAF0F3] border-2 border-dashed border-[#1C8C7A] rounded-2xl p-4 space-y-2"></div>
+        <button type="button" onclick="closeBuyTokenModal()"
+          class="w-full py-3 rounded-xl bg-[#0A2A3A] text-white font-extrabold text-sm cursor-pointer">
+          Selesai &amp; Gunakan Token
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: REFERENSI NILAI NORMAL LABORATORIUM
+       ===================================================================== -->
+  <div id="modal-lab" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[86vh] flex flex-col rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-[#0A2A3A] text-white flex items-center justify-between shrink-0">
+        <span class="font-extrabold text-sm sm:text-base">Referensi Nilai Normal Laboratorium</span>
+        <button type="button" onclick="closeLabModal()" class="text-white/70 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 border-b border-slate-100 shrink-0">
+        <input id="lab-search-input" type="text" oninput="renderLabTable()" placeholder="Cari parameter lab (misal: Hemoglobin, Natrium, Kreatinin, pH)..."
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#1C8C7A]" />
+      </div>
+      <div id="lab-table-body" class="p-4 overflow-y-auto space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       WIDGET: KALKULATOR ILMIAH MENGAMBANG
+       ===================================================================== -->
+  <div id="calc-widget" class="hidden fixed bottom-5 right-5 z-50 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="px-4 py-2.5 bg-[#0A2A3A] text-white flex items-center justify-between text-xs font-bold">
+      <span>Kalkulator Klinis</span>
+      <button type="button" onclick="toggleCalcWidget()" class="text-white/70 hover:text-white text-base leading-none cursor-pointer">&times;</button>
+    </div>
+    <div class="p-3">
+      <input id="calc-display" type="text" readonly value="0"
+        class="w-full text-right font-mono text-lg font-extrabold bg-slate-100 px-3 py-2 rounded-xl mb-2.5 text-[#0A2A3A]" />
+      <div class="grid grid-cols-4 gap-1.5 text-xs font-extrabold">
+        <button type="button" onclick="calcClear()" class="col-span-2 py-2 rounded-lg bg-rose-100 text-rose-700 cursor-pointer">C</button>
+        <button type="button" onclick="calcAppend('/')" class="py-2 rounded-lg bg-[#EAF0F3] text-[#0A2A3A] cursor-pointer">&divide;</button>
+        <button type="button" onclick="calcAppend('*')" class="py-2 rounded-lg bg-[#EAF0F3] text-[#0A2A3A] cursor-pointer">&times;</button>
+        <button type="button" onclick="calcAppend('7')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">7</button>
+        <button type="button" onclick="calcAppend('8')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">8</button>
+        <button type="button" onclick="calcAppend('9')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">9</button>
+        <button type="button" onclick="calcAppend('-')" class="py-2 rounded-lg bg-[#EAF0F3] text-[#0A2A3A] cursor-pointer">-</button>
+        <button type="button" onclick="calcAppend('4')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">4</button>
+        <button type="button" onclick="calcAppend('5')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">5</button>
+        <button type="button" onclick="calcAppend('6')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">6</button>
+        <button type="button" onclick="calcAppend('+')" class="py-2 rounded-lg bg-[#EAF0F3] text-[#0A2A3A] cursor-pointer">+</button>
+        <button type="button" onclick="calcAppend('1')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">1</button>
+        <button type="button" onclick="calcAppend('2')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">2</button>
+        <button type="button" onclick="calcAppend('3')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">3</button>
+        <button type="button" onclick="calcEval()" class="row-span-2 py-2 rounded-lg bg-[#1C8C7A] text-white cursor-pointer">=</button>
+        <button type="button" onclick="calcAppend('0')" class="col-span-2 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">0</button>
+        <button type="button" onclick="calcAppend('.')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">.</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SCRIPT UTAMA APLIKASI VISITE (TANPA IFRAME — LANGSUNG FETCH JSON API)
+       ===================================================================== -->
   <script>
-    const PRODUCT_CATALOG = [
-      {
-        title: "Master Token All-Access (30 Hari)",
-        category: "master",
-        badge: "Hemat Paling Populer",
-        soal: "Semua Paket Aktif",
-        price: "Rp 50.000",
-        unit: "/ 30 hari",
-        featured: true,
-        desc: "Bebas mengakses seluruh paket Try Out Lengkap dan Drill Per Sistem di Visite selama 1 bulan penuh dalam 1 akun."
-      },
-      {
-        title: "Rekapan Soal UKNPDPD Agustus 2026",
-        category: "tryout",
-        badge: "Try Out Utama",
-        soal: "193 Soal",
-        price: "Rp 15.000",
-        unit: "/ token paket",
-        featured: false,
-        desc: "Simulasi soal komprehensif UKNPDPD lengkap dengan pengatur waktu, nilai normal lab, dan pembahasan."
-      },
-      {
-        title: "Try Out Mediko Agustus 1",
-        category: "tryout",
-        badge: "Try Out Lengkap",
-        soal: "150 Soal",
-        price: "Rp 15.000",
-        unit: "/ token paket",
-        featured: false,
-        desc: "Paket uji kompetensi 150 soal standar CBT nasional untuk mengukur ketahanan dan ketepatan klinis."
-      },
-      {
-        title: "Try Out FDI Mei 1",
-        category: "tryout",
-        badge: "Try Out Lengkap",
-        soal: "150 Soal",
-        price: "Rp 15.000",
-        unit: "/ token paket",
-        featured: false,
-        desc: "Latihan soal terintegrasi lintas departemen klinis dengan evaluasi skor dan filter pembahasan."
-      },
-      {
-        title: "Try Out FDI Mei 2",
-        category: "tryout",
-        badge: "Try Out Lengkap",
-        soal: "150 Soal",
-        price: "Rp 15.000",
-        unit: "/ token paket",
-        featured: false,
-        desc: "Simulasi CBT 150 soal untuk mematangkan manajemen waktu dan analisis kasus kegawatdaruratan."
-      },
-      {
-        title: "Try Out FDI Mei 3",
-        category: "tryout",
-        badge: "Try Out Lengkap",
-        soal: "150 Soal",
-        price: "Rp 15.000",
-        unit: "/ token paket",
-        featured: false,
-        desc: "Paket evaluasi akhir 150 soal dengan pembahasan terstruktur per nomor soal."
-      },
-      {
-        title: "Drill Mediko Bedah",
-        category: "drill",
-        badge: "Drill Per Sistem",
-        soal: "50 Soal",
-        price: "Rp 15.000",
-        unit: "/ token paket",
-        featured: false,
-        desc: "Pendalaman kasus Bedah Umum, Ortopedi, Urologi, dan kegawatdaruratan trauma."
-      },
-      {
-        title: "Drill Mediko Neuro-Psikiatri",
-        category: "drill",
-        badge: "Drill Per Sistem",
-        soal: "50 Soal",
-        price: "Rp 15.000",
-        unit: "/ token paket",
-        featured: false,
-        desc: "Latihan fokus kasus Neurologi klinis dan Psikiatri dengan pembahasan diagnosis banding."
-      },
-      {
-        title: "Drill Mediko THT-Mata",
-        category: "drill",
-        badge: "Drill Per Sistem",
-        soal: "50 Soal",
-        price: "Rp 15.000",
-        unit: "/ token paket",
-        featured: false,
-        desc: "Pendalaman soal Telinga Hidung Tenggorok dan Ilmu Kesehatan Mata berbasis kasus klinis."
-      },
-      {
-        title: "Drill Mediko Anak-Endo",
-        category: "drill",
-        badge: "Drill Per Sistem",
-        soal: "50 Soal",
-        price: "Rp 15.000",
-        unit: "/ token paket",
-        featured: false,
-        desc: "Latihan soal Ilmu Kesehatan Anak dan Endokrin-Metabolik lengkap dengan kalkulator ilmiah."
+    // 1. HELPER KOMUNIKASI KE GOOGLE APPS SCRIPT (TANPA CORS PREFLIGHT)
+    async function callGasApi(action, payload = {}) {
+      if (!GAS_API_URL || GAS_API_URL.includes("PASTE_URL")) {
+        throw new Error("URL Web App Google Apps Script belum dipasang pada variabel GAS_API_URL di index.html.");
       }
+      const res = await fetch(GAS_API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action, ...payload })
+      });
+      const data = await res.json();
+      if (data && data.error) {
+        throw new Error(data.error);
+      }
+      return data;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("global-toast");
+      document.getElementById("global-toast-text").innerText = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    // 2. DATA LANDING PAGE CATALOG (#produk)
+    const LANDING_PRODUCTS = [
+      { title: "Master Token All-Access (30 Hari)", category: "master", badge: "Hemat Paling Populer", soal: "Semua Paket Aktif", price: "Rp 50.000", unit: "/ 30 hari", featured: true, desc: "Bebas mengakses seluruh paket Try Out Lengkap dan Drill Per Sistem di Visite selama 1 bulan penuh dalam 1 akun." },
+      { title: "Rekapan Soal UKNPDPD Agustus 2026", category: "tryout", badge: "Try Out Utama", soal: "193 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Simulasi soal komprehensif UKNPDPD lengkap dengan pengatur waktu, nilai normal lab, dan pembahasan." },
+      { title: "Try Out Mediko Agustus 1", category: "tryout", badge: "Try Out Lengkap", soal: "150 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Paket uji kompetensi 150 soal standar CBT nasional untuk mengukur ketahanan dan ketepatan klinis." },
+      { title: "Try Out FDI Mei 1", category: "tryout", badge: "Try Out Lengkap", soal: "150 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Latihan soal terintegrasi lintas departemen klinis dengan evaluasi skor dan filter pembahasan." },
+      { title: "Try Out FDI Mei 2", category: "tryout", badge: "Try Out Lengkap", soal: "150 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Simulasi CBT 150 soal untuk mematangkan manajemen waktu dan analisis kasus kegawatdaruratan." },
+      { title: "Try Out FDI Mei 3", category: "tryout", badge: "Try Out Lengkap", soal: "150 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Paket evaluasi akhir 150 soal dengan pembahasan terstruktur per nomor soal." },
+      { title: "Drill Mediko Bedah", category: "drill", badge: "Drill Per Sistem", soal: "50 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Pendalaman kasus Bedah Umum, Ortopedi, Urologi, dan kegawatdaruratan trauma." },
+      { title: "Drill Mediko Neuro-Psikiatri", category: "drill", badge: "Drill Per Sistem", soal: "50 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Latihan fokus kasus Neurologi klinis dan Psikiatri dengan pembahasan diagnosis banding." },
+      { title: "Drill Mediko THT-Mata", category: "drill", badge: "Drill Per Sistem", soal: "50 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Pendalaman soal Telinga Hidung Tenggorok dan Ilmu Kesehatan Mata berbasis kasus klinis." },
+      { title: "Drill Mediko Anak-Endo", category: "drill", badge: "Drill Per Sistem", soal: "50 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Latihan soal Ilmu Kesehatan Anak dan Endokrin-Metabolik lengkap dengan kalkulator ilmiah." }
     ];
 
-    function renderProductCards(filter = "all") {
-      const grid = document.getElementById("product-cards-grid");
-      if (!grid) return;
+    function renderLandingProducts(filter = "all") {
+      const grid = document.getElementById("landing-product-grid");
+      const items = filter === "all" ? LANDING_PRODUCTS : LANDING_PRODUCTS.filter(p => p.category === filter);
+      grid.innerHTML = items.map(item => `
+        <div class="pkg-card ${item.featured ? 'border-2 border-[#1C8C7A] bg-gradient-to-b from-[#1C8C7A]/[0.05] to-white' : 'border border-slate-200/90 bg-white'} rounded-3xl p-6 flex flex-col justify-between shadow-xs">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${item.featured ? 'bg-[#1C8C7A] text-white' : 'bg-[#EAF0F3] text-[#0A2A3A]'}">${item.badge}</span>
+              <span class="text-xs font-bold text-[#0A2A3A] bg-[#EAF0F3] px-2.5 py-1 rounded-lg">${item.soal}</span>
+            </div>
+            <h3 class="font-extrabold text-lg text-[#0A2A3A] leading-snug mb-2">${item.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">${item.desc}</p>
+          </div>
+          <div class="pt-4 border-t border-slate-100">
+            <div class="flex items-baseline gap-1.5 mb-4">
+              <span class="text-2xl font-extrabold text-[#0A2A3A]">${item.price}</span>
+              <span class="text-xs font-medium text-slate-500">${item.unit}</span>
+            </div>
+            <button type="button" onclick="handleEnterPortal('login')"
+              class="w-full py-3 px-4 rounded-xl ${item.featured ? 'bg-[#0A2A3A] hover:bg-[#1C8C7A]' : 'bg-[#1C8C7A] hover:bg-[#0A2A3A]'} text-white font-extrabold text-xs sm:text-sm transition shadow-xs flex items-center justify-center gap-2 cursor-pointer">
+              <span>Kerjakan / Beli Token</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
 
-      const items = filter === "all"
-        ? PRODUCT_CATALOG
-        : PRODUCT_CATALOG.filter(p => p.category === filter);
+    function filterLandingProducts(cat) {
+      document.querySelectorAll(".l-filter-btn").forEach(btn => {
+        const active = btn.dataset.filter === cat;
+        btn.className = active
+          ? "l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer"
+          : "l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer";
+      });
+      renderLandingProducts(cat);
+    }
 
-      grid.innerHTML = items.map(item => {
-        const cardBorder = item.featured
-          ? "border-2 border-[#1C8C7A] bg-gradient-to-b from-[#1C8C7A]/[0.05] to-white"
-          : "border border-slate-200/90 bg-white";
+    function toggleFaq(idx) {
+      document.querySelectorAll(".faq-answer").forEach((el, i) => {
+        const icon = document.querySelectorAll(".faq-icon")[i];
+        if (i === idx) {
+          const open = el.classList.contains("hidden");
+          el.classList.toggle("hidden", !open);
+          icon.innerText = open ? "−" : "+";
+        } else {
+          el.classList.add("hidden");
+          icon.innerText = "+";
+        }
+      });
+    }
 
-        const badgeStyle = item.featured
-          ? "bg-[#1C8C7A] text-white"
-          : "bg-[#EAF0F3] text-[#0A2A3A]";
+    // 3. STATE PENGGUNA & NAVIGASI VIEW
+    let currentUser = null;
+    let allPackages = [];
+    let selectedPackage = null;
 
-        const btnStyle = item.featured
-          ? "bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white"
-          : "bg-[#1C8C7A] hover:bg-[#0A2A3A] text-white";
+    function switchMainView(viewName) {
+      ["view-landing", "view-portal", "view-exam", "view-review"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewName);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleEnterPortal(defaultTab = "login") {
+      if (currentUser) {
+        enterPortalDashboard();
+      } else {
+        switchAuthTab(defaultTab);
+        document.getElementById("modal-auth").classList.remove("hidden");
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById("modal-auth").classList.add("hidden");
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("form-login").classList.toggle("hidden", !isLogin);
+      document.getElementById("form-register").classList.toggle("hidden", isLogin);
+      document.getElementById("auth-error-box").classList.add("hidden");
+
+      document.getElementById("auth-tab-login").className = isLogin
+        ? "py-2 rounded-lg text-xs font-extrabold bg-white text-[#0A2A3A] shadow-xs cursor-pointer"
+        : "py-2 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer";
+      document.getElementById("auth-tab-register").className = !isLogin
+        ? "py-2 rounded-lg text-xs font-extrabold bg-white text-[#0A2A3A] shadow-xs cursor-pointer"
+        : "py-2 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer";
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-submit-login");
+      const errBox = document.getElementById("auth-error-box");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.innerText = "Memverifikasi...";
+
+      try {
+        const res = await callGasApi("loginUser", {
+          username: document.getElementById("login-username").value,
+          password: document.getElementById("login-password").value
+        });
+        if (!res.success) {
+          errBox.innerText = res.message;
+          errBox.classList.remove("hidden");
+        } else {
+          currentUser = res.user;
+          localStorage.setItem("visite_user", JSON.stringify(currentUser));
+          closeAuthModal();
+          enterPortalDashboard();
+        }
+      } catch (err) {
+        errBox.innerText = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Masuk ke Portal";
+      }
+    }
+
+    async function submitRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-submit-reg");
+      const errBox = document.getElementById("auth-error-box");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.innerText = "Mendaftarkan...";
+
+      try {
+        const res = await callGasApi("registerUser", {
+          nama: document.getElementById("reg-nama").value,
+          info: document.getElementById("reg-info").value,
+          username: document.getElementById("reg-username").value,
+          password: document.getElementById("reg-password").value
+        });
+        if (!res.success) {
+          errBox.innerText = res.message;
+          errBox.classList.remove("hidden");
+        } else {
+          currentUser = res.user;
+          localStorage.setItem("visite_user", JSON.stringify(currentUser));
+          closeAuthModal();
+          enterPortalDashboard();
+          showToast("Pendaftaran berhasil! Selamat datang di Visite.");
+        }
+      } catch (err) {
+        errBox.innerText = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Daftar & Masuk";
+      }
+    }
+
+    function enterPortalDashboard() {
+      if (!currentUser) return;
+      const parts = currentUser.name.trim().split(/\s+/);
+      const initials = ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "VS";
+      document.getElementById("nav-user-name").innerText = currentUser.name;
+      document.getElementById("nav-user-info").innerText = currentUser.username + " • " + currentUser.info;
+      document.getElementById("nav-user-initials").innerText = initials;
+      document.getElementById("dd-user-name").innerText = currentUser.name;
+      document.getElementById("dd-user-info").innerText = currentUser.username + " • " + currentUser.info;
+
+      switchMainView("view-portal");
+      switchPortalTab("paket");
+      loadPackagesFromServer(false);
+    }
+
+    function backToLanding() {
+      switchMainView("view-landing");
+    }
+
+    function logoutPortal() {
+      currentUser = null;
+      localStorage.removeItem("visite_user");
+      switchMainView("view-landing");
+      showToast("Anda telah keluar dari akun.");
+    }
+
+    function toggleProfileMenu(e) {
+      e.stopPropagation();
+      document.getElementById("profile-dropdown").classList.toggle("hidden");
+    }
+    function closeProfileMenu() {
+      document.getElementById("profile-dropdown").classList.add("hidden");
+    }
+    document.addEventListener("click", () => closeProfileMenu());
+
+    function switchPortalTab(tab) {
+      const isPkg = tab === "paket";
+      document.getElementById("portal-sub-paket").classList.toggle("hidden", !isPkg);
+      document.getElementById("portal-sub-riwayat").classList.toggle("hidden", isPkg);
+      document.getElementById("tab-btn-paket").className = isPkg
+        ? "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0A2A3A] shadow-xs transition cursor-pointer"
+        : "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer";
+      document.getElementById("tab-btn-riwayat").className = !isPkg
+        ? "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0A2A3A] shadow-xs transition cursor-pointer"
+        : "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer";
+
+      if (!isPkg) renderHistoryList();
+    }
+
+    // 4. KATALOG PAKET DINAMIS DARI GOOGLE SHEETS (MODULAR UNTUK INSPIRASI BARU)
+    async function loadPackagesFromServer(forceRefresh = false) {
+      if (allPackages.length > 0 && !forceRefresh) {
+        renderPortalPackages();
+        return;
+      }
+      document.getElementById("pkg-loading-box").classList.remove("hidden");
+      document.getElementById("portal-pkg-grid").classList.add("hidden");
+
+      try {
+        const res = await callGasApi("getPackages");
+        allPackages = Array.isArray(res) ? res : [];
+        document.getElementById("pkg-count-badge").innerText = allPackages.length + " Paket";
+        renderPortalPackages();
+      } catch (err) {
+        showToast("Gagal memuat katalog: " + err.message);
+      } finally {
+        document.getElementById("pkg-loading-box").classList.add("hidden");
+        document.getElementById("portal-pkg-grid").classList.remove("hidden");
+      }
+    }
+
+    function renderPortalPackages() {
+      const grid = document.getElementById("portal-pkg-grid");
+      const keyword = (document.getElementById("pkg-search-input").value || "").trim().toLowerCase();
+      const filtered = allPackages.filter(p => p.name.toLowerCase().includes(keyword));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Tidak ada paket yang cocok dengan pencarian Anda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((pkg, idx) => {
+        const isDrill = pkg.name.toLowerCase().includes("drill");
+        const tagLabel = isDrill ? "Drill Sistem" : "Try Out CBT";
+        const tagClass = isDrill ? "bg-[#7FD1C0]/25 text-[#0A2A3A]" : "bg-[#0A2A3A] text-[#7FD1C0]";
+        return `
+          <div class="pkg-card bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 flex flex-col justify-between shadow-xs">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3.5">
+                <span class="text-[10.5px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg ${tagClass}">${tagLabel}</span>
+                <span class="text-xs font-bold text-slate-500">${pkg.questionCount} Soal</span>
+              </div>
+              <h3 class="font-extrabold text-base sm:text-lg text-[#0A2A3A] leading-snug mb-2">${pkg.name}</h3>
+              <p class="text-xs text-slate-500 leading-relaxed mb-5">Evaluasi klinis berbasis komputer dengan timer, nilai normal lab, dan pembahasan.</p>
+            </div>
+            <button type="button" onclick="openTokenModal(${idx})"
+              class="w-full py-2.5 px-4 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+              Buka Paket Ujian &rarr;
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 5. VERIFIKASI TOKEN & MULAI UJIAN
+    function openTokenModal(filteredIdx) {
+      const keyword = (document.getElementById("pkg-search-input").value || "").trim().toLowerCase();
+      const filtered = allPackages.filter(p => p.name.toLowerCase().includes(keyword));
+      selectedPackage = filtered[filteredIdx];
+      if (!selectedPackage) return;
+
+      document.getElementById("tok-modal-pkg-name").innerText = selectedPackage.name;
+      document.getElementById("tok-modal-pkg-meta").innerText = selectedPackage.questionCount + " Soal • Terproteksi Token Visite";
+      document.getElementById("tok-input-code").value = "";
+      document.getElementById("tok-error-box").classList.add("hidden");
+      document.getElementById("modal-token").classList.remove("hidden");
+      setTimeout(() => document.getElementById("tok-input-code").focus(), 100);
+    }
+
+    function closeTokenModal() {
+      document.getElementById("modal-token").classList.add("hidden");
+    }
+
+    async function submitVerifyToken() {
+      if (!selectedPackage || !currentUser) return;
+      const code = document.getElementById("tok-input-code").value.trim().toUpperCase();
+      const errBox = document.getElementById("tok-error-box");
+      const btn = document.getElementById("btn-verify-token");
+
+      if (!code) {
+        errBox.innerText = "Silakan masukkan kode token terlebih dahulu.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.innerText = "Memverifikasi Token...";
+
+      try {
+        const res = await callGasApi("verifyToken", {
+          examName: selectedPackage.name,
+          inputToken: code,
+          username: currentUser.username,
+          fullName: currentUser.name
+        });
+        if (!res.valid) {
+          errBox.innerText = res.message || "Token tidak valid.";
+          errBox.classList.remove("hidden");
+          btn.disabled = false;
+          btn.innerText = "Mulai Ujian Sekarang";
+          return;
+        }
+
+        btn.innerText = "Memuat Soal Ujian...";
+        const qData = await callGasApi("getQuestions", { examName: selectedPackage.name });
+        closeTokenModal();
+        startCbtExam(selectedPackage.name, qData.questions || [], qData.timeLimit || 150);
+      } catch (err) {
+        errBox.innerText = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Mulai Ujian Sekarang";
+      }
+    }
+
+    // 6. ENGINE UJIAN CBT (SOAL, TIMER, PAUSE, NAVIGASI, SKOR)
+    let examState = {
+      name: "",
+      questions: [],
+      answers: {},
+      flags: {},
+      currentIndex: 0,
+      remainingSec: 0,
+      paused: false,
+      timerId: null
+    };
+
+    function startCbtExam(examName, questions, timeLimitMinutes) {
+      if (!questions || questions.length === 0) {
+        showToast("Paket soal ini belum memiliki daftar pertanyaan.");
+        return;
+      }
+      examState = {
+        name: examName,
+        questions,
+        answers: {},
+        flags: {},
+        currentIndex: 0,
+        remainingSec: (timeLimitMinutes || 150) * 60,
+        paused: false,
+        timerId: null
+      };
+
+      document.getElementById("exam-header-title").innerText = examName;
+      document.getElementById("exam-pause-overlay").classList.add("hidden");
+      switchMainView("view-exam");
+      renderExamQuestion();
+      renderQuestionNavGrid();
+      startExamTimer();
+    }
+
+    function startExamTimer() {
+      if (examState.timerId) clearInterval(examState.timerId);
+      updateTimerDisplay();
+      examState.timerId = setInterval(() => {
+        if (examState.paused) return;
+        examState.remainingSec = Math.max(0, examState.remainingSec - 1);
+        updateTimerDisplay();
+        if (examState.remainingSec === 0) {
+          clearInterval(examState.timerId);
+          finishExamNow();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const s = examState.remainingSec;
+      const hrs = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const secs = String(s % 60).padStart(2, "0");
+      document.getElementById("exam-timer-badge").innerText = `${hrs}:${mins}:${secs}`;
+    }
+
+    function togglePauseExam() {
+      examState.paused = !examState.paused;
+      document.getElementById("exam-pause-overlay").classList.toggle("hidden", !examState.paused);
+    }
+
+    function renderExamQuestion() {
+      const idx = examState.currentIndex;
+      const total = examState.questions.length;
+      const q = examState.questions[idx];
+
+      document.getElementById("exam-header-progress").innerText = `Soal ${idx + 1} dari ${total}`;
+      document.getElementById("q-number-label").innerText = `Soal No. ${idx + 1}`;
+      document.getElementById("q-flag-checkbox").checked = Boolean(examState.flags[idx]);
+      document.getElementById("q-text-body").innerText = q.question;
+
+      const imgWrap = document.getElementById("q-image-wrap");
+      if (q.imageUrl) {
+        document.getElementById("q-image-el").src = q.imageUrl;
+        imgWrap.classList.remove("hidden");
+      } else {
+        imgWrap.classList.add("hidden");
+      }
+
+      const opts = ["A", "B", "C", "D", "E"];
+      const chosen = examState.answers[idx] || "";
+      document.getElementById("q-options-list").innerHTML = opts.map(key => {
+        const text = q.options[key];
+        if (!text) return "";
+        const isSelected = chosen === key;
+        return `
+          <button type="button" onclick="selectAnswer('${key}')"
+            class="w-full text-left p-3.5 rounded-2xl border-2 transition flex items-start gap-3 cursor-pointer ${isSelected ? 'border-[#1C8C7A] bg-[#1C8C7A]/10 text-[#0A2A3A]' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'}">
+            <span class="w-7 h-7 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 ${isSelected ? 'bg-[#1C8C7A] text-white' : 'bg-[#EAF0F3] text-[#0A2A3A]'}">${key}</span>
+            <span class="text-xs sm:text-sm leading-relaxed pt-0.5 font-medium">${text}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("btn-prev-q").disabled = idx === 0;
+      document.getElementById("btn-next-q").innerText = idx === total - 1 ? "Tinjau Selesai" : "Selanjutnya →";
+    }
+
+    function selectAnswer(key) {
+      examState.answers[examState.currentIndex] = key;
+      renderExamQuestion();
+      renderQuestionNavGrid();
+    }
+
+    function toggleFlagCurrent() {
+      examState.flags[examState.currentIndex] = document.getElementById("q-flag-checkbox").checked;
+      renderQuestionNavGrid();
+    }
+
+    function navigateQuestion(delta) {
+      const next = examState.currentIndex + delta;
+      if (next >= 0 && next < examState.questions.length) {
+        examState.currentIndex = next;
+        renderExamQuestion();
+        renderQuestionNavGrid();
+      } else if (next >= examState.questions.length) {
+        confirmFinishExam();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      examState.currentIndex = idx;
+      renderExamQuestion();
+      renderQuestionNavGrid();
+    }
+
+    function renderQuestionNavGrid() {
+      const total = examState.questions.length;
+      const answeredCount = Object.keys(examState.answers).length;
+      document.getElementById("q-answered-summary").innerText = `${answeredCount} / ${total} Terjawab`;
+
+      document.getElementById("q-nav-grid").innerHTML = examState.questions.map((_, i) => {
+        const isCurrent = i === examState.currentIndex;
+        const isFlagged = Boolean(examState.flags[i]);
+        const isAnswered = Boolean(examState.answers[i]);
+
+        let cls = "bg-slate-100 text-slate-700 hover:bg-slate-200";
+        if (isFlagged) cls = "bg-amber-400 text-slate-900";
+        else if (isAnswered) cls = "bg-[#1C8C7A] text-white";
+
+        const ring = isCurrent ? "ring-2 ring-[#0A2A3A] ring-offset-1" : "";
+        return `<button type="button" onclick="jumpToQuestion(${i})" class="h-9 rounded-xl font-extrabold text-xs ${cls} ${ring} cursor-pointer">${i + 1}</button>`;
+      }).join("");
+    }
+
+    function confirmFinishExam() {
+      const total = examState.questions.length;
+      const answered = Object.keys(examState.answers).length;
+      if (confirm(`Anda telah menjawab ${answered} dari ${total} soal. Yakin ingin mengumpulkan ujian sekarang?`)) {
+        finishExamNow();
+      }
+    }
+
+    let lastReviewData = null;
+
+    function finishExamNow() {
+      if (examState.timerId) clearInterval(examState.timerId);
+      let correct = 0, wrong = 0, empty = 0;
+
+      const items = examState.questions.map((q, i) => {
+        const userAns = examState.answers[i] || "";
+        const isCorrect = userAns && userAns === q.correctAnswer;
+        if (!userAns) empty++;
+        else if (isCorrect) correct++;
+        else wrong++;
+
+        return {
+          no: i + 1,
+          question: q.question,
+          imageUrl: q.imageUrl,
+          options: q.options,
+          userAns,
+          correctAnswer: q.correctAnswer,
+          explanation: q.explanation,
+          isCorrect,
+          isFlagged: Boolean(examState.flags[i])
+        };
+      });
+
+      const score = Math.round((correct / examState.questions.length) * 100);
+      lastReviewData = {
+        examName: examState.name,
+        date: new Date().toLocaleString("id-ID"),
+        score,
+        correct,
+        wrong,
+        empty,
+        total: examState.questions.length,
+        items
+      };
+
+      // Simpan ke riwayat lokal per user
+      if (currentUser) {
+        const hKey = "visite_history_" + currentUser.username;
+        const prev = JSON.parse(localStorage.getItem(hKey) || "[]");
+        prev.unshift({
+          examName: lastReviewData.examName,
+          date: lastReviewData.date,
+          score,
+          correct,
+          total: lastReviewData.total
+        });
+        localStorage.setItem(hKey, JSON.stringify(prev.slice(0, 30)));
+      }
+
+      document.getElementById("rev-exam-name").innerText = lastReviewData.examName;
+      document.getElementById("rev-meta-text").innerText = `${currentUser ? currentUser.name : ''} • ${lastReviewData.date}`;
+      document.getElementById("rev-score-val").innerText = score;
+      document.getElementById("rev-correct-count").innerText = correct;
+      document.getElementById("rev-wrong-count").innerText = wrong;
+      document.getElementById("rev-empty-count").innerText = empty;
+
+      switchMainView("view-review");
+      renderReviewList("all");
+    }
+
+    function renderReviewList(filter = "all") {
+      document.querySelectorAll(".rev-filter-btn").forEach(btn => {
+        const active = btn.dataset.rfilter === filter;
+        btn.className = active
+          ? "rev-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-[#0A2A3A] text-white cursor-pointer"
+          : "rev-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer";
+      });
+
+      if (!lastReviewData) return;
+      const list = lastReviewData.items.filter(it => {
+        if (filter === "wrong") return !it.isCorrect;
+        if (filter === "flagged") return it.isFlagged;
+        return true;
+      });
+
+      const container = document.getElementById("rev-questions-container");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Tidak ada soal pada kategori filter ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(it => {
+        const badge = it.isCorrect
+          ? `<span class="text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">Benar (${it.userAns})</span>`
+          : `<span class="text-[11px] font-extrabold bg-rose-100 text-rose-800 px-2.5 py-1 rounded-lg">${it.userAns ? 'Jawaban Anda: ' + it.userAns : 'Tidak Dijawab'} &bull; Kunci: ${it.correctAnswer}</span>`;
+
+        const optsHtml = ["A", "B", "C", "D", "E"].map(k => {
+          if (!it.options[k]) return "";
+          const isKey = k === it.correctAnswer;
+          const isUserWrong = k === it.userAns && !isKey;
+          let style = "border-slate-200 bg-white text-slate-700";
+          if (isKey) style = "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold";
+          else if (isUserWrong) style = "border-rose-400 bg-rose-50 text-rose-900";
+          return `<div class="p-2.5 rounded-xl border text-xs ${style}"><strong>${k}.</strong> ${it.options[k]}</div>`;
+        }).join("");
 
         return `
-          <div class="product-card ${cardBorder} rounded-3xl p-6 flex flex-col justify-between shadow-sm">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${badgeStyle}">
-                  ${item.badge}
-                </span>
-                <span class="text-xs font-bold text-[#0A2A3A] bg-[#EAF0F3] px-2.5 py-1 rounded-lg">
-                  ${item.soal}
-                </span>
-              </div>
-
-              <h3 class="font-extrabold text-lg text-[#0A2A3A] leading-snug mb-2">
-                ${item.title}
-              </h3>
-
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">
-                ${item.desc}
-              </p>
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-extrabold text-[#0A2A3A]">Soal No. ${it.no}</span>
+              ${badge}
             </div>
-
-            <div class="pt-4 border-t border-slate-100">
-              <div class="flex items-baseline gap-1.5 mb-4">
-                <span class="text-2xl font-extrabold text-[#0A2A3A]">${item.price}</span>
-                <span class="text-xs font-medium text-slate-500">${item.unit}</span>
-              </div>
-
-              <button type="button" onclick="openPortal()"
-                class="w-full py-3 px-4 rounded-xl ${btnStyle} font-extrabold text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
-                <span>Kerjakan / Beli Token</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </button>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line mb-4">${it.question}</p>
+            <div class="space-y-1.5 mb-4">${optsHtml}</div>
+            <div class="bg-[#EAF0F3]/80 rounded-2xl p-4 text-xs text-slate-700 leading-relaxed">
+              <div class="font-extrabold text-[#0A2A3A] mb-1">Pembahasan Klinis:</div>
+              <div>${it.explanation || "Pembahasan belum ditambahkan untuk nomor ini."}</div>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    function filterProducts(category) {
-      document.querySelectorAll(".filter-btn").forEach(btn => {
-        const isActive = btn.dataset.filter === category;
-        btn.className = isActive
-          ? "filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer"
-          : "filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer";
-      });
-      renderProductCards(category);
+    function exitReviewToPortal() {
+      switchMainView("view-portal");
+      switchPortalTab("paket");
     }
 
-    function toggleFaq(index) {
-      const answers = document.querySelectorAll(".faq-answer");
-      const icons = document.querySelectorAll(".faq-icon");
-      answers.forEach((el, i) => {
-        if (i === index) {
-          const isHidden = el.classList.contains("hidden");
-          el.classList.toggle("hidden", !isHidden);
-          icons[i].innerText = isHidden ? "−" : "+";
-        } else {
-          el.classList.add("hidden");
-          icons[i].innerText = "+";
-        }
-      });
+    function renderHistoryList() {
+      const box = document.getElementById("history-list-container");
+      if (!currentUser) return;
+      const list = JSON.parse(localStorage.getItem("visite_history_" + currentUser.username) || "[]");
+      if (list.length === 0) {
+        box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Belum ada riwayat pengerjaan ujian pada akun ini.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(h => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex items-center justify-between gap-4">
+          <div>
+            <div class="font-extrabold text-sm sm:text-base text-[#0A2A3A]">${h.examName}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${h.date} &bull; Benar ${h.correct} dari ${h.total} soal</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xl font-extrabold text-[#1C8C7A]">${h.score}</div>
+            <div class="text-[10px] font-bold uppercase text-slate-400">Skor</div>
+          </div>
+        </div>
+      `).join("");
     }
 
-    let iframeLoaded = false;
+    // 7. MODUL PEMBAYARAN TOKEN (OPSI B VIA FETCH API)
+    let payState = { qty: 1, isMaster: false, diskon: 0, orderId: "", pollId: null, cdId: null };
 
-    function ensureIframeSrc() {
-      if (iframeLoaded) return;
-      const iframe = document.getElementById("cbt-iframe");
-      if (iframe && iframe.dataset.src) {
-        iframe.src = iframe.dataset.src;
-        iframeLoaded = true;
+    function openBuyTokenModal() {
+      if (currentUser && !document.getElementById("pay-nama").value) {
+        document.getElementById("pay-nama").value = currentUser.name;
+      }
+      document.getElementById("pay-modal-title").innerText = "Beli Token Visite";
+      document.getElementById("pay-step-form").classList.remove("hidden");
+      document.getElementById("pay-step-detail").classList.add("hidden");
+      document.getElementById("pay-step-success").classList.add("hidden");
+      document.getElementById("modal-payment").classList.remove("hidden");
+      updatePaySummary();
+    }
+
+    function closeBuyTokenModal() {
+      document.getElementById("modal-payment").classList.add("hidden");
+      if (payState.pollId) clearInterval(payState.pollId);
+      if (payState.cdId) clearInterval(payState.cdId);
+    }
+
+    function changePayQty(delta) {
+      if (payState.isMaster) {
+        payState.isMaster = false;
+        document.getElementById("pay-chk-master").checked = false;
+        document.getElementById("pay-box-master").className = "border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer";
+        document.getElementById("pay-box-satuan").className = "border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between";
+      }
+      payState.qty = Math.max(1, Math.min(20, payState.qty + delta));
+      document.getElementById("pay-qty-val").innerText = payState.qty;
+      updatePaySummary();
+    }
+
+    function togglePayMaster() {
+      payState.isMaster = !payState.isMaster;
+      document.getElementById("pay-chk-master").checked = payState.isMaster;
+      document.getElementById("pay-box-master").className = payState.isMaster
+        ? "border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer"
+        : "border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer";
+      document.getElementById("pay-box-satuan").className = !payState.isMaster
+        ? "border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between"
+        : "border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between";
+      updatePaySummary();
+    }
+
+    function applyPayPromo() {
+      const code = document.getElementById("pay-promo-code").value.trim().toUpperCase();
+      payState.diskon = (code === "UKMPPD10" || code === "UNDANA") ? 5000 : 0;
+      if (!payState.diskon && code) showToast("Kode promo tidak berlaku.");
+      updatePaySummary();
+    }
+
+    function formatIdr(n) { return "Rp " + Number(n).toLocaleString("id-ID"); }
+
+    function updatePaySummary() {
+      const sub = payState.isMaster ? 50000 : (15000 * payState.qty);
+      const tot = Math.max(0, sub - payState.diskon);
+      document.getElementById("pay-sub-text").innerText = formatIdr(sub);
+      document.getElementById("pay-disc-row").classList.toggle("hidden", payState.diskon <= 0);
+      document.getElementById("pay-disc-text").innerText = "- " + formatIdr(payState.diskon);
+      document.getElementById("pay-tot-text").innerText = formatIdr(tot);
+    }
+
+    async function submitCreateOrder() {
+      const nama = document.getElementById("pay-nama").value.trim();
+      const wa = document.getElementById("pay-wa").value.trim();
+      if (!nama || !wa) {
+        showToast("Nama lengkap dan nomor WhatsApp wajib diisi.");
+        return;
+      }
+      const btn = document.getElementById("btn-create-order");
+      btn.disabled = true;
+      btn.innerText = "Membuat Pesanan...";
+
+      try {
+        const res = await callGasApi("buatPesananBaru", {
+          payload: {
+            nama,
+            wa,
+            isMaster: payState.isMaster,
+            qty: payState.qty,
+            promo: document.getElementById("pay-promo-code").value.trim(),
+            metode: document.getElementById("pay-metode").value
+          }
+        });
+        showOrderDetailStep(res);
+      } catch (err) {
+        showToast("Gagal membuat pesanan: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Lanjut ke Pembayaran";
       }
     }
 
-    function hidePortalLoader() {
-      const loader = document.getElementById("portal-loader");
-      if (loader) loader.style.display = "none";
-    }
+    function showOrderDetailStep(res) {
+      payState.orderId = res.orderId;
+      document.getElementById("pay-modal-title").innerText = "Detail Pesanan";
+      document.getElementById("pay-step-form").classList.add("hidden");
+      document.getElementById("pay-step-detail").classList.remove("hidden");
 
-    function openPortal(pushState = true) {
-      ensureIframeSrc();
-      const portal = document.getElementById("portal-shell");
-      const landing = document.getElementById("landing-shell");
-      if (portal && landing) {
-        portal.classList.add("active");
-        portal.setAttribute("aria-hidden", "false");
-        landing.style.display = "none";
-        if (pushState && location.hash !== "#portal") {
-          history.pushState({ view: "portal" }, "", "#portal");
-        }
-      }
-    }
+      document.getElementById("det-inv-id").innerText = res.orderId;
+      document.getElementById("det-pkg-label").innerText = res.jenisPaket + (res.isMaster ? "" : ` (${res.qty}x)`);
+      document.getElementById("det-tot-label").innerText = formatIdr(res.totalBayar);
 
-    function closePortal() {
-      const portal = document.getElementById("portal-shell");
-      const landing = document.getElementById("landing-shell");
-      if (portal && landing) {
-        portal.classList.remove("active");
-        portal.setAttribute("aria-hidden", "true");
-        landing.style.display = "block";
-      }
-    }
-
-    window.addEventListener("popstate", function () {
-      if (location.hash === "#portal") {
-        openPortal(false);
+      const box = document.getElementById("det-pay-box");
+      if (res.metode === "QRIS") {
+        box.innerHTML = `
+          <div class="font-bold text-xs text-[#0A2A3A] mb-2">Scan QRIS Berikut</div>
+          <img src="${res.qrisUrl}" alt="QRIS Visite" class="w-48 h-48 mx-auto object-contain rounded-xl border border-slate-200" />
+          <div class="text-[11px] text-slate-500 mt-2">Mendukung GoPay, OVO, DANA, ShopeePay, &amp; Mobile Banking</div>
+        `;
       } else {
-        closePortal();
+        const bankKey = res.metode.replace("Transfer ", "");
+        const info = (res.rekening && res.rekening[bankKey]) || { no: "-", an: "-" };
+        box.innerHTML = `
+          <div class="text-xs text-slate-500">Transfer ke Rekening <strong>${res.metode}</strong></div>
+          <div class="text-xl font-extrabold text-[#0A2A3A] tracking-wider my-1.5">${info.no}</div>
+          <div class="text-xs text-slate-700">a.n. <strong>${info.an}</strong></div>
+        `;
       }
-    });
 
-    // Inisialisasi halaman
-    renderProductCards("all");
+      const waMsg = encodeURIComponent(
+        `Halo Admin Visite, saya sudah membayar token:\n• No. Invoice: ${res.orderId}\n• Nama: ${res.nama}\n• Paket: ${res.jenisPaket}\n• Total: ${formatIdr(res.totalBayar)}\n• Metode: ${res.metode}\nMohon diverifikasi ya.`
+      );
+      document.getElementById("btn-wa-confirm").href = `https://wa.me/${res.adminWa}?text=${waMsg}`;
 
-    if (location.hash === "#portal") {
-      openPortal(false);
-    } else {
-      // Preload portal di latar belakang setelah landing page tampil agar klik terasa instan
-      setTimeout(ensureIframeSrc, 1200);
+      if (payState.cdId) clearInterval(payState.cdId);
+      let sec = 3600;
+      payState.cdId = setInterval(() => {
+        sec = Math.max(0, sec - 1);
+        document.getElementById("pay-cd-text").innerText =
+          String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+      }, 1000);
+
+      if (payState.pollId) clearInterval(payState.pollId);
+      payState.pollId = setInterval(async () => {
+        try {
+          const st = await callGasApi("cekStatusPesanan", { orderId: res.orderId });
+          if (st && st.found && st.status === "LUNAS" && st.tokens && st.tokens.length > 0) {
+            clearInterval(payState.pollId);
+            document.getElementById("pay-modal-title").innerText = "Token Siap Digunakan";
+            document.getElementById("pay-step-detail").classList.add("hidden");
+            document.getElementById("pay-step-success").classList.remove("hidden");
+            document.getElementById("issued-tokens-list").innerHTML = st.tokens.map(t =>
+              `<div class="font-mono text-lg font-extrabold text-[#0A2A3A]">${t}</div>`
+            ).join("");
+          }
+        } catch (e) {}
+      }, 5000);
     }
+
+    function uploadProofFile(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const msg = document.getElementById("det-upload-msg");
+      msg.innerText = "Mengunggah bukti transfer...";
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const r = await callGasApi("uploadBuktiBayar", {
+            orderId: payState.orderId,
+            base64Data: e.target.result,
+            fileName: file.name
+          });
+          msg.style.color = r.success ? "#16a34a" : "#dc2626";
+          msg.innerText = r.success ? "Bukti transfer berhasil diunggah!" : ("Gagal: " + r.message);
+        } catch (err) {
+          msg.style.color = "#dc2626";
+          msg.innerText = "Gagal unggah: " + err.message;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 8. REFERENSI NILAI NORMAL LAB & KALKULATOR
+    const LAB_REFS = [
+      { cat: "Hematologi", name: "Hemoglobin (Hb)", val: "Pria: 13,5–17,5 g/dL | Wanita: 12,0–15,5 g/dL" },
+      { cat: "Hematologi", name: "Leukosit (WBC)", val: "4.000 – 11.000 /µL" },
+      { cat: "Hematologi", name: "Trombosit (PLT)", val: "150.000 – 450.000 /µL" },
+      { cat: "Hematologi", name: "Hematokrit (Ht)", val: "Pria: 40–52% | Wanita: 36–48%" },
+      { cat: "Elektrolit", name: "Natrium (Na+)", val: "135 – 145 mEq/L" },
+      { cat: "Elektrolit", name: "Kalium (K+)", val: "3,5 – 5,0 mEq/L" },
+      { cat: "Elektrolit", name: "Klorida (Cl-)", val: "98 – 107 mEq/L" },
+      { cat: "Elektrolit", name: "Kalsium Total", val: "8,5 – 10,5 mg/dL" },
+      { cat: "Ginjal", name: "Ureum / BUN", val: "Ureum: 15–40 mg/dL | BUN: 7–20 mg/dL" },
+      { cat: "Ginjal", name: "Kreatinin Serum", val: "Pria: 0,7–1,3 mg/dL | Wanita: 0,6–1,1 mg/dL" },
+      { cat: "Hati", name: "SGOT (AST) / SGPT (ALT)", val: "AST: 5–40 U/L | ALT: 7–56 U/L" },
+      { cat: "Hati", name: "Bilirubin Total / Direk", val: "Total: 0,3–1,2 mg/dL | Direk: < 0,3 mg/dL" },
+      { cat: "Metabolik", name: "Glukosa Puasa (GDP)", val: "70 – 99 mg/dL (DM ≥ 126 mg/dL)" },
+      { cat: "Metabolik", name: "Glukosa Sewaktu (GDS)", val: "< 140 mg/dL (DM ≥ 200 mg/dL + gejala)" },
+      { cat: "Metabolik", name: "HbA1c", val: "< 5,7% (DM ≥ 6,5%)" },
+      { cat: "AGD", name: "pH Darah Arteri", val: "7,35 – 7,45" },
+      { cat: "AGD", name: "PaCO2", val: "35 – 45 mmHg" },
+      { cat: "AGD", name: "HCO3-", val: "22 – 26 mEq/L" },
+      { cat: "AGD", name: "PaO2", val: "80 – 100 mmHg" }
+    ];
+
+    function openLabModal() {
+      document.getElementById("modal-lab").classList.remove("hidden");
+      renderLabTable();
+    }
+    function closeLabModal() {
+      document.getElementById("modal-lab").classList.add("hidden");
+    }
+    function renderLabTable() {
+      const q = (document.getElementById("lab-search-input").value || "").toLowerCase();
+      const rows = LAB_REFS.filter(r => r.name.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q));
+      document.getElementById("lab-table-body").innerHTML = rows.map(r => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-[#1C8C7A]">${r.cat}</span>
+            <div class="font-bold text-[#0A2A3A]">${r.name}</div>
+          </div>
+          <div class="font-mono font-bold text-slate-700">${r.val}</div>
+        </div>
+      `).join("");
+    }
+
+    let calcExpr = "";
+    function toggleCalcWidget() { document.getElementById("calc-widget").classList.toggle("hidden"); }
+    function calcClear() { calcExpr = ""; document.getElementById("calc-display").value = "0"; }
+    function calcAppend(ch) { calcExpr += ch; document.getElementById("calc-display").value = calcExpr; }
+    function calcEval() {
+      try {
+        if (!/^[0-9+\-*/.() ]+$/.test(calcExpr)) throw new Error();
+        const res = Function('"use strict";return (' + calcExpr + ')')();
+        calcExpr = String(Number(res.toFixed(6)));
+        document.getElementById("calc-display").value = calcExpr;
+      } catch (e) {
+        calcExpr = "";
+        document.getElementById("calc-display").value = "Error";
+      }
+    }
+
+    // 9. INISIALISASI AWAL
+    renderLandingProducts("all");
+    try {
+      const savedUser = localStorage.getItem("visite_user");
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+      }
+    } catch (e) {}
   </script>
 </body>
 </html>
