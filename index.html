@@ -232,12 +232,12 @@
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
             <div class="w-11 h-11 rounded-2xl bg-[#1C8C7A] text-white flex items-center justify-center mb-4 font-extrabold">02</div>
             <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Nilai Normal Lab</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Pencarian instan parameter Hematologi, Kimia Darah, Ginjal, Hati, Metabolik, dan AGD.</p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Pencarian instan 104 parameter Hematologi, Kimia Darah, Endokrin, Urin, LCS, dan AGD.</p>
           </div>
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
             <div class="w-11 h-11 rounded-2xl bg-[#0A2A3A] text-[#7FD1C0] flex items-center justify-center mb-4 font-extrabold">03</div>
             <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Kalkulator Ilmiah</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Widget kalkulator untuk menghitung dosis obat, eGFR, dan koreksi elektrolit dengan cepat.</p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Widget kalkulator saintifik mengambang yang dapat digeser bebas untuk menghitung dosis, log, dan eGFR.</p>
           </div>
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
             <div class="w-11 h-11 rounded-2xl bg-[#F4D03F] text-[#0A2A3A] flex items-center justify-center mb-4 font-extrabold">04</div>
@@ -389,8 +389,8 @@
          SUB-VIEW A: DASHBOARD ANALITIK + PEMILIHAN PAKET
          =================================================================== -->
     <main id="portal-sub-dashboard" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-8">
-      <!-- Greeting Row -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <!-- Greeting Row + Countdown UKNPDPD + Ambang 66 -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div id="dash-date-label" class="text-xs font-semibold text-slate-400">Minggu, 27 Desember 2026</div>
           <h1 id="dash-greeting-title" class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mt-0.5">
@@ -398,16 +398,36 @@
           </h1>
         </div>
 
-        <!-- Status Badge / CTA Card (Kanan Atas) -->
-        <div class="inline-flex items-center gap-4 bg-white border border-slate-200/90 rounded-2xl px-5 py-3 shadow-xs self-start sm:self-auto">
-          <div>
-            <div class="text-xl font-extrabold text-[#0A2A3A] leading-none">Ambang 66</div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-[#1C8C7A] mt-1">Standar Kelulusan CBT</div>
+        <!-- Kanan Atas: Countdown Ujian UKNPDPD 14 Februari 2027 + Badge Ambang 66 -->
+        <div class="flex flex-wrap items-center gap-3 self-start lg:self-auto">
+          <!-- Countdown UKNPDPD Batch 14 Februari 2027 -->
+          <div class="inline-flex items-center gap-3.5 bg-[#0A2A3A] text-white border border-[#1C8C7A]/40 rounded-2xl px-4 sm:px-5 py-3 shadow-xs">
+            <div class="w-9 h-9 rounded-xl bg-[#1C8C7A]/25 border border-[#7FD1C0]/30 flex items-center justify-center text-[#F4D03F] shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#7FD1C0]">
+                UJIAN UKNPDPD &bull; 14 FEB 2027
+              </div>
+              <div id="uknpdpd-countdown-val" class="text-base sm:text-lg font-extrabold text-white leading-tight mt-0.5 font-mono tabular-nums">
+                49 Hari 00:00:00
+              </div>
+            </div>
           </div>
-          <div class="h-8 w-px bg-slate-200"></div>
-          <div class="text-xs text-slate-500 leading-tight">
-            <div>Akses Token &amp;</div>
-            <div class="font-bold text-[#0A2A3A]">Master Pass 30 Hari</div>
+
+          <!-- Status Badge Ambang 66 -->
+          <div class="inline-flex items-center gap-4 bg-white border border-slate-200/90 rounded-2xl px-5 py-3 shadow-xs">
+            <div>
+              <div class="text-xl font-extrabold text-[#0A2A3A] leading-none">Ambang 66</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#1C8C7A] mt-1">Standar Kelulusan CBT</div>
+            </div>
+            <div class="h-8 w-px bg-slate-200"></div>
+            <div class="text-xs text-slate-500 leading-tight">
+              <div>Akses Token &amp;</div>
+              <div class="font-bold text-[#0A2A3A]">Master Pass 30 Hari</div>
+            </div>
           </div>
         </div>
       </div>
@@ -696,7 +716,8 @@
             <span class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A]">Navigasi Nomor</span>
             <span id="q-answered-summary" class="text-xs font-bold text-[#1C8C7A]">0 / 0 Terjawab</span>
           </div>
-          <div id="q-nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
+          <!-- REVISI #1: Padding & margin kompensasi agar border/ring tombol aktif tidak mepet/terpotong -->
+          <div id="q-nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto p-1.5 -mx-1.5"></div>
           <div class="flex items-center justify-between text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-100">
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#1C8C7A]"></span>Terjawab</span>
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#F4D03F]"></span>Ragu</span>
@@ -832,7 +853,7 @@
           <div class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-xs">
             <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0A2A3A] mb-4">SEMUA SOAL</div>
 
-            <div id="rev-number-grid" class="grid grid-cols-6 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
+            <div id="rev-number-grid" class="grid grid-cols-6 gap-2 max-h-[340px] overflow-y-auto p-1.5 -mx-1.5"></div>
 
             <!-- Filter Pills (Semua | Salah saja | Ragu) -->
             <div class="flex flex-wrap items-center gap-2 pt-4 mt-4 border-t border-slate-100">
@@ -1173,16 +1194,19 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 4: REFERENSI NILAI NORMAL LABORATORIUM
+       MODAL 4: REFERENSI NILAI NORMAL LABORATORIUM (104 PARAMETER)
        ===================================================================== -->
   <div id="modal-lab" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-2xl max-h-[86vh] flex flex-col rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 bg-[#0A2A3A] text-white flex items-center justify-between shrink-0">
-        <span class="font-extrabold text-sm sm:text-base">Referensi Nilai Normal Laboratorium</span>
+        <div>
+          <span class="font-extrabold text-sm sm:text-base">Referensi Nilai Normal Laboratorium</span>
+          <div class="text-[11px] text-[#7FD1C0]">104 Parameter Klinis &bull; Hematologi, Kimia Darah, Endokrin, Urin, AGD, LCS</div>
+        </div>
         <button type="button" onclick="closeLabModal()" class="text-white/70 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
       </div>
       <div class="p-4 border-b border-slate-100 shrink-0">
-        <input id="lab-search-input" type="text" oninput="renderLabTable()" placeholder="Cari parameter lab (misal: Hemoglobin, Natrium, Kreatinin, pH)..."
+        <input id="lab-search-input" type="text" oninput="renderLabTable()" placeholder="Cari parameter atau kategori (misal: Kolesterol, Hemoglobin, TSH, pH, Kreatinin)..."
           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#1C8C7A]" />
       </div>
       <div id="lab-table-body" class="p-4 overflow-y-auto space-y-2 text-xs"></div>
@@ -1190,34 +1214,70 @@
   </div>
 
   <!-- =====================================================================
-       WIDGET: KALKULATOR ILMIAH MENGAMBANG
+       WIDGET: KALKULATOR SAINTIFIK MENGAMBANG (BISA DI-DRAG MOUSE)
        ===================================================================== -->
-  <div id="calc-widget" class="hidden fixed bottom-5 right-5 z-50 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-    <div class="px-4 py-2.5 bg-[#0A2A3A] text-white flex items-center justify-between text-xs font-bold">
-      <span>Kalkulator Klinis</span>
-      <button type="button" onclick="toggleCalcWidget()" class="text-white/70 hover:text-white text-base leading-none cursor-pointer">&times;</button>
+  <div id="calc-widget" style="top: 84px; right: 24px;" class="hidden fixed z-50 w-[350px] sm:w-[368px] bg-white rounded-2xl shadow-2xl border border-slate-300 overflow-hidden select-none">
+    <div id="calc-drag-header" class="px-4 py-3 bg-[#0A2A3A] text-white flex items-center justify-between text-xs font-bold cursor-grab active:cursor-grabbing">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#F4D03F]"></span>
+        <span>Kalkulator Saintifik Klinis</span>
+        <span class="text-[10px] font-semibold bg-white/15 text-[#7FD1C0] px-2 py-0.5 rounded-full">Geser</span>
+      </div>
+      <button type="button" onclick="toggleCalcWidget()" class="text-white/70 hover:text-white text-lg leading-none cursor-pointer px-1">&times;</button>
     </div>
-    <div class="p-3">
-      <input id="calc-display" type="text" readonly value="0"
-        class="w-full text-right font-mono text-lg font-extrabold bg-slate-100 px-3 py-2 rounded-xl mb-2.5 text-[#0A2A3A]" />
-      <div class="grid grid-cols-4 gap-1.5 text-xs font-extrabold">
-        <button type="button" onclick="calcClear()" class="col-span-2 py-2 rounded-lg bg-rose-100 text-rose-700 cursor-pointer">C</button>
-        <button type="button" onclick="calcAppend('/')" class="py-2 rounded-lg bg-[#EAF0F3] text-[#0A2A3A] cursor-pointer">&divide;</button>
-        <button type="button" onclick="calcAppend('*')" class="py-2 rounded-lg bg-[#EAF0F3] text-[#0A2A3A] cursor-pointer">&times;</button>
-        <button type="button" onclick="calcAppend('7')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">7</button>
-        <button type="button" onclick="calcAppend('8')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">8</button>
-        <button type="button" onclick="calcAppend('9')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">9</button>
-        <button type="button" onclick="calcAppend('-')" class="py-2 rounded-lg bg-[#EAF0F3] text-[#0A2A3A] cursor-pointer">-</button>
-        <button type="button" onclick="calcAppend('4')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">4</button>
-        <button type="button" onclick="calcAppend('5')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">5</button>
-        <button type="button" onclick="calcAppend('6')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">6</button>
-        <button type="button" onclick="calcAppend('+')" class="py-2 rounded-lg bg-[#EAF0F3] text-[#0A2A3A] cursor-pointer">+</button>
-        <button type="button" onclick="calcAppend('1')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">1</button>
-        <button type="button" onclick="calcAppend('2')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">2</button>
-        <button type="button" onclick="calcAppend('3')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">3</button>
-        <button type="button" onclick="calcEval()" class="row-span-2 py-2 rounded-lg bg-[#1C8C7A] text-white cursor-pointer">=</button>
-        <button type="button" onclick="calcAppend('0')" class="col-span-2 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">0</button>
-        <button type="button" onclick="calcAppend('.')" class="py-2 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">.</button>
+    <div class="p-3.5 bg-slate-50/70">
+      <div class="bg-slate-100 border border-slate-200/80 rounded-xl px-3 py-2 mb-3">
+        <div id="calc-history-line" class="text-right font-mono text-[11px] text-slate-400 min-h-[16px] overflow-x-auto whitespace-nowrap"></div>
+        <input id="calc-display" type="text" readonly value="0"
+          class="w-full text-right font-mono text-xl font-extrabold bg-transparent text-[#0A2A3A] focus:outline-none" />
+      </div>
+      <div class="grid grid-cols-5 gap-1.5 text-xs font-extrabold">
+        <!-- Baris 1: Fungsi Trigonometri & Logaritma -->
+        <button type="button" onclick="calcAppend('sin(')" class="py-2 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">sin</button>
+        <button type="button" onclick="calcAppend('cos(')" class="py-2 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">cos</button>
+        <button type="button" onclick="calcAppend('tan(')" class="py-2 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">tan</button>
+        <button type="button" onclick="calcAppend('log(')" class="py-2 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">log</button>
+        <button type="button" onclick="calcAppend('ln(')" class="py-2 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">ln</button>
+
+        <!-- Baris 2: Akar, Pangkat, Eksponen, Pi -->
+        <button type="button" onclick="calcAppend('√(')" class="py-2 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">&radic;</button>
+        <button type="button" onclick="calcAppend('^2')" class="py-2 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">x&sup2;</button>
+        <button type="button" onclick="calcAppend('^')" class="py-2 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">x&#x2B8;</button>
+        <button type="button" onclick="calcAppend('e^(')" class="py-2 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">e&#x2E3;</button>
+        <button type="button" onclick="calcAppend('π')" class="py-2 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">&pi;</button>
+
+        <!-- Baris 3: Kurung, ANS, DEL, AC -->
+        <button type="button" onclick="calcAppend('(')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">(</button>
+        <button type="button" onclick="calcAppend(')')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">)</button>
+        <button type="button" onclick="calcAppend('ANS')" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">ANS</button>
+        <button type="button" onclick="calcBackspace()" class="py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 cursor-pointer">DEL</button>
+        <button type="button" onclick="calcClear()" class="py-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 cursor-pointer">AC</button>
+
+        <!-- Baris 4: 7 8 9 ÷ % -->
+        <button type="button" onclick="calcAppend('7')" class="py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">7</button>
+        <button type="button" onclick="calcAppend('8')" class="py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">8</button>
+        <button type="button" onclick="calcAppend('9')" class="py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">9</button>
+        <button type="button" onclick="calcAppend('/')" class="py-2.5 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] text-sm cursor-pointer">&divide;</button>
+        <button type="button" onclick="calcAppend('%')" class="py-2.5 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">%</button>
+
+        <!-- Baris 5: 4 5 6 × 10^x -->
+        <button type="button" onclick="calcAppend('4')" class="py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">4</button>
+        <button type="button" onclick="calcAppend('5')" class="py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">5</button>
+        <button type="button" onclick="calcAppend('6')" class="py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">6</button>
+        <button type="button" onclick="calcAppend('*')" class="py-2.5 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] text-sm cursor-pointer">&times;</button>
+        <button type="button" onclick="calcAppend('10^(')" class="py-2.5 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] cursor-pointer">10&#x2E3;</button>
+
+        <!-- Baris 6: 1 2 3 - = -->
+        <button type="button" onclick="calcAppend('1')" class="py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">1</button>
+        <button type="button" onclick="calcAppend('2')" class="py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">2</button>
+        <button type="button" onclick="calcAppend('3')" class="py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">3</button>
+        <button type="button" onclick="calcAppend('-')" class="py-2.5 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] text-sm cursor-pointer">-</button>
+        <button type="button" onclick="calcEval()" class="row-span-2 py-2.5 rounded-lg bg-[#1C8C7A] hover:bg-[#157061] text-white text-base cursor-pointer">=</button>
+
+        <!-- Baris 7: 0 . + -->
+        <button type="button" onclick="calcAppend('0')" class="col-span-2 py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">0</button>
+        <button type="button" onclick="calcAppend('.')" class="py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[#0A2A3A] text-sm cursor-pointer">.</button>
+        <button type="button" onclick="calcAppend('+')" class="py-2.5 rounded-lg bg-[#EAF0F3] hover:bg-slate-200 text-[#0A2A3A] text-sm cursor-pointer">+</button>
       </div>
     </div>
   </div>
@@ -1266,6 +1326,23 @@
       if (h < 18) return "Selamat sore";
       return "Selamat malam";
     }
+
+    // COUNTDOWN UJIAN UKNPDPD (14 FEBRUARI 2027)
+    (function initUknpdpdCountdown() {
+      const targetTime = new Date("2027-02-14T08:00:00+07:00").getTime();
+      function updateCountdown() {
+        const el = document.getElementById("uknpdpd-countdown-val");
+        if (!el) return;
+        const diff = Math.max(0, targetTime - Date.now());
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hrs = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
+        const mins = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
+        const secs = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+        el.innerText = `${days} Hari ${hrs}:${mins}:${secs}`;
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    })();
 
     // 2. LANDING PAGE PRODUCTS (#produk)
     const LANDING_PRODUCTS = [
@@ -2249,7 +2326,7 @@
         if (it.isCorrect) colorCls = "bg-emerald-50 text-emerald-700 border border-emerald-200";
         else if (!it.userAns) colorCls = "bg-slate-100 text-slate-600 border border-slate-200";
 
-        const activeRing = isCurrent ? "ring-2 ring-[#0A2A3A] font-extrabold" : "font-bold";
+        const activeRing = isCurrent ? "ring-2 ring-[#0A2A3A] ring-offset-1 font-extrabold" : "font-bold";
         return `
           <button type="button" onclick="selectReviewQuestion(${it.idx})"
             class="h-9 rounded-xl text-xs ${colorCls} ${activeRing} transition cursor-pointer">
@@ -2356,7 +2433,18 @@
       switchPortalTab(targetTab);
     }
 
-    // 10. VIEWER PEMBAHASAN MODAL
+    // 10. VIEWER PEMBAHASAN MODAL (MENDUKUNG GAMBAR JPEG/PNG/DRIVE ATAU TEKS)
+    function resolvePembahasanImageUrl(rawUrl) {
+      if (!rawUrl) return "";
+      const url = String(rawUrl).trim();
+      // Otomatis konversi link Google Drive (file/d/ID atau ?id=ID) menjadi gambar HD langsung
+      const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1600`;
+      }
+      return url;
+    }
+
     function openPembahasanViewer(startIdx = 0) {
       if (!activeReviewAttempt) return;
       revCurrentIdx = startIdx;
@@ -2388,7 +2476,7 @@
     }
 
     function changeViewerZoom(delta) {
-      viewerZoomLevel = Math.max(0.7, Math.min(1.4, Number((viewerZoomLevel + delta).toFixed(2))));
+      viewerZoomLevel = Math.max(0.7, Math.min(1.5, Number((viewerZoomLevel + delta).toFixed(2))));
       applyViewerZoom();
     }
 
@@ -2401,6 +2489,26 @@
       if (!activeReviewAttempt) return;
       const it = activeReviewAttempt.items[revCurrentIdx];
       document.getElementById("viewer-page-num").innerText = it.no;
+
+      const rawExp = (it.explanation || "").trim();
+      const isDirectImage = /^(https?:\/\/|data:image\/|\.\/|\/)/i.test(rawExp) &&
+        (/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(rawExp) || rawExp.includes("drive.google.com") || rawExp.startsWith("data:image/"));
+
+      if (isDirectImage) {
+        const imgSrc = resolvePembahasanImageUrl(rawExp);
+        document.getElementById("viewer-page-body").innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A]">Pembahasan Soal ${it.no}</h2>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full ${it.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              Kunci: ${it.correctAnswer || "-"} &bull; ${it.isCorrect ? 'Jawaban Anda Benar' : (it.userAns ? 'Jawaban Anda: ' + it.userAns : 'Kosong')}
+            </span>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+            <img src="${imgSrc}" alt="Slide Pembahasan Soal ${it.no}" class="w-full h-auto object-contain mx-auto" />
+          </div>
+        `;
+        return;
+      }
 
       const optsHtml = ["A", "B", "C", "D", "E"].map(k => {
         const text = it.options[k];
@@ -2448,7 +2556,7 @@
             <span class="text-[11px] font-bold text-[#1C8C7A]">Pembahasan Klinis Visite</span>
           </div>
           <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line pt-1">
-            ${it.explanation || "Pembahasan rinci untuk nomor ini belum diisi pada tab soal Google Sheets."}
+            ${rawExp || "Pembahasan rinci untuk nomor ini belum diisi pada tab soal Google Sheets."}
           </div>
         </div>
       `;
@@ -2637,28 +2745,529 @@
       reader.readAsDataURL(file);
     }
 
-    // 12. REFERENSI NILAI NORMAL LAB & KALKULATOR
+    // 12. REFERENSI NILAI NORMAL LAB (104 PARAMETER DARI EXCEL) & KALKULATOR SAINTIFIK DRAGGABLE
     const LAB_REFS = [
-      { cat: "Hematologi", name: "Hemoglobin (Hb)", val: "Pria: 13,5–17,5 g/dL | Wanita: 12,0–15,5 g/dL" },
-      { cat: "Hematologi", name: "Leukosit (WBC)", val: "4.000 – 11.000 /µL" },
-      { cat: "Hematologi", name: "Trombosit (PLT)", val: "150.000 – 450.000 /µL" },
-      { cat: "Hematologi", name: "Hematokrit (Ht)", val: "Pria: 40–52% | Wanita: 36–48%" },
-      { cat: "Elektrolit", name: "Natrium (Na+)", val: "135 – 145 mEq/L" },
-      { cat: "Elektrolit", name: "Kalium (K+)", val: "3,5 – 5,0 mEq/L" },
-      { cat: "Elektrolit", name: "Klorida (Cl-)", val: "98 – 107 mEq/L" },
-      { cat: "Elektrolit", name: "Kalsium Total", val: "8,5 – 10,5 mg/dL" },
-      { cat: "Ginjal", name: "Ureum / BUN", val: "Ureum: 15–40 mg/dL | BUN: 7–20 mg/dL" },
-      { cat: "Ginjal", name: "Kreatinin Serum", val: "Pria: 0,7–1,3 mg/dL | Wanita: 0,6–1,1 mg/dL" },
-      { cat: "Hati", name: "SGOT (AST) / SGPT (ALT)", val: "AST: 5–40 U/L | ALT: 7–56 U/L" },
-      { cat: "Hati", name: "Bilirubin Total / Direk", val: "Total: 0,3–1,2 mg/dL | Direk: < 0,3 mg/dL" },
-      { cat: "Metabolik", name: "Glukosa Puasa (GDP)", val: "70 – 99 mg/dL (DM ≥ 126 mg/dL)" },
-      { cat: "Metabolik", name: "Glukosa Sewaktu (GDS)", val: "< 140 mg/dL (DM ≥ 200 mg/dL + gejala)" },
-      { cat: "Metabolik", name: "HbA1c", val: "< 5,7% (DM ≥ 6,5%)" },
-      { cat: "AGD", name: "pH Darah Arteri", val: "7,35 – 7,45" },
-      { cat: "AGD", name: "PaCO2", val: "35 – 45 mmHg" },
-      { cat: "AGD", name: "HCO3-", val: "22 – 26 mEq/L" },
-      { cat: "AGD", name: "PaO2", val: "80 – 100 mmHg" }
-    ];
+      {
+            "cat": "Hematologi",
+            "name": "Hitung Eritrosit (Sel Darah Merah)",
+            "val": "4.2-5.9 ×106/μL (4.2-5.9 x 1012 cells/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Laju Endap Darah (LED)",
+            "val": "Male: 0-15 mm/h Female: 0-20 mm/h"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Eritropoietin",
+            "val": "less than 30 mU/mL (30 U/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Haptoglobin Serum",
+            "val": "50-150 mg/dL (500-1500 mg/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Hematokrit",
+            "val": "Male: 41%-51% Female: 36%-47%"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Hemoglobin",
+            "val": "Male: 14-17 g/dL (140-170 g/L) Female: 12-16 g/dL (120-160 g/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Hemoglobin Korpuskular Rerata (MCH)",
+            "val": "28-32 pg"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Konsentrasi Hemoglobin Korpuskular Rerata (MCHC)",
+            "val": "32-36 g/dL (320-360 g/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Volume Korpuskular Rerata (MCV)",
+            "val": "80-100 fL"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Hitung Retikulosit",
+            "val": "0.5%-1.5% of erythrocytes; absolute: 23,000-90,000 cells/μL (23-90 ×109/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Hitung Leukosit (Sel Darah Putih)",
+            "val": "4000-10,000/μL (4.0-10 ×109/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Hitung Trombosit",
+            "val": "150,000-350,000/μL (150-350 ×109/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Waktu Perdarahan (BT)",
+            "val": "Less than 10 min"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Waktu Tromboplastin Parsial Teraktivasi (aPTT)",
+            "val": "25-35 s"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Waktu Protrombin (PT)",
+            "val": "11-13 s"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "D-Dimer",
+            "val": "less than 0.5 μg/mL (500 mg/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Feritin",
+            "val": "15-200 ng/mL (15-200 mg/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Besi Serum",
+            "val": "60-160 μg/dL (11-29 μmol/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Kapasitas Ikat Besi Total (TIBC)",
+            "val": "250-460 μg/dL (45-82 μmol/L)"
+      },
+      {
+            "cat": "Hematologi",
+            "name": "Saturasi Transferin",
+            "val": "20%-50%"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Albumin Serum",
+            "val": "3.5-5.5 g/dL (35-55 g/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "α-Fetoprotein (AFP)",
+            "val": "0-20 ng/mL (0-20 μg/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Alanin Aminotransferase (ALT) / SGPT",
+            "val": "0-35 U/L"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Aspartat Aminotransferase (AST) / SGOT",
+            "val": "0-35 U/L"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Amonia Plasma",
+            "val": "40-80 μg/dL (23-47 μmol/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Amilase Serum",
+            "val": "0-130 U/L"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Antibodi Antinuklear (ANA)",
+            "val": "positive: titer > 1:160"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Bikarbonat Serum",
+            "val": "23-28 meq/L (23-28 mmol/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Bilirubin Serum",
+            "val": "Total: 0.3-1.2 mg/dL (5.1-20.5 μmol/L) Direct: 0-0.3 mg/dL (0-5.1 μmol/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Nitrogen Urea Darah (BUN)",
+            "val": "8-20 mg/dL (2.9-7.1 mmol/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Kolesterol Total Plasma",
+            "val": "150-199 mg/dL (3.88-5.15 mmol/L), desirable"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Kolesterol LDL (Lipoprotein Densitas Rendah)",
+            "val": "Less than or equal to 130mg/dL (3.36 mmol/L), desirable"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Kolesterol HDL (Lipoprotein Densitas Tinggi)",
+            "val": "Greater than or equal to40 mg/dL (1.04 mmol/L), desirable"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Komplemen C3 Serum",
+            "val": "55-120 mg/dL (550-1200 mg/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Komplemen Total (CH50)",
+            "val": "37-55 U/mL (37-55 kU/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Kreatin Kinase (CK) Serum",
+            "val": "30-170 U/L"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Kreatinin Serum",
+            "val": "0.7-1.3 mg/dL (61.9-115 μmol/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Elektrolit Serum",
+            "val": "Sodium 136-145 meq/L (136-145 mmol/L) Potassium 3.5-5.0 meq/L (3.5-5.0 mmol/L) Chloride 98-106 meq/L (98-106 mmol/L) Magnesium 1.5-2.4 mg/dL (0.62-0.99 mmol/L) Phosphorus 3-4.5 mg/dL (0.97-1.45 mmol/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Fibrinogen Plasma",
+            "val": "150-350 mg/dL (1.5-3.5 g/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Glukosa Plasma (Puasa)",
+            "val": "Fasting, 70-100 mg/dL (3.9-5.6 mmol/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "γ-Glutamiltransferase (GGT) Serum",
+            "val": "0-30 U/L"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Homosistein",
+            "val": "Male: 4-16 μmol/L female: 3-14 μmol/L"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Imunoglobulin",
+            "val": "IgG: 640-1430 mg/dL (6.4-14.3 g/L) IgA: 70-300 mg/dL (0.7-3.0 g/L) IgM: 20-140 mg/dL (0.2-1.4 g/L) IgD: Less than 8 mg/dL (80 mg/L) IgE: 0.01-0.04 mg/dL (0.1-0.4 mg/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Laktat Dehidrogenase (LDH)",
+            "val": "60-100 U/L"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Asam Laktat, Darah Vena",
+            "val": "6-16 mg/dL (0.67-1.8 mmol/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Lipase Serum",
+            "val": "Less than 95 U/L"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Protein Serum",
+            "val": "Total: 6.0-7.8 g/dL (60-78 g/L) Albumin: 3.5-5.5 g/dL (35-55 g/L) Globulins: 2.5-3.5 g/dL (25-35 g/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Antigen Spesifik Prostat (PSA) Serum",
+            "val": "optimal less than 4 ng/mL"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Faktor Reumatoid (RF)",
+            "val": "less than 40 U/mL (less than 40 kU/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Saturasi Transferin",
+            "val": "20%-50%"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Trigliserida",
+            "val": "Less than 250 mg/dL (2.82 mmol/L), desirable"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Troponin Serum",
+            "val": "Troponin I: 0-0.5 ng/mL (0-0.5 μg/L) Troponin T:0-0.10 ng/mL (0-0.10 μg/L)"
+      },
+      {
+            "cat": "Kimia Darah, Plasma, dan Serum",
+            "name": "Asam Urat Serum",
+            "val": "2.5-8 mg/dL (0.15-0.47 mmol/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Adrenokortikotropin (ACTH)",
+            "val": "9-52 pg/mL (2-11 pmol/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Aldosteron Serum",
+            "val": "Supine - 2-5 ng/dL (55-138 pmol/L) Standing - 7-20 ng/dL (194-554 pmol/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Aldosteron Urin",
+            "val": "5-19 μg/24 h (13.9-52.6 nmol/24 h)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Katekolamin Plasma",
+            "val": "Epinephrine plasma (supine): less than 75 ng/L (410 pmol/L) Norepinephrine, plasma (supine): 50-440 ng/L (296-2600 pmol/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Katekolamin Urin 24 Jam",
+            "val": "Less than 100 μg/m2per 24 h (591 nmol/m2 per 24 h)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Kortisol Bebas Urin",
+            "val": "Less than 90 μg/24 h (248 nmol/24 h)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Dehidroepiandrosteron Sulfat (DHEA-S) Plasma",
+            "val": "Male: 1.3-5.5 mg/mL (3.5-14.9 μmol/L) Female: 0.6-3.3 mg/mL (1.6-8.9 μmol/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Estradiol Serum",
+            "val": "Male: 10-30 pg/mL (37-110 pmol/L); Female: day 1-10, 50-100 pmol/L; day 11-20, 50-200 pmol/L; day 21-30, 70-150 pmol/L"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Hormon Perangsang Folikel (FSH) Serum",
+            "val": "Male (adult): 5-15 mU/mL (5-15 U/L) Female: follicular or luteal phase, 5-20 mU/mL (5-20 U/L); midcycle peak, 30-50 mU/mL (30-50 U/L); postmenopausal, greater than 35 mU/mL (35 U/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Hormon Pertumbuhan (GH) Plasma",
+            "val": "After oral glucose, less than 2 ng/mL (2 μg/L); response to provocative stimuli: greater than 7 ng/mL (7 μg/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Hormon Luteinisasi (LH) Serum",
+            "val": "Male: 3-15 mU/mL (3-15 U/L) Female: follicular or luteal phase, 5-22 mU/mL (5-22 U/L); midcycle peak, 30-250 mU/mL (30-250 U/L); postmenopausal, greater than 30 mU/mL (30 U/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Hormon Paratiroid (PTH) Serum",
+            "val": "10-65 pg/mL (10-65 ng/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Prolaktin Serum",
+            "val": "Male: less than 15 ng/mL (15 mg/L); Female: less than 20 ng/mL (20 mg/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Testosteron Serum",
+            "val": "Male (adult): 300-1200 ng/dL (10-42 nmol/L) Female: 20-75 ng/dL (0.7-2.6 nmol/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Tes Fungsi Tiroid (nilai normal bervariasi)",
+            "val": "Thyroid iodine (131I) uptake 10% to 30% of administered dose at 24 h"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Hormon Perangsang Tiroid (TSH)",
+            "val": "0.5-5.0 μU/mL (0.5-5.0 mU/mL)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Tiroksin (T4) Serum",
+            "val": "Total: 5-12 μg/dL (64-155 nmol/L) 0.9-2.4 ng/dL (12-31 pmol/L) Free T4 index: 4-11"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Triiodotironin (T3) Resin Uptake",
+            "val": "25%-35%"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Triiodotironin (T3) Serum",
+            "val": "70-195 ng/dL (1.1-3.0 nmol/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Asam Vanililmandelat (VMA) Urin",
+            "val": "Less than 8 mg/24 h (40.4 μmol/24 h)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Vitamin D 1,25-dihidroksi Serum",
+            "val": "25-65 pg/mL (60-156 pmol/L)"
+      },
+      {
+            "cat": "Endokrin",
+            "name": "Vitamin D 25-hidroksi Serum",
+            "val": "15-80 ng/mL (37-200 nmol/L)"
+      },
+      {
+            "cat": "Analisis Gas Darah Arteri (AGD)",
+            "name": "pH",
+            "val": "7.38-7.44"
+      },
+      {
+            "cat": "Analisis Gas Darah Arteri (AGD)",
+            "name": "PCO2 (Tekanan Parsial Karbon Dioksida)",
+            "val": "35-45 mm Hg"
+      },
+      {
+            "cat": "Analisis Gas Darah Arteri (AGD)",
+            "name": "PO2 (Tekanan Parsial Oksigen)",
+            "val": "80-100 mm Hg"
+      },
+      {
+            "cat": "Analisis Gas Darah Arteri (AGD)",
+            "name": "Saturasi Oksigen",
+            "val": "95% or greater"
+      },
+      {
+            "cat": "Analisis Gas Darah Arteri (AGD)",
+            "name": "Bikarbonat",
+            "val": "23-28 meq/L (23-28 mmol/L)"
+      },
+      {
+            "cat": "Urin",
+            "name": "Rasio Albumin-Kreatinin",
+            "val": "< 30 mg/g"
+      },
+      {
+            "cat": "Urin",
+            "name": "Kalsium Urin",
+            "val": "100-300 mg/24 h (2.5-7.5 mmol/24 h) on unrestricted diet"
+      },
+      {
+            "cat": "Urin",
+            "name": "Kreatinin Urin",
+            "val": "15-25 mg/kg per 24 h (133-221 mmol/kg per 24 h)"
+      },
+      {
+            "cat": "Urin",
+            "name": "Klirens Kreatinin",
+            "val": "90-140 mL/min (0.09-0.14 L/min)"
+      },
+      {
+            "cat": "Urin",
+            "name": "Asam 5-Hidroksiindolasetat (5-HIAA)",
+            "val": "2-9 mg/24 h (10.4-46.8 μmol/24 h)"
+      },
+      {
+            "cat": "Urin",
+            "name": "Rasio Protein-Kreatinin",
+            "val": "< 0.2 mg/mg"
+      },
+      {
+            "cat": "Urin",
+            "name": "Natrium Urin",
+            "val": "100-260 meq/24 h (100-260 mmol/24 h) (varies with intake)"
+      },
+      {
+            "cat": "Urin",
+            "name": "Asam Urat Urin",
+            "val": "250-750 mg/24 h (1.48-4.43 mmol/24 h) (varies with diet)"
+      },
+      {
+            "cat": "Urin",
+            "name": "Gastrin Serum",
+            "val": "0-180 pg/mL (0-180 ng/L)"
+      },
+      {
+            "cat": "Feses",
+            "name": "Lemak Feses",
+            "val": "Less than 5 g/d on a 100-g fat diet"
+      },
+      {
+            "cat": "Feses",
+            "name": "Berat Feses",
+            "val": "Less than 200 g/d"
+      },
+      {
+            "cat": "Paru",
+            "name": "Volume Ekspirasi Paksa dalam 1 Detik (VEP1/FEV1)",
+            "val": "> 80% predicted"
+      },
+      {
+            "cat": "Paru",
+            "name": "Kapasitas Vital Paksa (KVP/FVC)",
+            "val": "> 80% predicted"
+      },
+      {
+            "cat": "Paru",
+            "name": "Rasio VEP1/KVP (FEV1/FVC)",
+            "val": "Greater than 75% (0.75)"
+      },
+      {
+            "cat": "Cairan Serebrospinal (LCS)",
+            "name": "Hitung Sel LCS",
+            "val": "0-5 cells/μL (0-5 ×106cells/L)"
+      },
+      {
+            "cat": "Cairan Serebrospinal (LCS)",
+            "name": "Glukosa LCS",
+            "val": "40-80 mg/dL (2.5-4.4 mmol/L); less than 40% of simultaneous plasma concentration is abnormal"
+      },
+      {
+            "cat": "Cairan Serebrospinal (LCS)",
+            "name": "Tekanan Pembukaan (Opening Pressure)",
+            "val": "70-200 cm H2O"
+      },
+      {
+            "cat": "Cairan Serebrospinal (LCS)",
+            "name": "Protein LCS",
+            "val": "15-60 mg/dL (150-600 mg/L)"
+      },
+      {
+            "cat": "Pengukuran Hemodinamik",
+            "name": "Indeks Jantung",
+            "val": "2.5-4.2 L/min/m2"
+      },
+      {
+            "cat": "Pengukuran Hemodinamik",
+            "name": "Fraksi Ejeksi Ventrikel Kiri (LVEF)",
+            "val": "45%-70%"
+      },
+      {
+            "cat": "Pengukuran Hemodinamik",
+            "name": "Tekanan Arteri Pulmonalis",
+            "val": "Systolic: 20-25 mm Hg Diastolic: 5-10 mm Hg Mean: 9-16 mm Hg"
+      },
+      {
+            "cat": "Pengukuran Hemodinamik",
+            "name": "Tekanan Baji Kapiler Paru (PCWP)",
+            "val": "6-12 mm Hg"
+      },
+      {
+            "cat": "Pengukuran Hemodinamik",
+            "name": "Atrium Kanan",
+            "val": "mean 0-5 mm Hg"
+      },
+      {
+            "cat": "Pengukuran Hemodinamik",
+            "name": "Ventrikel Kanan",
+            "val": "Systolic: 20-25 mm Hg Diastolic: 0-5 mm Hg"
+      }
+];
 
     function openLabModal() {
       document.getElementById("modal-lab").classList.remove("hidden");
@@ -2669,33 +3278,127 @@
     }
     function renderLabTable() {
       const q = (document.getElementById("lab-search-input").value || "").toLowerCase();
-      const rows = LAB_REFS.filter(r => r.name.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q));
-      document.getElementById("lab-table-body").innerHTML = rows.map(r => `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+      const rows = LAB_REFS.filter(r =>
+        r.name.toLowerCase().includes(q) ||
+        r.cat.toLowerCase().includes(q) ||
+        r.val.toLowerCase().includes(q)
+      );
+      const container = document.getElementById("lab-table-body");
+      if (rows.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-slate-400">Parameter tidak ditemukan.</div>`;
+        return;
+      }
+      container.innerHTML = rows.map(r => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span class="text-[10px] font-extrabold uppercase text-[#1C8C7A]">${r.cat}</span>
             <div class="font-bold text-[#0A2A3A]">${r.name}</div>
           </div>
-          <div class="font-mono font-bold text-slate-700">${r.val}</div>
+          <div class="font-mono font-bold text-slate-700 sm:text-right sm:max-w-[55%]">${r.val}</div>
         </div>
       `).join("");
     }
 
+    // KALKULATOR SAINTIFIK + DRAGGABLE MOUSE/TOUCH
     let calcExpr = "";
-    function toggleCalcWidget() { document.getElementById("calc-widget").classList.toggle("hidden"); }
-    function calcClear() { calcExpr = ""; document.getElementById("calc-display").value = "0"; }
-    function calcAppend(ch) { calcExpr += ch; document.getElementById("calc-display").value = calcExpr; }
+    let calcLastAns = 0;
+
+    function toggleCalcWidget() {
+      document.getElementById("calc-widget").classList.toggle("hidden");
+    }
+    function calcClear() {
+      calcExpr = "";
+      document.getElementById("calc-history-line").innerText = "";
+      document.getElementById("calc-display").value = "0";
+    }
+    function calcBackspace() {
+      calcExpr = calcExpr.slice(0, -1);
+      document.getElementById("calc-display").value = calcExpr || "0";
+    }
+    function calcAppend(ch) {
+      calcExpr += ch;
+      document.getElementById("calc-display").value = calcExpr;
+    }
     function calcEval() {
+      if (!calcExpr) return;
       try {
-        if (!/^[0-9+\-*/.() ]+$/.test(calcExpr)) throw new Error();
-        const res = Function('"use strict";return (' + calcExpr + ')')();
-        calcExpr = String(Number(res.toFixed(6)));
+        let parsed = calcExpr
+          .replace(/ANS/g, `(${calcLastAns})`)
+          .replace(/π/g, "Math.PI")
+          .replace(/e\^\(/g, "Math.exp(")
+          .replace(/10\^\(/g, "Math.pow(10,")
+          .replace(/√\(/g, "Math.sqrt(")
+          .replace(/sin\(/g, "Math.sin((Math.PI/180)*")
+          .replace(/cos\(/g, "Math.cos((Math.PI/180)*")
+          .replace(/tan\(/g, "Math.tan((Math.PI/180)*")
+          .replace(/log\(/g, "Math.log10(")
+          .replace(/ln\(/g, "Math.log(")
+          .replace(/\^/g, "**")
+          .replace(/%/g, "/100");
+
+        const openCnt = (parsed.match(/\(/g) || []).length;
+        const closeCnt = (parsed.match(/\)/g) || []).length;
+        if (openCnt > closeCnt) parsed += ")".repeat(openCnt - closeCnt);
+
+        const res = Function('"use strict";return (' + parsed + ')')();
+        if (!isFinite(res) || isNaN(res)) throw new Error();
+
+        const rounded = Number(res.toFixed(8));
+        document.getElementById("calc-history-line").innerText = calcExpr + " =";
+        calcLastAns = rounded;
+        calcExpr = String(rounded);
         document.getElementById("calc-display").value = calcExpr;
       } catch (e) {
         calcExpr = "";
         document.getElementById("calc-display").value = "Error";
       }
     }
+
+    (function enableCalcDrag() {
+      const widget = document.getElementById("calc-widget");
+      const header = document.getElementById("calc-drag-header");
+      if (!widget || !header) return;
+
+      let dragging = false, offsetX = 0, offsetY = 0;
+
+      const onStart = (clientX, clientY) => {
+        dragging = true;
+        const rect = widget.getBoundingClientRect();
+        widget.style.left = rect.left + "px";
+        widget.style.top = rect.top + "px";
+        widget.style.right = "auto";
+        widget.style.bottom = "auto";
+        offsetX = clientX - rect.left;
+        offsetY = clientY - rect.top;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        const maxX = Math.max(0, window.innerWidth - widget.offsetWidth);
+        const maxY = Math.max(0, window.innerHeight - widget.offsetHeight);
+        widget.style.left = Math.min(Math.max(0, clientX - offsetX), maxX) + "px";
+        widget.style.top = Math.min(Math.max(0, clientY - offsetY), maxY) + "px";
+      };
+
+      const onEnd = () => { dragging = false; };
+
+      header.addEventListener("mousedown", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        onStart(e.clientX, e.clientY);
+      });
+      document.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
+      document.addEventListener("mouseup", onEnd);
+
+      header.addEventListener("touchstart", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      document.addEventListener("touchmove", (e) => {
+        if (!dragging) return;
+        onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      document.addEventListener("touchend", onEnd);
+    })();
 
     // 13. INISIALISASI AWAL
     renderLandingProducts("all");
