@@ -24,10 +24,9 @@
     }
     .pkg-card:hover {
       transform: translateY(-3px);
-      box-shadow: 0 14px 28px -10px rgba(10, 42, 58, 0.14);
-      border-color: #1C8C7A;
+      box-shadow: 0 16px 32px -12px rgba(10, 42, 58, 0.16);
+      border-color: #0A2A3A;
     }
-    /* Custom scrollbar ringan */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
@@ -44,23 +43,22 @@
   </script>
 
   <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
-  <div id="global-toast" class="fixed bottom-5 right-5 z-[100] hidden max-w-sm bg-[#0A2A3A] text-white px-4 py-3 rounded-2xl shadow-xl border border-[#1C8C7A]/40 text-xs sm:text-sm font-semibold flex items-center gap-2.5">
-    <span class="w-2 h-2 rounded-full bg-[#7FD1C0] shrink-0"></span>
+  <div id="global-toast" class="fixed bottom-5 right-5 z-[110] hidden max-w-sm bg-[#0A2A3A] text-white px-4 py-3 rounded-2xl shadow-xl border border-[#1C8C7A]/40 text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-[#F4D03F] shrink-0"></span>
     <span id="global-toast-text">Notifikasi</span>
   </div>
 
   <!-- =====================================================================
-       VIEW 1: LANDING PAGE VISITE (TAMPIL SAAT BELUM MASUK PORTAL)
+       VIEW 1: LANDING PAGE VISITE (SAAT BELUM MASUK PORTAL)
        ===================================================================== -->
   <div id="view-landing">
-    <!-- Sticky Navbar Landing -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
         <a href="#beranda" class="flex items-center gap-3 group">
           <div class="w-10 h-10 rounded-2xl bg-[#0A2A3A] border border-[#1C8C7A]/40 flex items-center justify-center shadow-sm group-hover:bg-[#113b50] transition shrink-0">
             <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
               <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="#7FD1C0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="32" cy="19" r="2" fill="#1C8C7A" />
+              <circle cx="32" cy="19" r="2" fill="#F4D03F" />
             </svg>
           </div>
           <div>
@@ -113,7 +111,7 @@
             </h1>
 
             <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
-              Persiapkan diri menghadapi UKMPPD dan ujian blok klinis bersama <strong>Visite</strong> menggunakan sistem CBT responsif yang dilengkapi <strong>Nilai Normal Lab</strong>, <strong>Kalkulator Ilmiah</strong>, dan <strong>Pembahasan Lengkap</strong>.
+              Persiapkan diri menghadapi UKMPPD dan ujian blok klinis bersama <strong>Visite</strong> menggunakan sistem CBT responsif yang dilengkapi <strong>Statistik Kategori</strong>, <strong>Nilai Normal Lab</strong>, <strong>Kalkulator Ilmiah</strong>, dan <strong>Viewer Pembahasan Lengkap</strong>.
             </p>
 
             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
@@ -129,24 +127,9 @@
                 <span>Lihat Katalog Paket</span>
               </a>
             </div>
-
-            <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 mt-10 pt-8 border-t border-slate-200/80 text-left">
-              <div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A]">9+ Paket</div>
-                <div class="text-xs font-medium text-slate-500 mt-0.5">Try Out &amp; Drill Sistem</div>
-              </div>
-              <div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#1C8C7A]">Lab &amp; Calc</div>
-                <div class="text-xs font-medium text-slate-500 mt-0.5">Alat Bantu Terintegrasi</div>
-              </div>
-              <div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A]">Instan</div>
-                <div class="text-xs font-medium text-slate-500 mt-0.5">Skor &amp; Pembahasan</div>
-              </div>
-            </div>
           </div>
 
-          <!-- Kartu Pratinjau Simulasi -->
+          <!-- Kartu Pratinjau -->
           <div class="lg:col-span-5">
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/60 overflow-hidden">
               <div class="bg-[#0A2A3A] px-5 py-3.5 flex items-center justify-between text-white">
@@ -155,25 +138,24 @@
                     <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                   <span class="text-xs font-extrabold tracking-wide text-white">Visite CBT</span>
-                  <span class="text-[11px] text-[#7FD1C0]">&bull; Simulasi Aktif</span>
+                  <span class="text-[11px] text-[#F4D03F]">&bull; Simulasi Aktif</span>
                 </div>
                 <span class="font-mono text-xs font-bold bg-[#1C8C7A]/40 text-[#7FD1C0] border border-[#7FD1C0]/30 px-2.5 py-1 rounded-lg">02:28:40</span>
               </div>
               <div class="p-5 sm:p-6">
                 <div class="flex items-center justify-between mb-3">
                   <span class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A] bg-[#EAF0F3] px-2.5 py-1 rounded-lg">Soal No. 14 &bull; Kardiologi</span>
-                  <span class="text-[11px] font-bold text-[#1C8C7A] bg-[#1C8C7A]/10 px-2.5 py-1 rounded-lg">Alat Bantu Aktif</span>
+                  <span class="text-[11px] font-bold text-[#1C8C7A] bg-[#1C8C7A]/10 px-2.5 py-1 rounded-lg">Ambang Lulus 66</span>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">
                   Seorang laki-laki usia 58 tahun datang ke IGD dengan nyeri dada kiri menjalar ke lengan kiri sejak 2 jam lalu. Troponin I meningkat dan EKG menunjukkan elevasi segmen ST pada sadapan V1–V4...
                 </p>
-                <div class="space-y-2 mb-5 text-xs font-semibold">
+                <div class="space-y-2 mb-4 text-xs font-semibold">
                   <div class="p-2.5 rounded-xl border border-slate-200 text-slate-600">A. Angina Pektoris Stabil</div>
                   <div class="p-2.5 rounded-xl border-2 border-[#1C8C7A] bg-[#1C8C7A]/10 text-[#0A2A3A] flex items-center justify-between">
                     <span>B. STEMI Anterior Ekstensif</span>
                     <span class="text-[10px] font-extrabold bg-[#1C8C7A] text-white px-2 py-0.5 rounded-md">Terpilih</span>
                   </div>
-                  <div class="p-2.5 rounded-xl border border-slate-200 text-slate-600">C. Perikarditis Akut</div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100">
                   <div class="flex items-center gap-2 bg-[#EAF0F3]/60 px-3 py-2 rounded-xl border border-slate-200/80">
@@ -181,7 +163,7 @@
                     <span class="text-[11px] font-bold text-[#0A2A3A]">Kalkulator Ilmiah</span>
                   </div>
                   <div class="flex items-center gap-2 bg-[#EAF0F3]/60 px-3 py-2 rounded-xl border border-slate-200/80">
-                    <span class="w-2 h-2 rounded-full bg-[#0A2A3A]"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#F4D03F]"></span>
                     <span class="text-[11px] font-bold text-[#0A2A3A]">Nilai Normal Lab</span>
                   </div>
                 </div>
@@ -225,7 +207,7 @@
         </button>
       </div>
 
-      <div id="landing-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="landing-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
     </section>
 
     <!-- Fitur Unggulan (#fitur) -->
@@ -238,19 +220,19 @@
           <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mb-3">
             Dirancang Khusus untuk Dokter Muda
           </h2>
-          <p class="text-sm text-slate-600">Semua alat bantu klinis tersedia langsung di layar ujian tanpa berpindah tab.</p>
+          <p class="text-sm text-slate-600">Analitik kelemahan per paket, simulasi CBT realistis, dan viewer pembahasan interaktif.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
-            <div class="w-11 h-11 rounded-2xl bg-[#0A2A3A] text-[#7FD1C0] flex items-center justify-center mb-4 font-extrabold">01</div>
-            <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Timer &amp; Mode Pause</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Hitung mundur otomatis dengan fitur jeda sementara yang menyembunyikan soal agar tetap objektif.</p>
+            <div class="w-11 h-11 rounded-2xl bg-[#0A2A3A] text-[#F4D03F] flex items-center justify-center mb-4 font-extrabold">01</div>
+            <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Statistik &amp; Ambang 66</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Pantau persentase benar-salah, grafik perkembangan skor, dan paket dengan salah terbanyak.</p>
           </div>
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
             <div class="w-11 h-11 rounded-2xl bg-[#1C8C7A] text-white flex items-center justify-center mb-4 font-extrabold">02</div>
             <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Nilai Normal Lab</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Pencarian instan parameter Hematologi, Kimia Darah, Endokrin, AGD, Urin, dan LCS.</p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Pencarian instan parameter Hematologi, Kimia Darah, Ginjal, Hati, Metabolik, dan AGD.</p>
           </div>
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
             <div class="w-11 h-11 rounded-2xl bg-[#0A2A3A] text-[#7FD1C0] flex items-center justify-center mb-4 font-extrabold">03</div>
@@ -258,9 +240,9 @@
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Widget kalkulator untuk menghitung dosis obat, eGFR, dan koreksi elektrolit dengan cepat.</p>
           </div>
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
-            <div class="w-11 h-11 rounded-2xl bg-[#1C8C7A] text-white flex items-center justify-center mb-4 font-extrabold">04</div>
-            <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Pembahasan Terfilter</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Tinjau khusus soal yang Salah atau Ragu-ragu lengkap dengan kunci jawaban dan penjelasannya.</p>
+            <div class="w-11 h-11 rounded-2xl bg-[#F4D03F] text-[#0A2A3A] flex items-center justify-center mb-4 font-extrabold">04</div>
+            <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Viewer Pembahasan</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Tinjau hasil per nomor dengan filter Salah Saja &amp; Ragu, lengkap dengan modal viewer zoom.</p>
           </div>
         </div>
       </div>
@@ -297,7 +279,6 @@
       </div>
     </section>
 
-    <!-- Footer -->
     <footer class="border-t border-slate-200 bg-white py-8">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
         <div class="flex items-center gap-2.5">
@@ -315,19 +296,19 @@
   </div>
 
   <!-- =====================================================================
-       VIEW 2: PORTAL DASHBOARD (TOP-NAVBAR LEGA TANPA SIDEBAR & TANPA IFRAME)
+       VIEW 2: PORTAL DASHBOARD & RIWAYAT PENGERJAAN (TOP-NAVBAR LEGA)
        ===================================================================== -->
-  <div id="view-portal" class="hidden min-h-screen flex flex-col">
+  <div id="view-portal" class="hidden min-h-screen flex flex-col bg-[#f8fafc]">
     <!-- Top-Navbar Tunggal -->
     <header class="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-xs">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        <!-- Kiri: Logo Visite + Tab Menu -->
-        <div class="flex items-center gap-5 sm:gap-7">
-          <button type="button" onclick="backToLanding()" class="flex items-center gap-2.5 text-left group cursor-pointer" title="Kembali ke Beranda Visite">
+        <!-- Kiri: Logo Visite + Search Bar -->
+        <div class="flex items-center gap-4 sm:gap-6 flex-1 min-w-0">
+          <button type="button" onclick="switchPortalTab('dashboard')" class="flex items-center gap-2.5 text-left group cursor-pointer shrink-0" title="Dashboard Visite">
             <div class="w-9 h-9 rounded-xl bg-[#0A2A3A] border border-[#1C8C7A]/40 flex items-center justify-center shrink-0">
               <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none">
                 <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="#7FD1C0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="32" cy="19" r="2" fill="#1C8C7A" />
+                <circle cx="32" cy="19" r="2" fill="#F4D03F" />
               </svg>
             </div>
             <div>
@@ -336,44 +317,52 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-[#1C8C7A]"></span>
               </div>
               <div class="text-[9px] font-extrabold uppercase tracking-[0.11em] text-[#1C8C7A] mt-0.5 hidden sm:block">
-                TRY OUT CBT &middot; DOKTER MUDA
+                TRY OUT CBT
               </div>
             </div>
           </button>
 
-          <!-- Tab Navigasi Horizontal -->
-          <nav class="flex items-center gap-1.5 bg-[#EAF0F3]/70 p-1 rounded-xl">
-            <button type="button" id="tab-btn-paket" onclick="switchPortalTab('paket')"
-              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0A2A3A] shadow-xs transition cursor-pointer">
-              Paket Ujian
+          <!-- Global Search Input -->
+          <div class="relative hidden md:block w-full max-w-xs">
+            <input id="global-pkg-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari paket atau sistem..."
+              class="w-full pl-9 pr-3.5 py-2 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white text-xs font-medium text-[#0A2A3A] focus:outline-none focus:border-[#0A2A3A] transition" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Tengah/Kanan: Navigasi Tab + Beli Token + Profil -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <nav class="flex items-center gap-1 bg-[#EAF0F3]/80 p-1 rounded-full">
+            <button type="button" id="nav-tab-dashboard" onclick="switchPortalTab('dashboard')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0A2A3A] text-white shadow-xs transition cursor-pointer">
+              Dashboard &amp; Paket
             </button>
-            <button type="button" id="tab-btn-riwayat" onclick="switchPortalTab('riwayat')"
-              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer">
+            <button type="button" id="nav-tab-riwayat" onclick="switchPortalTab('riwayat')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer">
               Riwayat
             </button>
           </nav>
-        </div>
 
-        <!-- Kanan: Tombol Beli Token + Profil Dropdown -->
-        <div class="flex items-center gap-2.5 sm:gap-3">
           <button type="button" onclick="openBuyTokenModal()"
-            class="inline-flex items-center gap-1.5 bg-[#1C8C7A] hover:bg-[#0A2A3A] text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer shrink-0">
+            class="inline-flex items-center gap-1.5 bg-[#F4D03F] hover:bg-amber-300 text-[#0A2A3A] font-extrabold text-xs px-3.5 py-2 rounded-full shadow-xs transition cursor-pointer">
             <span>+ Beli Token</span>
           </button>
 
+          <!-- Profil Dropdown -->
           <div class="relative" id="user-menu-wrap">
             <button type="button" onclick="toggleProfileMenu(event)"
-              class="flex items-center gap-2.5 pl-2.5 pr-2 py-1.5 rounded-xl border border-slate-200/80 hover:bg-slate-50 transition cursor-pointer">
-              <div class="text-right hidden md:block">
-                <div id="nav-user-name" class="text-xs font-extrabold text-[#0A2A3A] max-w-[160px] truncate">-</div>
-                <div id="nav-user-info" class="text-[10.5px] text-slate-500 max-w-[160px] truncate">-</div>
+              class="flex items-center gap-2.5 pl-2 pr-1.5 py-1 rounded-full border border-slate-200/80 hover:bg-slate-50 transition cursor-pointer">
+              <div class="text-right hidden lg:block">
+                <div id="nav-user-name" class="text-xs font-extrabold text-[#0A2A3A] max-w-[150px] truncate">-</div>
+                <div id="nav-user-info" class="text-[10px] text-slate-500 max-w-[150px] truncate">-</div>
               </div>
-              <div id="nav-user-initials" class="w-8 h-8 rounded-full bg-[#0A2A3A] text-[#7FD1C0] font-extrabold text-xs flex items-center justify-center shrink-0">
+              <div id="nav-user-initials" class="w-8 h-8 rounded-full bg-[#0A2A3A] text-white font-extrabold text-xs flex items-center justify-center shrink-0">
                 VS
               </div>
             </button>
 
-            <!-- Dropdown Menu Akun -->
             <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50">
               <div class="px-4 py-2.5 border-b border-slate-100">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#1C8C7A]">Peserta Aktif</div>
@@ -396,30 +385,155 @@
       </div>
     </header>
 
-    <!-- Konten Utama Portal -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <!-- SUB-VIEW A: KATALOG PAKET UJIAN (MODULAR — SIAP UNTUK INSPIRASI BARU) -->
-      <div id="portal-sub-paket">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+    <!-- ===================================================================
+         SUB-VIEW A: DASHBOARD ANALITIK + PEMILIHAN PAKET
+         =================================================================== -->
+    <main id="portal-sub-dashboard" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-8">
+      <!-- Greeting Row -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div id="dash-date-label" class="text-xs font-semibold text-slate-400">Minggu, 27 Desember 2026</div>
+          <h1 id="dash-greeting-title" class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mt-0.5">
+            Selamat malam, Peserta.
+          </h1>
+        </div>
+
+        <!-- Status Badge / CTA Card (Kanan Atas) -->
+        <div class="inline-flex items-center gap-4 bg-white border border-slate-200/90 rounded-2xl px-5 py-3 shadow-xs self-start sm:self-auto">
           <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A] tracking-tight">Katalog Paket Ujian</h1>
-              <span id="pkg-count-badge" class="text-xs font-extrabold bg-[#1C8C7A]/15 text-[#0A2A3A] px-2.5 py-0.5 rounded-full">Memuat...</span>
+            <div class="text-xl font-extrabold text-[#0A2A3A] leading-none">Ambang 66</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#1C8C7A] mt-1">Standar Kelulusan CBT</div>
+          </div>
+          <div class="h-8 w-px bg-slate-200"></div>
+          <div class="text-xs text-slate-500 leading-tight">
+            <div>Akses Token &amp;</div>
+            <div class="font-bold text-[#0A2A3A]">Master Pass 30 Hari</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Analytics Grid: Statistik Per Kategori CBT (Kiri) + Paling Banyak Salah (Kanan) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left Dark Card: STATISTIK PER KATEGORI CBT -->
+        <div class="lg:col-span-7 bg-[#0A2A3A] text-white rounded-3xl p-6 sm:p-7 shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#F4D03F]">
+                  STATISTIK PER KATEGORI CBT
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed mt-1 max-w-md">
+                  Persentase benar dan salah dari soal yang sudah kamu jawab, diurutkan dari paket dengan akurasi terendah.
+                </p>
+              </div>
+              <div class="text-right shrink-0">
+                <div id="stat-overall-pct" class="text-3xl sm:text-4xl font-extrabold text-white leading-none">0%</div>
+                <div id="stat-overall-sub" class="text-[11px] text-slate-300 mt-1">benar dari 0 soal</div>
+              </div>
             </div>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih paket try out atau drill klinis untuk memulai simulasi CBT.</p>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-300 pb-4 mb-4 border-b border-white/10">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#F4D03F]"></span>Benar</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-500/70"></span>Salah</span>
+              <span class="flex items-center gap-1.5"><span class="w-0.5 h-3 border-l border-dashed border-white"></span>Ambang 66%</span>
+            </div>
+
+            <!-- Dynamic Category Bars -->
+            <div id="stat-category-bars" class="space-y-3.5"></div>
           </div>
 
-          <!-- Search & Refresh -->
-          <div class="flex items-center gap-2">
-            <div class="relative flex-1 sm:w-64">
-              <input id="pkg-search-input" type="text" oninput="renderPortalPackages()" placeholder="Cari nama paket..."
-                class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-[#1C8C7A]" />
-              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+          <div id="stat-footer-note" class="text-[11px] text-slate-400 pt-5 mt-5 border-t border-white/10">
+            Dihitung otomatis dari riwayat pengerjaan CBT yang telah kamu selesaikan.
+          </div>
+        </div>
+
+        <!-- Right White Card: PALING BANYAK SALAH -->
+        <div class="lg:col-span-5 bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0A2A3A]">
+              PALING BANYAK SALAH
             </div>
+            <p class="text-xs text-slate-500 mt-1 mb-5">
+              Paket dengan persentase benar terendah, dari percobaan terakhirmu.
+            </p>
+
+            <div id="stat-weakest-list" class="space-y-3"></div>
+          </div>
+
+          <button type="button" onclick="switchPortalTab('riwayat')"
+            class="w-full mt-6 py-3 px-4 rounded-full bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+            Lihat semua riwayat pengerjaan &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Middle Analytics Row: Perkembangan Skor (Kiri) + Progress Paket (Kanan) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Perkembangan Skor -->
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0A2A3A] mb-2">
+              PERKEMBANGAN SKOR
+            </div>
+            <div class="flex items-baseline gap-2.5 mb-3">
+              <span id="stat-avg-score" class="text-3xl font-extrabold text-[#0A2A3A]">0,00</span>
+              <span id="stat-avg-label" class="text-xs text-slate-500">rata-rata tryout terakhir</span>
+            </div>
+            <div id="stat-score-chart" class="w-full h-24"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2">
+            <span id="stat-min-score">Terendah -</span>
+            <span>&middot; &middot; &middot; ambang 66</span>
+            <span id="stat-last-score">Terakhir -</span>
+          </div>
+        </div>
+
+        <!-- Progress Paket -->
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0A2A3A] mb-2">
+              PROGRESS PAKET
+            </div>
+            <div class="flex items-baseline gap-2 mb-5">
+              <span id="stat-tried-fraction" class="text-3xl font-extrabold text-[#0A2A3A]">0/0</span>
+              <span class="text-xs text-slate-500">paket sudah dicoba</span>
+            </div>
+
+            <div id="stat-progress-groups" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           PEMILIHAN PAKET ("PAKET SAYA" — KARTU HEADER GELAP + TOMBOL KUNING)
+           ================================================================= -->
+      <section id="section-paket-saya" class="pt-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <h2 class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0A2A3A]">PAKET SAYA</h2>
+            <span id="pkg-count-badge" class="text-[11px] font-extrabold bg-[#EAF0F3] text-[#0A2A3A] px-2.5 py-0.5 rounded-full">Memuat...</span>
+          </div>
+
+          <!-- Segmented Filter Pill (Semua | Try Out | Drill) -->
+          <div class="flex items-center gap-2">
+            <div class="inline-flex items-center bg-[#EAF0F3] p-1 rounded-full">
+              <button type="button" data-pcat="all" onclick="setPortalCategoryFilter('all')"
+                class="p-cat-btn px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#0A2A3A] text-white transition cursor-pointer">
+                Semua
+              </button>
+              <button type="button" data-pcat="tryout" onclick="setPortalCategoryFilter('tryout')"
+                class="p-cat-btn px-4 py-1.5 rounded-full text-xs font-extrabold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer">
+                Try Out
+              </button>
+              <button type="button" data-pcat="drill" onclick="setPortalCategoryFilter('drill')"
+                class="p-cat-btn px-4 py-1.5 rounded-full text-xs font-extrabold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer">
+                Drill Sistem
+              </button>
+            </div>
+
             <button type="button" onclick="loadPackagesFromServer(true)" title="Muat ulang daftar paket"
-              class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 cursor-pointer">
+              class="p-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
@@ -427,33 +541,71 @@
           </div>
         </div>
 
-        <!-- Loader Skeleton -->
-        <div id="pkg-loading-box" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse h-48"></div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse h-48"></div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse h-48"></div>
+        <!-- Mobile Search -->
+        <div class="mb-4 md:hidden">
+          <input type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari nama paket..."
+            class="w-full px-4 py-2.5 rounded-full border border-slate-200 bg-white text-xs focus:outline-none focus:border-[#0A2A3A]" />
         </div>
 
-        <!-- Container Grid Kartu Paket (3 Kolom Lega) -->
-        <div id="portal-pkg-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <!-- Skeleton Loader -->
+        <div id="pkg-loading-box" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-white rounded-3xl border border-slate-200 h-60 animate-pulse"></div>
+          <div class="bg-white rounded-3xl border border-slate-200 h-60 animate-pulse"></div>
+          <div class="bg-white rounded-3xl border border-slate-200 h-60 animate-pulse"></div>
+          <div class="bg-white rounded-3xl border border-slate-200 h-60 animate-pulse"></div>
+        </div>
+
+        <!-- Grid 4 Kolom Kartu Paket -->
+        <div id="portal-pkg-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         SUB-VIEW B: RIWAYAT PENGERJAAN
+         =================================================================== -->
+    <main id="portal-sub-riwayat" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Top Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#1C8C7A]">TRYOUT CBT</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mt-0.5">Riwayat pengerjaan</h1>
+        </div>
+
+        <!-- Segmented Toggle [ Paket saya | Riwayat ] -->
+        <div class="inline-flex items-center bg-[#EAF0F3] p-1 rounded-full self-start sm:self-auto">
+          <button type="button" onclick="switchPortalTab('dashboard')"
+            class="px-4 py-1.5 rounded-full text-xs font-extrabold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer">
+            Paket saya
+          </button>
+          <button type="button" onclick="switchPortalTab('riwayat')"
+            class="px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#0A2A3A] text-white shadow-xs transition cursor-pointer">
+            Riwayat
+          </button>
+        </div>
       </div>
 
-      <!-- SUB-VIEW B: RIWAYAT PENGERJAAN -->
-      <div id="portal-sub-riwayat" class="hidden">
-        <div class="mb-6">
-          <h1 class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A]">Riwayat Pengerjaan Ujian</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Catatan nilai dan evaluasi simulasi CBT yang telah Anda selesaikan.</p>
+      <!-- Status Filter Pills (Semua | Berjalan | Lulus | Belum lulus) -->
+      <div id="history-filter-pills" class="flex flex-wrap items-center gap-2 mb-6"></div>
+
+      <!-- Table Container -->
+      <div class="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-xs">
+        <div class="hidden md:grid md:grid-cols-12 gap-4 px-6 py-3.5 bg-[#EAF0F3]/65 border-b border-slate-200/70 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+          <div class="col-span-5">SUB PAKET</div>
+          <div class="col-span-1">PERCOBAAN</div>
+          <div class="col-span-2">TANGGAL</div>
+          <div class="col-span-1">SKOR</div>
+          <div class="col-span-1">STATUS</div>
+          <div class="col-span-2 text-right">AKSI</div>
         </div>
-        <div id="history-list-container" class="space-y-3"></div>
+        <div id="history-list-container" class="divide-y divide-slate-100"></div>
       </div>
     </main>
   </div>
 
   <!-- =====================================================================
-       VIEW 3: RUANG UJIAN CBT FULLSCREEN (TANPA IFRAME)
+       VIEW 3: RUANG UJIAN CBT FULLSCREEN
        ===================================================================== -->
   <div id="view-exam" class="hidden min-h-screen flex flex-col bg-[#f8fafc]">
-    <!-- Top Bar Ruang Ujian -->
     <header class="sticky top-0 z-40 bg-[#0A2A3A] text-white shadow-md">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
@@ -468,7 +620,6 @@
           </div>
         </div>
 
-        <!-- Alat Bantu & Timer -->
         <div class="flex items-center gap-2">
           <button type="button" onclick="openLabModal()"
             class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-[#7FD1C0] border border-[#7FD1C0]/30 transition cursor-pointer">
@@ -479,7 +630,7 @@
             Kalkulator
           </button>
           <button type="button" onclick="togglePauseExam()"
-            class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-xs font-bold text-amber-300 border border-amber-400/30 transition cursor-pointer hidden sm:inline-flex">
+            class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-xs font-bold text-[#F4D03F] border border-[#F4D03F]/30 transition cursor-pointer">
             Jeda
           </button>
           <div id="exam-timer-badge" class="font-mono text-xs sm:text-sm font-extrabold bg-[#1C8C7A] text-white px-3 py-1.5 rounded-xl">
@@ -493,16 +644,21 @@
     <div id="exam-pause-overlay" class="hidden fixed inset-0 z-50 bg-[#0A2A3A]/95 backdrop-blur-md flex flex-col items-center justify-center text-white p-6 text-center">
       <div class="w-16 h-16 rounded-2xl bg-[#1C8C7A]/30 border border-[#7FD1C0]/40 flex items-center justify-center text-2xl font-extrabold text-[#7FD1C0] mb-4">||</div>
       <h2 class="text-2xl font-extrabold mb-2">Simulasi Ujian Dijeda</h2>
-      <p class="text-sm text-slate-300 max-w-md mb-6">Timer dihentikan sementara dan soal disembunyikan untuk menjaga objektivitas latihan Anda.</p>
-      <button type="button" onclick="togglePauseExam()"
-        class="px-7 py-3 rounded-2xl bg-[#7FD1C0] hover:bg-white text-[#0A2A3A] font-extrabold text-sm cursor-pointer transition">
-        Lanjutkan Mengerjakan
-      </button>
+      <p class="text-sm text-slate-300 max-w-md mb-6">Timer dihentikan sementara. Anda dapat melanjutkan sekarang atau menyimpan sesi sebagai <strong>Berjalan</strong> di Riwayat.</p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onclick="togglePauseExam()"
+          class="px-6 py-3 rounded-2xl bg-[#F4D03F] hover:bg-amber-300 text-[#0A2A3A] font-extrabold text-sm cursor-pointer transition">
+          Lanjutkan Mengerjakan
+        </button>
+        <button type="button" onclick="saveAndExitPausedExam()"
+          class="px-6 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm cursor-pointer transition">
+          Simpan &amp; Keluar Sementara
+        </button>
+      </div>
     </div>
 
     <!-- Konten Soal & Navigasi Nomor -->
     <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Kolom Kiri: Teks Soal & Opsi -->
       <div class="lg:col-span-8 flex flex-col justify-between bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs">
         <div>
           <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
@@ -518,11 +674,9 @@
           </div>
 
           <div id="q-text-body" class="text-sm sm:text-[15.5px] text-slate-800 leading-relaxed whitespace-pre-line mb-6 font-medium"></div>
-
           <div id="q-options-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- Navigasi Bawah Soal -->
         <div class="flex items-center justify-between gap-3 pt-6 mt-8 border-t border-slate-100">
           <button type="button" id="btn-prev-q" onclick="navigateQuestion(-1)"
             class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 disabled:opacity-40 cursor-pointer">
@@ -536,19 +690,16 @@
         </div>
       </div>
 
-      <!-- Kolom Kanan: Peta Nomor Soal & Tombol Selesai -->
       <div class="lg:col-span-4 flex flex-col gap-4">
         <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs">
           <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A]">Navigasi Nomor</span>
             <span id="q-answered-summary" class="text-xs font-bold text-[#1C8C7A]">0 / 0 Terjawab</span>
           </div>
-
           <div id="q-nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
-
           <div class="flex items-center justify-between text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-100">
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#1C8C7A]"></span>Terjawab</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400"></span>Ragu</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#F4D03F]"></span>Ragu</span>
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-200"></span>Kosong</span>
           </div>
         </div>
@@ -562,51 +713,220 @@
   </div>
 
   <!-- =====================================================================
-       VIEW 4: HASIL & PEMBAHASAN UJIAN
+       VIEW 4: HALAMAN PEMBAHASAN
        ===================================================================== -->
   <div id="view-review" class="hidden min-h-screen bg-[#f8fafc] pb-16">
+    <!-- Top Navbar Ringkas -->
     <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <div class="font-extrabold text-base sm:text-lg text-[#0A2A3A]">Hasil &amp; Pembahasan Simulasi</div>
-        <button type="button" onclick="exitReviewToPortal()"
-          class="px-4 py-2 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white text-xs sm:text-sm font-bold cursor-pointer">
-          Kembali ke Katalog
-        </button>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 min-w-0">
+          <button type="button" onclick="exitReviewToPortal('dashboard')" class="hover:text-[#0A2A3A] cursor-pointer">CBT</button>
+          <span>/</span>
+          <span id="rev-breadcrumb-pkg" class="truncate max-w-[180px] sm:max-w-xs text-slate-700">Paket</span>
+          <span>/</span>
+          <span class="font-extrabold text-[#0A2A3A]">Pembahasan</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exitReviewToPortal('riwayat')"
+            class="px-3.5 py-2 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#0A2A3A] cursor-pointer">
+            Riwayat
+          </button>
+          <button type="button" onclick="exitReviewToPortal('dashboard')"
+            class="px-4 py-2 rounded-full bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white text-xs font-bold cursor-pointer">
+            Dashboard
+          </button>
+        </div>
       </div>
     </header>
 
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-8">
-      <!-- Ringkasan Skor -->
-      <div class="bg-gradient-to-br from-[#0A2A3A] to-[#1C8C7A] rounded-3xl p-6 sm:p-8 text-white shadow-lg mb-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <!-- Dark Navy Banner HASIL TRYOUT -->
+      <div class="bg-[#0A2A3A] rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-[#7FD1C0]">Evaluasi Selesai</span>
-            <h2 id="rev-exam-name" class="text-xl sm:text-2xl font-extrabold mt-1">-</h2>
-            <p id="rev-meta-text" class="text-xs text-[#EAF0F3] mt-1">-</p>
-          </div>
-          <div class="flex items-center gap-4 bg-white/10 border border-white/15 rounded-2xl px-5 py-4">
-            <div class="text-center">
-              <div id="rev-score-val" class="text-3xl sm:text-4xl font-extrabold text-[#7FD1C0]">0</div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-white/80">Skor Akhir</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#F4D03F]">HASIL TRYOUT</div>
+            <div class="flex flex-wrap items-center gap-3.5 mt-1.5">
+              <span id="rev-score-val" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">0,00</span>
+              <span id="rev-pass-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-white text-emerald-700">
+                Lulus &middot; ambang 66
+              </span>
             </div>
-            <div class="h-10 w-px bg-white/20"></div>
-            <div class="text-xs space-y-1">
-              <div>Benar: <strong id="rev-correct-count" class="text-emerald-300">0</strong></div>
-              <div>Salah: <strong id="rev-wrong-count" class="text-rose-300">0</strong></div>
-              <div>Kosong: <strong id="rev-empty-count" class="text-slate-200">0</strong></div>
+            <p id="rev-meta-text" class="text-xs text-slate-300 mt-2.5">-</p>
+          </div>
+
+          <!-- 4 Metric Boxes (benar | salah | kosong | ragu-ragu) -->
+          <div class="grid grid-cols-4 gap-2.5 sm:gap-3.5">
+            <div class="bg-white/10 border border-white/10 rounded-2xl px-4 py-3.5 min-w-[74px] sm:min-w-[92px]">
+              <div id="rev-correct-count" class="text-xl sm:text-2xl font-extrabold text-white">0</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">benar</div>
+            </div>
+            <div class="bg-white/10 border border-white/10 rounded-2xl px-4 py-3.5 min-w-[74px] sm:min-w-[92px]">
+              <div id="rev-wrong-count" class="text-xl sm:text-2xl font-extrabold text-white">0</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">salah</div>
+            </div>
+            <div class="bg-white/10 border border-white/10 rounded-2xl px-4 py-3.5 min-w-[74px] sm:min-w-[92px]">
+              <div id="rev-empty-count" class="text-xl sm:text-2xl font-extrabold text-white">0</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">kosong</div>
+            </div>
+            <div class="bg-white/10 border border-white/10 rounded-2xl px-4 py-3.5 min-w-[74px] sm:min-w-[92px]">
+              <div id="rev-flagged-count" class="text-xl sm:text-2xl font-extrabold text-white">0</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">ragu-ragu</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Filter Pembahasan -->
-      <div class="flex flex-wrap items-center gap-2 mb-6">
-        <button type="button" onclick="renderReviewList('all')" class="rev-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-[#0A2A3A] text-white cursor-pointer" data-rfilter="all">Semua Soal</button>
-        <button type="button" onclick="renderReviewList('wrong')" class="rev-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer" data-rfilter="wrong">Jawaban Salah</button>
-        <button type="button" onclick="renderReviewList('flagged')" class="rev-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer" data-rfilter="flagged">Ditandai Ragu-ragu</button>
+      <!-- 2-Column Single-Question Review Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Active Question Review Card -->
+        <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-xs">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <div id="rev-q-counter" class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A]">SOAL 1 DARI 50</div>
+              <div id="rev-q-category" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">SIMULASI CBT VISITE</div>
+            </div>
+            <span id="rev-q-status-pill" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
+              Jawabanmu benar
+            </span>
+          </div>
+
+          <div id="rev-q-image-wrap" class="hidden mb-5">
+            <img id="rev-q-image-el" src="" alt="Gambar Soal" class="max-h-72 rounded-2xl border border-slate-200 object-contain mx-auto" />
+          </div>
+
+          <div id="rev-q-text" class="text-sm sm:text-[15.5px] text-slate-800 leading-relaxed whitespace-pre-line mb-6 font-medium"></div>
+
+          <!-- Options List (Kunci · jawabanmu / Jawabanmu) -->
+          <div id="rev-q-options" class="space-y-2.5 mb-6"></div>
+
+          <!-- Embedded Pembahasan Callout Box + Tombol "Buka pembahasan" -->
+          <div class="bg-[#EAF0F3]/75 border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0A2A3A]">PEMBAHASAN</div>
+              <p id="rev-q-exp-preview" class="text-xs text-slate-600 mt-1 line-clamp-2">
+                Pembahasan lengkap klinis dan analisis opsi tersedia di viewer pembahasan sub paket ini.
+              </p>
+            </div>
+            <button type="button" onclick="openPembahasanViewer(revCurrentIdx)"
+              class="px-5 py-2.5 rounded-full bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-xs shrink-0 transition cursor-pointer shadow-xs">
+              Buka pembahasan
+            </button>
+          </div>
+
+          <!-- Prev / Next Question Buttons -->
+          <div class="flex items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <button type="button" id="rev-btn-prev" onclick="navigateReviewQuestion(-1)"
+              class="px-4 py-2 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 disabled:opacity-40 cursor-pointer">
+              &larr; Soal 1
+            </button>
+            <button type="button" id="rev-btn-next" onclick="navigateReviewQuestion(1)"
+              class="px-5 py-2 rounded-full bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white text-xs font-bold disabled:opacity-40 cursor-pointer">
+              Soal 2 &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: SEMUA SOAL Grid + Filter Pills + Lanjut Belajar -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-xs">
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0A2A3A] mb-4">SEMUA SOAL</div>
+
+            <div id="rev-number-grid" class="grid grid-cols-6 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
+
+            <!-- Filter Pills (Semua | Salah saja | Ragu) -->
+            <div class="flex flex-wrap items-center gap-2 pt-4 mt-4 border-t border-slate-100">
+              <button type="button" data-rfilter="all" onclick="setReviewGridFilter('all')"
+                class="rev-grid-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0A2A3A] text-white cursor-pointer">
+                Semua
+              </button>
+              <button type="button" data-rfilter="wrong" onclick="setReviewGridFilter('wrong')"
+                class="rev-grid-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer">
+                Salah saja
+              </button>
+              <button type="button" data-rfilter="flagged" onclick="setReviewGridFilter('flagged')"
+                class="rev-grid-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer">
+                Ragu
+              </button>
+            </div>
+          </div>
+
+          <!-- Lanjut Belajar Card -->
+          <div class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-xs">
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0A2A3A] mb-2">LANJUT BELAJAR</div>
+            <p id="rev-study-advice" class="text-xs text-slate-600 leading-relaxed mb-4">
+              Buka viewer pembahasan untuk mempelajari analisis tiap kasus, atau ulangi paket ini untuk meningkatkan skormu.
+            </p>
+            <button type="button" onclick="openPembahasanViewer(revCurrentIdx)"
+              class="w-full py-3 px-4 rounded-full bg-[#F4D03F] hover:bg-amber-300 text-[#0A2A3A] font-extrabold text-xs transition cursor-pointer">
+              Buka Viewer Pembahasan Lengkap
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL VIEWER PEMBAHASAN
+       ===================================================================== -->
+  <div id="modal-pembahasan-viewer" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
+    <div class="relative w-full max-w-4xl h-[92vh] bg-[#1e293b] rounded-2xl shadow-2xl border border-slate-700 flex flex-col overflow-hidden">
+      <!-- Top Bar Viewer -->
+      <div class="px-4 py-2.5 bg-[#0f172a] border-b border-slate-800 flex items-center justify-between text-white shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#F4D03F]"></span>
+          <span id="viewer-doc-title" class="text-xs font-extrabold tracking-wide truncate">PEMBAHASAN VISITE CBT</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closePembahasanViewer()" title="Tutup Viewer (Esc)"
+            class="w-8 h-8 rounded-lg bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center text-lg leading-none transition cursor-pointer">
+            &times;
+          </button>
+        </div>
       </div>
 
-      <div id="rev-questions-container" class="space-y-5"></div>
+      <!-- Scrollable Document Page Area -->
+      <div id="viewer-scroll-area" class="flex-1 overflow-y-auto p-4 sm:p-8 flex flex-col items-center">
+        <div id="viewer-zoom-sheet" style="transform: scale(1); transform-origin: top center;"
+          class="w-full max-w-3xl bg-white rounded-xl shadow-2xl overflow-hidden transition-transform duration-150 mb-16">
+          <!-- Document Header Banner -->
+          <div class="bg-gradient-to-r from-[#0A2A3A] via-[#113b50] to-[#1C8C7A] px-6 sm:px-8 py-5 text-white flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#F4D03F]"></span>
+                <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#7FD1C0]">VISITE &middot; DOKUMEN PEMBAHASAN</span>
+              </div>
+              <div id="viewer-pkg-banner" class="text-base sm:text-lg font-extrabold mt-1">PAKET TRY OUT CBT</div>
+            </div>
+            <div class="text-right hidden sm:block">
+              <div class="text-[10px] uppercase tracking-wider text-slate-300">Satu visite soal setiap hari</div>
+              <div class="text-xs font-bold text-[#F4D03F] mt-0.5">Standar Klinis UKMPPD</div>
+            </div>
+          </div>
+
+          <!-- Document Content Body -->
+          <div id="viewer-page-body" class="p-6 sm:p-10 text-slate-800 space-y-6"></div>
+        </div>
+      </div>
+
+      <!-- Floating Dark Pill Control Bar at Bottom Center -->
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 bg-[#0f172a]/95 text-white border border-slate-700 rounded-full px-4 py-2 shadow-2xl flex items-center gap-3 text-xs font-bold">
+        <button type="button" onclick="stepViewerPage(-1)" class="px-2 py-0.5 rounded-full hover:bg-white/15 cursor-pointer" title="Soal Sebelumnya">&larr;</button>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400">Soal</span>
+          <span id="viewer-page-num" class="bg-slate-800 border border-slate-600 px-2.5 py-0.5 rounded-md font-mono text-[#F4D03F]">1</span>
+          <span class="text-slate-400">/</span>
+          <span id="viewer-page-total" class="font-mono">150</span>
+        </div>
+        <button type="button" onclick="stepViewerPage(1)" class="px-2 py-0.5 rounded-full hover:bg-white/15 cursor-pointer" title="Soal Berikutnya">&rarr;</button>
+
+        <div class="h-4 w-px bg-slate-700"></div>
+
+        <button type="button" onclick="changeViewerZoom(-0.1)" class="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center text-sm cursor-pointer" title="Perkecil">&minus;</button>
+        <span id="viewer-zoom-label" class="font-mono text-[11px] text-slate-300 w-10 text-center">100%</span>
+        <button type="button" onclick="changeViewerZoom(0.1)" class="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center text-sm cursor-pointer" title="Perbesar">+</button>
+      </div>
     </div>
   </div>
 
@@ -626,7 +946,6 @@
       </div>
 
       <div class="p-6">
-        <!-- Switch Tab Login / Daftar -->
         <div class="grid grid-cols-2 gap-1.5 bg-[#EAF0F3] p-1 rounded-xl mb-5">
           <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')"
             class="py-2 rounded-lg text-xs font-extrabold bg-white text-[#0A2A3A] shadow-xs cursor-pointer">
@@ -640,7 +959,6 @@
 
         <div id="auth-error-box" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
 
-        <!-- Form Login -->
         <form id="form-login" onsubmit="submitLogin(event)" class="space-y-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
@@ -658,7 +976,6 @@
           </button>
         </form>
 
-        <!-- Form Register -->
         <form id="form-register" onsubmit="submitRegister(event)" class="hidden space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap &amp; Gelar</label>
@@ -694,26 +1011,28 @@
        ===================================================================== -->
   <div id="modal-token" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <span class="font-extrabold text-base text-[#0A2A3A]">Verifikasi Akses Paket</span>
-        <button type="button" onclick="closeTokenModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      <div class="px-6 py-4 bg-[#0A2A3A] text-white flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#F4D03F]">VISITE CBT</div>
+          <div class="font-extrabold text-base">Mulai Paket Ujian</div>
+        </div>
+        <button type="button" onclick="closeTokenModal()" class="text-white/70 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
       <div class="p-6">
-        <div class="bg-[#EAF0F3]/70 rounded-2xl p-4 mb-4">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#1C8C7A]">Paket Dipilih</div>
-          <div id="tok-modal-pkg-name" class="font-extrabold text-base text-[#0A2A3A] mt-0.5">-</div>
-          <div id="tok-modal-pkg-meta" class="text-xs text-slate-600 mt-0.5">-</div>
+        <div class="bg-[#EAF0F3]/75 rounded-2xl p-4 mb-4">
+          <div id="tok-modal-pkg-name" class="font-extrabold text-base text-[#0A2A3A]">-</div>
+          <div id="tok-modal-pkg-meta" class="text-xs text-slate-600 mt-1">-</div>
         </div>
 
         <label class="block text-xs font-bold text-slate-700 mb-1.5">Masukkan Kode Token (CBT- / MST-)</label>
         <input id="tok-input-code" type="text" placeholder="Contoh: CBT-XXXXXX atau MST-XXXXXX"
-          class="w-full px-4 py-3 rounded-xl border border-slate-300 font-mono text-sm uppercase tracking-wider focus:outline-none focus:border-[#1C8C7A]" />
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 font-mono text-sm uppercase tracking-wider focus:outline-none focus:border-[#0A2A3A]" />
 
         <div id="tok-error-box" class="hidden mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
 
         <button id="btn-verify-token" type="button" onclick="submitVerifyToken()"
-          class="w-full mt-4 py-3 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-extrabold text-sm transition cursor-pointer">
+          class="w-full mt-4 py-3 rounded-full bg-[#F4D03F] hover:bg-amber-300 text-[#0A2A3A] font-extrabold text-sm transition cursor-pointer shadow-xs">
           Mulai Ujian Sekarang
         </button>
 
@@ -728,7 +1047,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 3: BELI TOKEN & DETAIL PESANAN (OPSI B)
+       MODAL 3: BELI TOKEN & DETAIL PESANAN
        ===================================================================== -->
   <div id="modal-payment" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200">
@@ -737,7 +1056,6 @@
         <button type="button" onclick="closeBuyTokenModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
-      <!-- STEP 1: FORM PILIH PAKET -->
       <div id="pay-step-form" class="p-6 space-y-3.5">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
@@ -750,7 +1068,6 @@
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1C8C7A]" />
         </div>
 
-        <!-- Token Satuan -->
         <div id="pay-box-satuan" class="border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between">
           <div>
             <div class="font-extrabold text-sm text-[#0A2A3A]">Token Try Out Satuan</div>
@@ -763,7 +1080,6 @@
           </div>
         </div>
 
-        <!-- Master Token -->
         <div id="pay-box-master" onclick="togglePayMaster()" class="border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
           <div>
             <span class="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Hemat All-Access</span>
@@ -773,7 +1089,6 @@
           <input id="pay-chk-master" type="checkbox" class="w-4 h-4 pointer-events-none" />
         </div>
 
-        <!-- Promo -->
         <div class="flex gap-2">
           <input id="pay-promo-code" type="text" placeholder="Kode promo (opsional)"
             class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs uppercase focus:outline-none focus:border-[#1C8C7A]" />
@@ -783,7 +1098,6 @@
           </button>
         </div>
 
-        <!-- Metode Bayar -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran</label>
           <select id="pay-metode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1C8C7A]">
@@ -796,7 +1110,6 @@
           </select>
         </div>
 
-        <!-- Ringkasan -->
         <div class="bg-[#EAF0F3]/60 rounded-2xl p-3.5 text-xs space-y-1.5">
           <div class="flex justify-between text-slate-600">
             <span>Subtotal</span><span id="pay-sub-text">Rp 15.000</span>
@@ -815,7 +1128,6 @@
         </button>
       </div>
 
-      <!-- STEP 2: DETAIL PESANAN -->
       <div id="pay-step-detail" class="hidden p-6 space-y-4">
         <div class="bg-rose-50 text-rose-700 px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex justify-between">
           <span>Selesaikan pembayaran dalam</span>
@@ -847,7 +1159,6 @@
         </div>
       </div>
 
-      <!-- STEP 3: TOKEN TERBIT -->
       <div id="pay-step-success" class="hidden p-6 text-center space-y-4">
         <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xl flex items-center justify-center mx-auto">&#10003;</div>
         <h3 class="font-extrabold text-lg text-[#0A2A3A]">Pembayaran Terverifikasi!</h3>
@@ -912,16 +1223,20 @@
   </div>
 
   <!-- =====================================================================
-       SCRIPT UTAMA APLIKASI VISITE (TANPA IFRAME — LANGSUNG FETCH JSON API)
+       SCRIPT UTAMA APLIKASI VISITE v3
        ===================================================================== -->
   <script>
-    // 1. HELPER KOMUNIKASI KE GOOGLE APPS SCRIPT (TANPA CORS PREFLIGHT)
+    const PASSING_SCORE = 66;
+
+    // 1. HELPER KOMUNIKASI KE GOOGLE APPS SCRIPT
     async function callGasApi(action, payload = {}) {
       if (!GAS_API_URL || GAS_API_URL.includes("PASTE_URL")) {
         throw new Error("URL Web App Google Apps Script belum dipasang pada variabel GAS_API_URL di index.html.");
       }
       const res = await fetch(GAS_API_URL, {
         method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ action, ...payload })
       });
       const data = await res.json();
@@ -939,11 +1254,24 @@
       window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
-    // 2. DATA LANDING PAGE CATALOG (#produk)
+    function formatCommaScore(num) {
+      if (num === null || num === undefined || isNaN(num)) return "—";
+      return Number(num).toFixed(2).replace(".", ",");
+    }
+
+    function getGreetingByHour() {
+      const h = new Date().getHours();
+      if (h < 11) return "Selamat pagi";
+      if (h < 15) return "Selamat siang";
+      if (h < 18) return "Selamat sore";
+      return "Selamat malam";
+    }
+
+    // 2. LANDING PAGE PRODUCTS (#produk)
     const LANDING_PRODUCTS = [
-      { title: "Master Token All-Access (30 Hari)", category: "master", badge: "Hemat Paling Populer", soal: "Semua Paket Aktif", price: "Rp 50.000", unit: "/ 30 hari", featured: true, desc: "Bebas mengakses seluruh paket Try Out Lengkap dan Drill Per Sistem di Visite selama 1 bulan penuh dalam 1 akun." },
+      { title: "Master Token All-Access (30 Hari)", category: "master", badge: "Master Pass", soal: "Semua Paket Aktif", price: "Rp 50.000", unit: "/ 30 hari", featured: true, desc: "Bebas mengakses seluruh paket Try Out Lengkap dan Drill Per Sistem di Visite selama 1 bulan penuh." },
       { title: "Rekapan Soal UKNPDPD Agustus 2026", category: "tryout", badge: "Try Out Utama", soal: "193 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Simulasi soal komprehensif UKNPDPD lengkap dengan pengatur waktu, nilai normal lab, dan pembahasan." },
-      { title: "Try Out Mediko Agustus 1", category: "tryout", badge: "Try Out Lengkap", soal: "150 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Paket uji kompetensi 150 soal standar CBT nasional untuk mengukur ketahanan dan ketepatan klinis." },
+      { title: "Try Out Mediko Agustus 1", category: "tryout", badge: "Try Out Lengkap", soal: "150 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Paket uji kompetensi 150 soal standar CBT nasional untuk mengukur ketahanan klinis." },
       { title: "Try Out FDI Mei 1", category: "tryout", badge: "Try Out Lengkap", soal: "150 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Latihan soal terintegrasi lintas departemen klinis dengan evaluasi skor dan filter pembahasan." },
       { title: "Try Out FDI Mei 2", category: "tryout", badge: "Try Out Lengkap", soal: "150 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Simulasi CBT 150 soal untuk mematangkan manajemen waktu dan analisis kasus kegawatdaruratan." },
       { title: "Try Out FDI Mei 3", category: "tryout", badge: "Try Out Lengkap", soal: "150 Soal", price: "Rp 15.000", unit: "/ token paket", featured: false, desc: "Paket evaluasi akhir 150 soal dengan pembahasan terstruktur per nomor soal." },
@@ -957,24 +1285,26 @@
       const grid = document.getElementById("landing-product-grid");
       const items = filter === "all" ? LANDING_PRODUCTS : LANDING_PRODUCTS.filter(p => p.category === filter);
       grid.innerHTML = items.map(item => `
-        <div class="pkg-card ${item.featured ? 'border-2 border-[#1C8C7A] bg-gradient-to-b from-[#1C8C7A]/[0.05] to-white' : 'border border-slate-200/90 bg-white'} rounded-3xl p-6 flex flex-col justify-between shadow-xs">
+        <div class="pkg-card bg-white rounded-3xl border border-slate-200/90 overflow-hidden flex flex-col justify-between shadow-xs">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${item.featured ? 'bg-[#1C8C7A] text-white' : 'bg-[#EAF0F3] text-[#0A2A3A]'}">${item.badge}</span>
-              <span class="text-xs font-bold text-[#0A2A3A] bg-[#EAF0F3] px-2.5 py-1 rounded-lg">${item.soal}</span>
+            <div class="bg-[#0A2A3A] px-5 py-5">
+              <div class="font-extrabold text-sm text-white uppercase leading-snug line-clamp-2">${item.title}</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#F4D03F] mt-2">VISITE</div>
             </div>
-            <h3 class="font-extrabold text-lg text-[#0A2A3A] leading-snug mb-2">${item.title}</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">${item.desc}</p>
+            <div class="p-5">
+              <div class="font-extrabold text-sm text-[#0A2A3A] uppercase leading-snug mb-1">${item.title}</div>
+              <div class="text-xs text-slate-500 mb-3">${item.soal} &middot; ${item.badge}</div>
+              <p class="text-xs text-slate-600 leading-relaxed">${item.desc}</p>
+            </div>
           </div>
-          <div class="pt-4 border-t border-slate-100">
-            <div class="flex items-baseline gap-1.5 mb-4">
-              <span class="text-2xl font-extrabold text-[#0A2A3A]">${item.price}</span>
-              <span class="text-xs font-medium text-slate-500">${item.unit}</span>
+          <div class="px-5 pb-5">
+            <div class="flex items-baseline gap-1.5 mb-3 pt-3 border-t border-slate-100">
+              <span class="text-lg font-extrabold text-[#0A2A3A]">${item.price}</span>
+              <span class="text-[11px] text-slate-500">${item.unit}</span>
             </div>
             <button type="button" onclick="handleEnterPortal('login')"
-              class="w-full py-3 px-4 rounded-xl ${item.featured ? 'bg-[#0A2A3A] hover:bg-[#1C8C7A]' : 'bg-[#1C8C7A] hover:bg-[#0A2A3A]'} text-white font-extrabold text-xs sm:text-sm transition shadow-xs flex items-center justify-center gap-2 cursor-pointer">
-              <span>Kerjakan / Beli Token</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+              class="w-full py-2.5 px-4 rounded-full bg-[#F4D03F] hover:bg-amber-300 text-[#0A2A3A] font-extrabold text-xs transition cursor-pointer">
+              Lihat Paket
             </button>
           </div>
         </div>
@@ -1005,10 +1335,29 @@
       });
     }
 
-    // 3. STATE PENGGUNA & NAVIGASI VIEW
+    // 3. STATE PENGGUNA, RIWAYAT & NAVIGASI VIEW
     let currentUser = null;
     let allPackages = [];
     let selectedPackage = null;
+    let portalCategoryFilter = "all";
+    let portalSearchKeyword = "";
+    let historyStatusFilter = "all";
+
+    function getUserHistoryKey() {
+      return currentUser ? ("visite_attempts_v3_" + currentUser.username) : "visite_attempts_v3_guest";
+    }
+
+    function getUserAttempts() {
+      try {
+        return JSON.parse(localStorage.getItem(getUserHistoryKey()) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveUserAttempts(list) {
+      localStorage.setItem(getUserHistoryKey(), JSON.stringify(list.slice(0, 50)));
+    }
 
     function switchMainView(viewName) {
       ["view-landing", "view-portal", "view-exam", "view-review"].forEach(id => {
@@ -1114,13 +1463,17 @@
       const parts = currentUser.name.trim().split(/\s+/);
       const initials = ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "VS";
       document.getElementById("nav-user-name").innerText = currentUser.name;
-      document.getElementById("nav-user-info").innerText = currentUser.username + " • " + currentUser.info;
+      document.getElementById("nav-user-info").innerText = currentUser.info || "Peserta UKMPPD";
       document.getElementById("nav-user-initials").innerText = initials;
       document.getElementById("dd-user-name").innerText = currentUser.name;
       document.getElementById("dd-user-info").innerText = currentUser.username + " • " + currentUser.info;
 
+      const dateStr = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      document.getElementById("dash-date-label").innerText = dateStr;
+      document.getElementById("dash-greeting-title").innerText = `${getGreetingByHour()}, ${currentUser.name}.`;
+
       switchMainView("view-portal");
-      switchPortalTab("paket");
+      switchPortalTab("dashboard");
       loadPackagesFromServer(false);
     }
 
@@ -1145,22 +1498,191 @@
     document.addEventListener("click", () => closeProfileMenu());
 
     function switchPortalTab(tab) {
-      const isPkg = tab === "paket";
-      document.getElementById("portal-sub-paket").classList.toggle("hidden", !isPkg);
-      document.getElementById("portal-sub-riwayat").classList.toggle("hidden", isPkg);
-      document.getElementById("tab-btn-paket").className = isPkg
-        ? "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0A2A3A] shadow-xs transition cursor-pointer"
-        : "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer";
-      document.getElementById("tab-btn-riwayat").className = !isPkg
-        ? "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0A2A3A] shadow-xs transition cursor-pointer"
-        : "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer";
+      const isDash = tab === "dashboard";
+      document.getElementById("portal-sub-dashboard").classList.toggle("hidden", !isDash);
+      document.getElementById("portal-sub-riwayat").classList.toggle("hidden", isDash);
 
-      if (!isPkg) renderHistoryList();
+      document.getElementById("nav-tab-dashboard").className = isDash
+        ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0A2A3A] text-white shadow-xs transition cursor-pointer"
+        : "px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer";
+      document.getElementById("nav-tab-riwayat").className = !isDash
+        ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0A2A3A] text-white shadow-xs transition cursor-pointer"
+        : "px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer";
+
+      if (isDash) {
+        renderDashboardAnalytics();
+        renderPortalPackages();
+      } else {
+        renderHistoryPage();
+      }
     }
 
-    // 4. KATALOG PAKET DINAMIS DARI GOOGLE SHEETS (MODULAR UNTUK INSPIRASI BARU)
+    function handleGlobalSearch(val) {
+      portalSearchKeyword = (val || "").trim().toLowerCase();
+      switchPortalTab("dashboard");
+      const sec = document.getElementById("section-paket-saya");
+      if (sec && portalSearchKeyword.length > 0) {
+        sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    // 4. ANALITIK DASHBOARD (STATISTIK KATEGORI, PALING BANYAK SALAH, GRAFIK SKOR, PROGRESS)
+    function renderDashboardAnalytics() {
+      const attempts = getUserAttempts();
+      const finished = attempts.filter(a => a.status !== "Berjalan");
+
+      // A. Statistik Per Kategori CBT (Dark Navy Card)
+      let totalCorrect = 0;
+      let totalQuestionsAnswered = 0;
+      const byPkgMap = {};
+
+      finished.forEach(a => {
+        totalCorrect += (a.correct || 0);
+        totalQuestionsAnswered += (a.total || 0);
+        byPkgMap[a.examName] = a;
+      });
+
+      const overallPct = totalQuestionsAnswered > 0 ? Math.round((totalCorrect / totalQuestionsAnswered) * 100) : 0;
+      document.getElementById("stat-overall-pct").innerText = overallPct + "%";
+      document.getElementById("stat-overall-sub").innerText = `benar dari ${totalQuestionsAnswered.toLocaleString("id-ID")} soal`;
+
+      const latestPerPkg = Object.values(byPkgMap).map(a => {
+        const pct = a.total > 0 ? Math.round((a.correct / a.total) * 100) : 0;
+        return { ...a, pct, wrongPct: 100 - pct };
+      }).sort((x, y) => x.pct - y.pct);
+
+      const barsContainer = document.getElementById("stat-category-bars");
+      if (latestPerPkg.length === 0) {
+        barsContainer.innerHTML = `
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-xs text-slate-300 leading-relaxed">
+            Belum ada riwayat pengerjaan CBT. Kerjakan salah satu paket di bagian <strong>PAKET SAYA</strong> di bawah untuk melihat grafik akurasi benar/salah per paket.
+          </div>
+        `;
+      } else {
+        barsContainer.innerHTML = latestPerPkg.slice(0, 6).map(item => `
+          <div class="grid grid-cols-12 items-center gap-3">
+            <div class="col-span-4 min-w-0">
+              <div class="text-[11px] font-extrabold uppercase truncate text-white">${item.examName}</div>
+              <div class="text-[10px] text-slate-400">${item.total} soal &middot; 1 paket</div>
+            </div>
+            <div class="col-span-5">
+              <div class="relative h-3.5 w-full rounded-full bg-slate-700/80 overflow-hidden">
+                <div class="h-full bg-[#F4D03F] rounded-full" style="width: ${item.pct}%"></div>
+                <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-white/80" style="left: 66%"></div>
+              </div>
+            </div>
+            <div class="col-span-3 text-right text-[11px] whitespace-nowrap">
+              <strong class="text-[#F4D03F]">${item.pct}%</strong>
+              <span class="text-slate-400">&middot; ${item.wrongPct}% salah</span>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // B. Paling Banyak Salah (Right Card)
+      const weakContainer = document.getElementById("stat-weakest-list");
+      if (latestPerPkg.length === 0) {
+        weakContainer.innerHTML = `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-500 text-center">
+            Belum ada data evaluasi. Peringkat paket dengan persentase benar terendah akan muncul otomatis di sini.
+          </div>
+        `;
+      } else {
+        weakContainer.innerHTML = latestPerPkg.slice(0, 4).map((item, idx) => {
+          const catTag = item.examName.toLowerCase().includes("drill") ? "DRILL" : "TRY OUT";
+          return `
+            <div onclick="openAttemptReviewById('${item.id}')" class="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition cursor-pointer">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-6 h-6 rounded-full bg-[#F4D03F] text-[#0A2A3A] font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-xs text-[#0A2A3A] uppercase truncate">${item.examName}</div>
+                  <div class="flex items-center gap-1.5 mt-1">
+                    <span class="text-[9.5px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-[#EAF0F3] text-[#0A2A3A]">${catTag}</span>
+                    <span class="text-[11px] text-slate-500">${item.correct} benar &middot; ${item.wrong} salah</span>
+                  </div>
+                </div>
+              </div>
+              <div class="font-extrabold text-base text-[#0A2A3A] shrink-0">${item.pct}%</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // C. Perkembangan Skor (SVG Line Chart)
+      const recent = finished.slice(0, 8).reverse();
+      const chartBox = document.getElementById("stat-score-chart");
+      if (recent.length === 0) {
+        document.getElementById("stat-avg-score").innerText = "0,00";
+        document.getElementById("stat-min-score").innerText = "Terendah -";
+        document.getElementById("stat-last-score").innerText = "Terakhir -";
+        chartBox.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Grafik perkembangan skor akan tampil setelah 1x try out</div>`;
+      } else {
+        const scores = recent.map(r => Number(r.score || 0));
+        const avg = scores.reduce((s, v) => s + v, 0) / scores.length;
+        const minS = Math.min(...scores);
+        const lastS = scores[scores.length - 1];
+
+        document.getElementById("stat-avg-score").innerText = formatCommaScore(avg);
+        document.getElementById("stat-avg-label").innerText = `rata-rata ${scores.length} tryout terakhir`;
+        document.getElementById("stat-min-score").innerText = `Terendah ${formatCommaScore(minS)}`;
+        document.getElementById("stat-last-score").innerText = `Terakhir ${formatCommaScore(lastS)}`;
+
+        const W = 400, H = 90, padX = 16, padY = 12;
+        const y66 = H - padY - (66 / 100) * (H - padY * 2);
+        const pts = scores.map((sc, idx) => {
+          const x = scores.length === 1 ? W / 2 : padX + (idx / (scores.length - 1)) * (W - padX * 2);
+          const y = H - padY - (Math.max(0, Math.min(100, sc)) / 100) * (H - padY * 2);
+          return { x, y };
+        });
+        const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
+
+        chartBox.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible">
+            <line x1="0" y1="${y66}" x2="${W}" y2="${y66}" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
+            ${pts.length > 1 ? `<polyline fill="none" stroke="#0A2A3A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />` : ""}
+            ${pts.map((p, i) => i === pts.length - 1
+              ? `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#F4D03F" stroke="#0A2A3A" stroke-width="2.5" />`
+              : `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#0A2A3A" />`
+            ).join("")}
+          </svg>
+        `;
+      }
+
+      // D. Progress Paket
+      const totalPkgCount = allPackages.length;
+      const triedSet = new Set(finished.map(a => a.examName));
+      document.getElementById("stat-tried-fraction").innerText = `${triedSet.size}/${totalPkgCount}`;
+
+      const tryoutPkgs = allPackages.filter(p => !p.name.toLowerCase().includes("drill"));
+      const drillPkgs = allPackages.filter(p => p.name.toLowerCase().includes("drill"));
+      const triedTryout = tryoutPkgs.filter(p => triedSet.has(p.name)).length;
+      const triedDrill = drillPkgs.filter(p => triedSet.has(p.name)).length;
+
+      const progGroups = [
+        { label: "TRY OUT LENGKAP", done: triedTryout, total: tryoutPkgs.length },
+        { label: "DRILL PER SISTEM", done: triedDrill, total: drillPkgs.length }
+      ];
+
+      document.getElementById("stat-progress-groups").innerHTML = progGroups.map(g => {
+        const pct = g.total > 0 ? Math.round((g.done / g.total) * 100) : 0;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs font-bold text-[#0A2A3A] mb-1.5">
+              <span>${g.label}</span>
+              <span>${g.done}/${g.total}</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-[#EAF0F3] overflow-hidden">
+              <div class="h-full bg-[#0A2A3A] rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 5. KATALOG PAKET ("PAKET SAYA")
     async function loadPackagesFromServer(forceRefresh = false) {
       if (allPackages.length > 0 && !forceRefresh) {
+        renderDashboardAnalytics();
         renderPortalPackages();
         return;
       }
@@ -1171,6 +1693,7 @@
         const res = await callGasApi("getPackages");
         allPackages = Array.isArray(res) ? res : [];
         document.getElementById("pkg-count-badge").innerText = allPackages.length + " Paket";
+        renderDashboardAnalytics();
         renderPortalPackages();
       } catch (err) {
         showToast("Gagal memuat katalog: " + err.message);
@@ -1180,48 +1703,152 @@
       }
     }
 
+    function setPortalCategoryFilter(cat) {
+      portalCategoryFilter = cat;
+      document.querySelectorAll(".p-cat-btn").forEach(btn => {
+        const active = btn.dataset.pcat === cat;
+        btn.className = active
+          ? "p-cat-btn px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#0A2A3A] text-white transition cursor-pointer"
+          : "p-cat-btn px-4 py-1.5 rounded-full text-xs font-extrabold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer";
+      });
+      renderPortalPackages();
+    }
+
+    function getFilteredPortalPackages() {
+      return allPackages.filter(p => {
+        const isDrill = p.name.toLowerCase().includes("drill");
+        if (portalCategoryFilter === "tryout" && isDrill) return false;
+        if (portalCategoryFilter === "drill" && !isDrill) return false;
+        if (portalSearchKeyword && !p.name.toLowerCase().includes(portalSearchKeyword)) return false;
+        return true;
+      });
+    }
+
     function renderPortalPackages() {
       const grid = document.getElementById("portal-pkg-grid");
-      const keyword = (document.getElementById("pkg-search-input").value || "").trim().toLowerCase();
-      const filtered = allPackages.filter(p => p.name.toLowerCase().includes(keyword));
+      const filtered = getFilteredPortalPackages();
+      const attempts = getUserAttempts();
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Tidak ada paket yang cocok dengan pencarian Anda.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">Tidak ada paket yang cocok dengan filter pencarian Anda.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map((pkg, idx) => {
-        const isDrill = pkg.name.toLowerCase().includes("drill");
-        const tagLabel = isDrill ? "Drill Sistem" : "Try Out CBT";
-        const tagClass = isDrill ? "bg-[#7FD1C0]/25 text-[#0A2A3A]" : "bg-[#0A2A3A] text-[#7FD1C0]";
+        const doneCount = attempts.filter(a => a.examName === pkg.name && a.status !== "Berjalan").length;
         return `
-          <div class="pkg-card bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 flex flex-col justify-between shadow-xs">
+          <div class="pkg-card bg-white rounded-3xl border border-slate-200/90 overflow-hidden flex flex-col justify-between shadow-xs">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-3.5">
-                <span class="text-[10.5px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg ${tagClass}">${tagLabel}</span>
-                <span class="text-xs font-bold text-slate-500">${pkg.questionCount} Soal</span>
+              <!-- Top Solid Dark Header -->
+              <div class="bg-[#0A2A3A] px-5 py-6 min-h-[112px] flex flex-col justify-between">
+                <div class="font-extrabold text-sm text-white uppercase leading-snug line-clamp-2">
+                  ${pkg.name}
+                </div>
+                <div class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#F4D03F] mt-3">
+                  VISITE
+                </div>
               </div>
-              <h3 class="font-extrabold text-base sm:text-lg text-[#0A2A3A] leading-snug mb-2">${pkg.name}</h3>
-              <p class="text-xs text-slate-500 leading-relaxed mb-5">Evaluasi klinis berbasis komputer dengan timer, nilai normal lab, dan pembahasan.</p>
+
+              <!-- White Body -->
+              <div class="px-5 pt-5 pb-4">
+                <h3 class="font-extrabold text-sm text-[#0A2A3A] uppercase leading-snug line-clamp-2">
+                  ${pkg.name}
+                </h3>
+                <div class="text-xs text-slate-500 mt-1.5">
+                  ${pkg.questionCount} soal &middot; ${doneCount} selesai
+                </div>
+              </div>
             </div>
-            <button type="button" onclick="openTokenModal(${idx})"
-              class="w-full py-2.5 px-4 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-xs sm:text-sm transition cursor-pointer">
-              Buka Paket Ujian &rarr;
-            </button>
+
+            <!-- Golden-Yellow Pill Button -->
+            <div class="px-5 pb-5">
+              <button type="button" onclick="openTokenModal(${idx})"
+                class="w-full py-2.5 px-4 rounded-full bg-[#F4D03F] hover:bg-amber-300 text-[#0A2A3A] font-extrabold text-xs transition cursor-pointer">
+                Lihat Paket
+              </button>
+            </div>
           </div>
         `;
       }).join("");
     }
 
-    // 5. VERIFIKASI TOKEN & MULAI UJIAN
+    // 6. RIWAYAT PENGERJAAN
+    function setHistoryStatusFilter(st) {
+      historyStatusFilter = st;
+      renderHistoryPage();
+    }
+
+    function renderHistoryPage() {
+      const all = getUserAttempts();
+      const runningCount = all.filter(a => a.status === "Berjalan").length;
+      const passCount = all.filter(a => a.status === "Lulus").length;
+      const failCount = all.filter(a => a.status === "Belum lulus").length;
+
+      const pills = [
+        { key: "all", label: "Semua", count: all.length },
+        { key: "Berjalan", label: "Berjalan", count: runningCount },
+        { key: "Lulus", label: "Lulus", count: passCount },
+        { key: "Belum lulus", label: "Belum lulus", count: failCount }
+      ];
+
+      document.getElementById("history-filter-pills").innerHTML = pills.map(p => {
+        const active = historyStatusFilter === p.key;
+        return `
+          <button type="button" onclick="setHistoryStatusFilter('${p.key}')"
+            class="px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${active ? 'bg-[#0A2A3A] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'}">
+            ${p.label} <span class="opacity-75 ml-0.5">${p.count}</span>
+          </button>
+        `;
+      }).join("");
+
+      const filtered = historyStatusFilter === "all" ? all : all.filter(a => a.status === historyStatusFilter);
+      const container = document.getElementById("history-list-container");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-10 text-center text-sm text-slate-500">
+            Belum ada catatan pengerjaan pada filter ini. Silakan kerjakan paket try out dari menu <strong>Paket saya</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(att => {
+        const catSub = att.examName.toLowerCase().includes("drill") ? "DRILL PER SISTEM VISITE" : "TRYOUT CBT VISITE";
+        let statusBadge = `<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Lulus</span>`;
+        let actionBtn = `<button type="button" onclick="openAttemptReviewById('${att.id}')" class="px-4 py-1.5 rounded-full border border-slate-300 hover:border-[#0A2A3A] hover:bg-slate-50 text-xs font-bold text-[#0A2A3A] transition cursor-pointer">Pembahasan</button>`;
+
+        if (att.status === "Belum lulus") {
+          statusBadge = `<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600">Belum lulus</span>`;
+        } else if (att.status === "Berjalan") {
+          statusBadge = `<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">Berjalan</span>`;
+          actionBtn = `<button type="button" onclick="resumePausedAttempt('${att.id}')" class="px-4 py-1.5 rounded-full bg-[#F4D03F] hover:bg-amber-300 text-xs font-extrabold text-[#0A2A3A] transition cursor-pointer">Lanjutkan</button>`;
+        }
+
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-3 md:gap-4 px-5 sm:px-6 py-4 hover:bg-slate-50/70 transition">
+            <div class="md:col-span-5 min-w-0">
+              <div class="font-extrabold text-xs sm:text-sm text-[#0A2A3A] uppercase truncate">${att.examName}</div>
+              <div class="text-[10.5px] font-semibold text-slate-400 uppercase mt-0.5">${catSub}</div>
+            </div>
+            <div class="md:col-span-1 text-xs text-slate-500">ke-${att.attemptNo || 1}</div>
+            <div class="md:col-span-2 text-xs text-slate-500">${att.dateShort || att.date}</div>
+            <div class="md:col-span-1 font-extrabold text-sm text-[#0A2A3A]">${att.status === "Berjalan" ? "—" : formatCommaScore(att.score)}</div>
+            <div class="md:col-span-1">${statusBadge}</div>
+            <div class="md:col-span-2 md:text-right">${actionBtn}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 7. VERIFIKASI TOKEN & MULAI UJIAN
     function openTokenModal(filteredIdx) {
-      const keyword = (document.getElementById("pkg-search-input").value || "").trim().toLowerCase();
-      const filtered = allPackages.filter(p => p.name.toLowerCase().includes(keyword));
+      const filtered = getFilteredPortalPackages();
       selectedPackage = filtered[filteredIdx];
       if (!selectedPackage) return;
 
       document.getElementById("tok-modal-pkg-name").innerText = selectedPackage.name;
-      document.getElementById("tok-modal-pkg-meta").innerText = selectedPackage.questionCount + " Soal • Terproteksi Token Visite";
+      document.getElementById("tok-modal-pkg-meta").innerText = `${selectedPackage.questionCount} Soal • Ambang Lulus ${PASSING_SCORE} • Terproteksi Token Visite`;
       document.getElementById("tok-input-code").value = "";
       document.getElementById("tok-error-box").classList.add("hidden");
       document.getElementById("modal-token").classList.remove("hidden");
@@ -1266,7 +1893,7 @@
         btn.innerText = "Memuat Soal Ujian...";
         const qData = await callGasApi("getQuestions", { examName: selectedPackage.name });
         closeTokenModal();
-        startCbtExam(selectedPackage.name, qData.questions || [], qData.timeLimit || 150);
+        startCbtExam(selectedPackage.name, qData.questions || [], qData.timeLimit || 150, null);
       } catch (err) {
         errBox.innerText = err.message;
         errBox.classList.remove("hidden");
@@ -1276,35 +1903,55 @@
       }
     }
 
-    // 6. ENGINE UJIAN CBT (SOAL, TIMER, PAUSE, NAVIGASI, SKOR)
+    // 8. ENGINE UJIAN CBT (SOAL, TIMER, PAUSE, RESUME, SKOR)
     let examState = {
+      attemptId: "",
       name: "",
       questions: [],
       answers: {},
       flags: {},
       currentIndex: 0,
       remainingSec: 0,
+      totalMinutes: 150,
       paused: false,
       timerId: null
     };
 
-    function startCbtExam(examName, questions, timeLimitMinutes) {
+    function startCbtExam(examName, questions, timeLimitMinutes, resumedData) {
       if (!questions || questions.length === 0) {
         showToast("Paket soal ini belum memiliki daftar pertanyaan.");
         return;
       }
-      examState = {
-        name: examName,
-        questions,
-        answers: {},
-        flags: {},
-        currentIndex: 0,
-        remainingSec: (timeLimitMinutes || 150) * 60,
-        paused: false,
-        timerId: null
-      };
 
-      document.getElementById("exam-header-title").innerText = examName;
+      if (resumedData) {
+        examState = {
+          attemptId: resumedData.id,
+          name: resumedData.examName,
+          questions: resumedData.rawQuestions,
+          answers: resumedData.rawAnswers || {},
+          flags: resumedData.rawFlags || {},
+          currentIndex: resumedData.currentIndex || 0,
+          remainingSec: resumedData.remainingSec || ((timeLimitMinutes || 150) * 60),
+          totalMinutes: resumedData.totalMinutes || 150,
+          paused: false,
+          timerId: null
+        };
+      } else {
+        examState = {
+          attemptId: "ATT-" + Date.now(),
+          name: examName,
+          questions,
+          answers: {},
+          flags: {},
+          currentIndex: 0,
+          remainingSec: (timeLimitMinutes || 150) * 60,
+          totalMinutes: timeLimitMinutes || 150,
+          paused: false,
+          timerId: null
+        };
+      }
+
+      document.getElementById("exam-header-title").innerText = examState.name;
       document.getElementById("exam-pause-overlay").classList.add("hidden");
       switchMainView("view-exam");
       renderExamQuestion();
@@ -1337,6 +1984,43 @@
     function togglePauseExam() {
       examState.paused = !examState.paused;
       document.getElementById("exam-pause-overlay").classList.toggle("hidden", !examState.paused);
+    }
+
+    function saveAndExitPausedExam() {
+      if (examState.timerId) clearInterval(examState.timerId);
+      const all = getUserAttempts().filter(a => a.id !== examState.attemptId);
+      const prevCount = all.filter(a => a.examName === examState.name).length;
+
+      all.unshift({
+        id: examState.attemptId,
+        examName: examState.name,
+        attemptNo: prevCount + 1,
+        dateShort: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
+        date: new Date().toLocaleString("id-ID"),
+        score: null,
+        status: "Berjalan",
+        total: examState.questions.length,
+        rawQuestions: examState.questions,
+        rawAnswers: examState.answers,
+        rawFlags: examState.flags,
+        currentIndex: examState.currentIndex,
+        remainingSec: examState.remainingSec,
+        totalMinutes: examState.totalMinutes
+      });
+      saveUserAttempts(all);
+      document.getElementById("exam-pause-overlay").classList.add("hidden");
+      switchMainView("view-portal");
+      switchPortalTab("riwayat");
+      showToast("Sesi ujian disimpan sebagai Berjalan.");
+    }
+
+    function resumePausedAttempt(attId) {
+      const found = getUserAttempts().find(a => a.id === attId);
+      if (!found || !found.rawQuestions) {
+        showToast("Data sesi tidak ditemukan.");
+        return;
+      }
+      startCbtExam(found.examName, found.rawQuestions, found.totalMinutes, found);
     }
 
     function renderExamQuestion() {
@@ -1415,7 +2099,7 @@
         const isAnswered = Boolean(examState.answers[i]);
 
         let cls = "bg-slate-100 text-slate-700 hover:bg-slate-200";
-        if (isFlagged) cls = "bg-amber-400 text-slate-900";
+        if (isFlagged) cls = "bg-[#F4D03F] text-[#0A2A3A]";
         else if (isAnswered) cls = "bg-[#1C8C7A] text-white";
 
         const ring = isCurrent ? "ring-2 ring-[#0A2A3A] ring-offset-1" : "";
@@ -1431,14 +2115,21 @@
       }
     }
 
-    let lastReviewData = null;
+    // 9. HALAMAN PEMBAHASAN & VIEWER MODAL
+    let activeReviewAttempt = null;
+    let revCurrentIdx = 0;
+    let revGridFilter = "all";
+    let viewerZoomLevel = 1.0;
 
     function finishExamNow() {
       if (examState.timerId) clearInterval(examState.timerId);
-      let correct = 0, wrong = 0, empty = 0;
+      let correct = 0, wrong = 0, empty = 0, flaggedCount = 0;
 
       const items = examState.questions.map((q, i) => {
         const userAns = examState.answers[i] || "";
+        const isFlagged = Boolean(examState.flags[i]);
+        if (isFlagged) flaggedCount++;
+
         const isCorrect = userAns && userAns === q.correctAnswer;
         if (!userAns) empty++;
         else if (isCorrect) correct++;
@@ -1453,128 +2144,326 @@
           correctAnswer: q.correctAnswer,
           explanation: q.explanation,
           isCorrect,
-          isFlagged: Boolean(examState.flags[i])
+          isFlagged
         };
       });
 
-      const score = Math.round((correct / examState.questions.length) * 100);
-      lastReviewData = {
+      const score = Number(((correct / examState.questions.length) * 100).toFixed(2));
+      const statusText = score >= PASSING_SCORE ? "Lulus" : "Belum lulus";
+      const all = getUserAttempts().filter(a => a.id !== examState.attemptId);
+      const prevCount = all.filter(a => a.examName === examState.name).length;
+
+      const attemptObj = {
+        id: examState.attemptId,
         examName: examState.name,
-        date: new Date().toLocaleString("id-ID"),
+        attemptNo: prevCount + 1,
+        dateShort: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
+        date: new Date().toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WITA",
+        durationMinutes: examState.totalMinutes,
         score,
+        status: statusText,
         correct,
         wrong,
         empty,
+        flaggedCount,
         total: examState.questions.length,
         items
       };
 
-      // Simpan ke riwayat lokal per user
-      if (currentUser) {
-        const hKey = "visite_history_" + currentUser.username;
-        const prev = JSON.parse(localStorage.getItem(hKey) || "[]");
-        prev.unshift({
-          examName: lastReviewData.examName,
-          date: lastReviewData.date,
-          score,
-          correct,
-          total: lastReviewData.total
-        });
-        localStorage.setItem(hKey, JSON.stringify(prev.slice(0, 30)));
-      }
-
-      document.getElementById("rev-exam-name").innerText = lastReviewData.examName;
-      document.getElementById("rev-meta-text").innerText = `${currentUser ? currentUser.name : ''} • ${lastReviewData.date}`;
-      document.getElementById("rev-score-val").innerText = score;
-      document.getElementById("rev-correct-count").innerText = correct;
-      document.getElementById("rev-wrong-count").innerText = wrong;
-      document.getElementById("rev-empty-count").innerText = empty;
-
-      switchMainView("view-review");
-      renderReviewList("all");
+      all.unshift(attemptObj);
+      saveUserAttempts(all);
+      openPembahasanPage(attemptObj);
     }
 
-    function renderReviewList(filter = "all") {
-      document.querySelectorAll(".rev-filter-btn").forEach(btn => {
+    function openAttemptReviewById(attId) {
+      const found = getUserAttempts().find(a => a.id === attId);
+      if (!found || !found.items) {
+        showToast("Detail pembahasan untuk percobaan ini belum tersimpan.");
+        return;
+      }
+      openPembahasanPage(found);
+    }
+
+    function openPembahasanPage(attemptObj) {
+      activeReviewAttempt = attemptObj;
+      revCurrentIdx = 0;
+      revGridFilter = "all";
+
+      document.getElementById("rev-breadcrumb-pkg").innerText = attemptObj.examName;
+      document.getElementById("rev-score-val").innerText = formatCommaScore(attemptObj.score);
+
+      const isPass = attemptObj.score >= PASSING_SCORE;
+      const passBadge = document.getElementById("rev-pass-badge");
+      passBadge.innerText = `${isPass ? "Lulus" : "Belum lulus"} · ambang ${PASSING_SCORE}`;
+      passBadge.className = isPass
+        ? "text-xs font-extrabold px-3 py-1 rounded-full bg-white text-emerald-700"
+        : "text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-700";
+
+      document.getElementById("rev-meta-text").innerText =
+        `${attemptObj.examName} · dikumpulkan ${attemptObj.date} · ${attemptObj.durationMinutes || 150} menit`;
+
+      document.getElementById("rev-correct-count").innerText = attemptObj.correct;
+      document.getElementById("rev-wrong-count").innerText = attemptObj.wrong;
+      document.getElementById("rev-empty-count").innerText = attemptObj.empty;
+      document.getElementById("rev-flagged-count").innerText = attemptObj.flaggedCount || 0;
+
+      document.getElementById("rev-study-advice").innerText =
+        `Kamu menjawab benar ${attemptObj.correct} dari ${attemptObj.total} soal (${Math.round((attemptObj.correct / attemptObj.total) * 100)}%). Buka viewer pembahasan untuk mempelajari analisis tiap kasus.`;
+
+      switchMainView("view-review");
+      setReviewGridFilter("all");
+      renderActiveReviewQuestion();
+    }
+
+    function setReviewGridFilter(filter) {
+      revGridFilter = filter;
+      document.querySelectorAll(".rev-grid-filter").forEach(btn => {
         const active = btn.dataset.rfilter === filter;
         btn.className = active
-          ? "rev-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-[#0A2A3A] text-white cursor-pointer"
-          : "rev-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer";
+          ? "rev-grid-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0A2A3A] text-white cursor-pointer"
+          : "rev-grid-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer";
       });
+      renderReviewNumberGrid();
+    }
 
-      if (!lastReviewData) return;
-      const list = lastReviewData.items.filter(it => {
-        if (filter === "wrong") return !it.isCorrect;
-        if (filter === "flagged") return it.isFlagged;
-        return true;
-      });
+    function renderReviewNumberGrid() {
+      if (!activeReviewAttempt) return;
+      const grid = document.getElementById("rev-number-grid");
 
-      const container = document.getElementById("rev-questions-container");
-      if (list.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Tidak ada soal pada kategori filter ini.</div>`;
+      const filteredItems = activeReviewAttempt.items
+        .map((it, idx) => ({ ...it, idx }))
+        .filter(it => {
+          if (revGridFilter === "wrong") return !it.isCorrect;
+          if (revGridFilter === "flagged") return it.isFlagged;
+          return true;
+        });
+
+      if (filteredItems.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 text-center py-4">Tidak ada nomor pada filter ini.</div>`;
         return;
       }
 
-      container.innerHTML = list.map(it => {
-        const badge = it.isCorrect
-          ? `<span class="text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">Benar (${it.userAns})</span>`
-          : `<span class="text-[11px] font-extrabold bg-rose-100 text-rose-800 px-2.5 py-1 rounded-lg">${it.userAns ? 'Jawaban Anda: ' + it.userAns : 'Tidak Dijawab'} &bull; Kunci: ${it.correctAnswer}</span>`;
+      grid.innerHTML = filteredItems.map(it => {
+        const isCurrent = it.idx === revCurrentIdx;
+        let colorCls = "bg-rose-50 text-rose-600 border border-rose-200";
+        if (it.isCorrect) colorCls = "bg-emerald-50 text-emerald-700 border border-emerald-200";
+        else if (!it.userAns) colorCls = "bg-slate-100 text-slate-600 border border-slate-200";
 
-        const optsHtml = ["A", "B", "C", "D", "E"].map(k => {
-          if (!it.options[k]) return "";
-          const isKey = k === it.correctAnswer;
-          const isUserWrong = k === it.userAns && !isKey;
-          let style = "border-slate-200 bg-white text-slate-700";
-          if (isKey) style = "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold";
-          else if (isUserWrong) style = "border-rose-400 bg-rose-50 text-rose-900";
-          return `<div class="p-2.5 rounded-xl border text-xs ${style}"><strong>${k}.</strong> ${it.options[k]}</div>`;
-        }).join("");
-
+        const activeRing = isCurrent ? "ring-2 ring-[#0A2A3A] font-extrabold" : "font-bold";
         return `
-          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span class="text-xs font-extrabold text-[#0A2A3A]">Soal No. ${it.no}</span>
-              ${badge}
-            </div>
-            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line mb-4">${it.question}</p>
-            <div class="space-y-1.5 mb-4">${optsHtml}</div>
-            <div class="bg-[#EAF0F3]/80 rounded-2xl p-4 text-xs text-slate-700 leading-relaxed">
-              <div class="font-extrabold text-[#0A2A3A] mb-1">Pembahasan Klinis:</div>
-              <div>${it.explanation || "Pembahasan belum ditambahkan untuk nomor ini."}</div>
-            </div>
-          </div>
+          <button type="button" onclick="selectReviewQuestion(${it.idx})"
+            class="h-9 rounded-xl text-xs ${colorCls} ${activeRing} transition cursor-pointer">
+            ${it.no}
+          </button>
         `;
       }).join("");
     }
 
-    function exitReviewToPortal() {
-      switchMainView("view-portal");
-      switchPortalTab("paket");
+    function selectReviewQuestion(idx) {
+      revCurrentIdx = idx;
+      renderActiveReviewQuestion();
+      renderReviewNumberGrid();
     }
 
-    function renderHistoryList() {
-      const box = document.getElementById("history-list-container");
-      if (!currentUser) return;
-      const list = JSON.parse(localStorage.getItem("visite_history_" + currentUser.username) || "[]");
-      if (list.length === 0) {
-        box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Belum ada riwayat pengerjaan ujian pada akun ini.</div>`;
-        return;
+    function navigateReviewQuestion(delta) {
+      if (!activeReviewAttempt) return;
+      const next = revCurrentIdx + delta;
+      if (next >= 0 && next < activeReviewAttempt.items.length) {
+        selectReviewQuestion(next);
       }
-      box.innerHTML = list.map(h => `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex items-center justify-between gap-4">
-          <div>
-            <div class="font-extrabold text-sm sm:text-base text-[#0A2A3A]">${h.examName}</div>
-            <div class="text-xs text-slate-500 mt-0.5">${h.date} &bull; Benar ${h.correct} dari ${h.total} soal</div>
+    }
+
+    function renderActiveReviewQuestion() {
+      if (!activeReviewAttempt) return;
+      const total = activeReviewAttempt.items.length;
+      const it = activeReviewAttempt.items[revCurrentIdx];
+
+      document.getElementById("rev-q-counter").innerText = `SOAL ${it.no} DARI ${total}`;
+      document.getElementById("rev-q-category").innerText = activeReviewAttempt.examName;
+
+      const statusPill = document.getElementById("rev-q-status-pill");
+      if (it.isCorrect) {
+        statusPill.innerText = "Jawabanmu benar";
+        statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700";
+      } else if (!it.userAns) {
+        statusPill.innerText = "Tidak dijawab";
+        statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600";
+      } else {
+        statusPill.innerText = "Jawabanmu salah";
+        statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-rose-50 text-rose-600";
+      }
+
+      const imgWrap = document.getElementById("rev-q-image-wrap");
+      if (it.imageUrl) {
+        document.getElementById("rev-q-image-el").src = it.imageUrl;
+        imgWrap.classList.remove("hidden");
+      } else {
+        imgWrap.classList.add("hidden");
+      }
+
+      document.getElementById("rev-q-text").innerText = it.question;
+
+      const opts = ["A", "B", "C", "D", "E"];
+      document.getElementById("rev-q-options").innerHTML = opts.map(k => {
+        const text = it.options[k];
+        if (!text) return "";
+        const isKey = k === it.correctAnswer;
+        const isUser = k === it.userAns;
+
+        let boxCls = "border-slate-200 bg-white text-slate-700";
+        let badgeCls = "bg-[#EAF0F3] text-[#0A2A3A]";
+        let rightTag = "";
+
+        if (isKey && isUser) {
+          boxCls = "border-emerald-500 bg-emerald-50/70 text-emerald-950 font-semibold";
+          badgeCls = "bg-emerald-600 text-white";
+          rightTag = `<span class="text-[11px] font-extrabold text-emerald-700 shrink-0">Kunci &middot; jawabanmu</span>`;
+        } else if (isKey) {
+          boxCls = "border-emerald-500 bg-emerald-50/70 text-emerald-950 font-semibold";
+          badgeCls = "bg-emerald-600 text-white";
+          rightTag = `<span class="text-[11px] font-extrabold text-emerald-700 shrink-0">Kunci jawaban</span>`;
+        } else if (isUser) {
+          boxCls = "border-rose-400 bg-rose-50/70 text-rose-950";
+          badgeCls = "bg-rose-600 text-white";
+          rightTag = `<span class="text-[11px] font-extrabold text-rose-600 shrink-0">Jawabanmu</span>`;
+        }
+
+        return `
+          <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${boxCls}">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 ${badgeCls}">${k}</span>
+              <span class="text-xs sm:text-sm leading-relaxed pt-0.5">${text}</span>
+            </div>
+            ${rightTag}
           </div>
-          <div class="text-right">
-            <div class="text-xl font-extrabold text-[#1C8C7A]">${h.score}</div>
-            <div class="text-[10px] font-bold uppercase text-slate-400">Skor</div>
+        `;
+      }).join("");
+
+      document.getElementById("rev-q-exp-preview").innerText = it.explanation
+        ? it.explanation
+        : "Pembahasan lengkap ada di dokumen pembahasan sub paket ini.";
+
+      const prevBtn = document.getElementById("rev-btn-prev");
+      const nextBtn = document.getElementById("rev-btn-next");
+      prevBtn.disabled = revCurrentIdx === 0;
+      prevBtn.innerText = `← Soal ${Math.max(1, it.no - 1)}`;
+      nextBtn.disabled = revCurrentIdx === total - 1;
+      nextBtn.innerText = `Soal ${Math.min(total, it.no + 1)} →`;
+    }
+
+    function exitReviewToPortal(targetTab = "dashboard") {
+      switchMainView("view-portal");
+      switchPortalTab(targetTab);
+    }
+
+    // 10. VIEWER PEMBAHASAN MODAL
+    function openPembahasanViewer(startIdx = 0) {
+      if (!activeReviewAttempt) return;
+      revCurrentIdx = startIdx;
+      viewerZoomLevel = 1.0;
+      applyViewerZoom();
+
+      document.getElementById("viewer-doc-title").innerText = `PEMBAHASAN — ${activeReviewAttempt.examName}`;
+      document.getElementById("viewer-pkg-banner").innerText = activeReviewAttempt.examName.toUpperCase();
+      document.getElementById("viewer-page-total").innerText = activeReviewAttempt.items.length;
+
+      document.getElementById("modal-pembahasan-viewer").classList.remove("hidden");
+      renderViewerPage();
+    }
+
+    function closePembahasanViewer() {
+      document.getElementById("modal-pembahasan-viewer").classList.add("hidden");
+      renderActiveReviewQuestion();
+      renderReviewNumberGrid();
+    }
+
+    function stepViewerPage(delta) {
+      if (!activeReviewAttempt) return;
+      const next = revCurrentIdx + delta;
+      if (next >= 0 && next < activeReviewAttempt.items.length) {
+        revCurrentIdx = next;
+        renderViewerPage();
+        document.getElementById("viewer-scroll-area").scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function changeViewerZoom(delta) {
+      viewerZoomLevel = Math.max(0.7, Math.min(1.4, Number((viewerZoomLevel + delta).toFixed(2))));
+      applyViewerZoom();
+    }
+
+    function applyViewerZoom() {
+      document.getElementById("viewer-zoom-sheet").style.transform = `scale(${viewerZoomLevel})`;
+      document.getElementById("viewer-zoom-label").innerText = Math.round(viewerZoomLevel * 100) + "%";
+    }
+
+    function renderViewerPage() {
+      if (!activeReviewAttempt) return;
+      const it = activeReviewAttempt.items[revCurrentIdx];
+      document.getElementById("viewer-page-num").innerText = it.no;
+
+      const optsHtml = ["A", "B", "C", "D", "E"].map(k => {
+        const text = it.options[k];
+        if (!text) return "";
+        const isKey = k === it.correctAnswer;
+        const isUser = k === it.userAns;
+
+        let cls = "text-slate-700";
+        let tag = "";
+        if (isKey) {
+          cls = "font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200";
+          tag = isUser ? " ✓ (Kunci & Jawaban Anda)" : " ✓ (Kunci Jawaban)";
+        } else if (isUser) {
+          cls = "font-bold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200";
+          tag = " ✗ (Jawaban Anda)";
+        }
+        return `<div class="text-xs sm:text-sm ${cls}"><strong>${k}.</strong> ${text}<span class="text-[11px]">${tag}</span></div>`;
+      }).join("");
+
+      const imgHtml = it.imageUrl
+        ? `<div class="my-4"><img src="${it.imageUrl}" alt="Lampiran Soal" class="max-h-72 rounded-xl border border-slate-200 mx-auto" /></div>`
+        : "";
+
+      document.getElementById("viewer-page-body").innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A]">Soal ${it.no}</h2>
+          <span class="text-xs font-extrabold px-3 py-1 rounded-full ${it.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+            ${it.isCorrect ? 'Jawaban Benar' : (it.userAns ? 'Jawaban Salah' : 'Kosong')}
+          </span>
+        </div>
+
+        <div class="text-sm sm:text-[15px] text-slate-800 leading-relaxed whitespace-pre-line font-medium">
+          ${it.question}
+        </div>
+
+        ${imgHtml}
+
+        <div class="space-y-2 pt-1">
+          ${optsHtml}
+        </div>
+
+        <div class="mt-6 rounded-2xl bg-[#EAF0F3]/80 border-l-4 border-[#1C8C7A] p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A]">Kunci Jawaban: ${it.correctAnswer || "-"}</span>
+            <span class="text-[11px] font-bold text-[#1C8C7A]">Pembahasan Klinis Visite</span>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line pt-1">
+            ${it.explanation || "Pembahasan rinci untuk nomor ini belum diisi pada tab soal Google Sheets."}
           </div>
         </div>
-      `).join("");
+      `;
     }
 
-    // 7. MODUL PEMBAYARAN TOKEN (OPSI B VIA FETCH API)
+    document.addEventListener("keydown", (e) => {
+      const viewer = document.getElementById("modal-pembahasan-viewer");
+      if (!viewer.classList.contains("hidden")) {
+        if (e.key === "Escape") closePembahasanViewer();
+        else if (e.key === "ArrowLeft") stepViewerPage(-1);
+        else if (e.key === "ArrowRight") stepViewerPage(1);
+      }
+    });
+
+    // 11. MODUL PEMBAYARAN TOKEN
     let payState = { qty: 1, isMaster: false, diskon: 0, orderId: "", pollId: null, cdId: null };
 
     function openBuyTokenModal() {
@@ -1748,7 +2637,7 @@
       reader.readAsDataURL(file);
     }
 
-    // 8. REFERENSI NILAI NORMAL LAB & KALKULATOR
+    // 12. REFERENSI NILAI NORMAL LAB & KALKULATOR
     const LAB_REFS = [
       { cat: "Hematologi", name: "Hemoglobin (Hb)", val: "Pria: 13,5–17,5 g/dL | Wanita: 12,0–15,5 g/dL" },
       { cat: "Hematologi", name: "Leukosit (WBC)", val: "4.000 – 11.000 /µL" },
@@ -1808,7 +2697,7 @@
       }
     }
 
-    // 9. INISIALISASI AWAL
+    // 13. INISIALISASI AWAL
     renderLandingProducts("all");
     try {
       const savedUser = localStorage.getItem("visite_user");
