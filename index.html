@@ -892,7 +892,7 @@
        MODAL VIEWER PEMBAHASAN
        ===================================================================== -->
   <div id="modal-pembahasan-viewer" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
-    <div class="relative w-full max-w-4xl h-[92vh] bg-[#1e293b] rounded-2xl shadow-2xl border border-slate-700 flex flex-col overflow-hidden">
+    <div class="relative w-full max-w-5xl h-[92vh] bg-[#1e293b] rounded-2xl shadow-2xl border border-slate-700 flex flex-col overflow-hidden">
       <!-- Top Bar Viewer -->
       <div class="px-4 py-2.5 bg-[#0f172a] border-b border-slate-800 flex items-center justify-between text-white shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -908,11 +908,11 @@
       </div>
 
       <!-- Scrollable Document Page Area -->
-      <div id="viewer-scroll-area" class="flex-1 overflow-y-auto p-4 sm:p-8 flex flex-col items-center">
+      <div id="viewer-scroll-area" class="flex-1 overflow-y-auto p-3 sm:p-6 flex flex-col items-center">
         <div id="viewer-zoom-sheet" style="transform: scale(1); transform-origin: top center;"
           class="w-full max-w-3xl bg-white rounded-xl shadow-2xl overflow-hidden transition-transform duration-150 mb-16">
           <!-- Document Header Banner -->
-          <div class="bg-gradient-to-r from-[#0A2A3A] via-[#113b50] to-[#1C8C7A] px-6 sm:px-8 py-5 text-white flex items-center justify-between">
+          <div class="bg-gradient-to-r from-[#0A2A3A] via-[#113b50] to-[#1C8C7A] px-6 sm:px-8 py-4 text-white flex items-center justify-between">
             <div>
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-[#F4D03F]"></span>
@@ -927,7 +927,7 @@
           </div>
 
           <!-- Document Content Body -->
-          <div id="viewer-page-body" class="p-6 sm:p-10 text-slate-800 space-y-6"></div>
+          <div id="viewer-page-body" class="p-4 sm:p-8 text-slate-800 space-y-5"></div>
         </div>
       </div>
 
@@ -2112,7 +2112,7 @@
 
       const imgWrap = document.getElementById("q-image-wrap");
       if (q.imageUrl) {
-        document.getElementById("q-image-el").src = q.imageUrl;
+        document.getElementById("q-image-el").src = resolvePembahasanImageUrl(q.imageUrl);
         imgWrap.classList.remove("hidden");
       } else {
         imgWrap.classList.add("hidden");
@@ -2372,7 +2372,7 @@
 
       const imgWrap = document.getElementById("rev-q-image-wrap");
       if (it.imageUrl) {
-        document.getElementById("rev-q-image-el").src = it.imageUrl;
+        document.getElementById("rev-q-image-el").src = resolvePembahasanImageUrl(it.imageUrl);
         imgWrap.classList.remove("hidden");
       } else {
         imgWrap.classList.add("hidden");
@@ -2416,9 +2416,20 @@
         `;
       }).join("");
 
-      document.getElementById("rev-q-exp-preview").innerText = it.explanation
-        ? it.explanation
-        : "Pembahasan lengkap ada di dokumen pembahasan sub paket ini.";
+      const expText = (it.explanation || "").trim();
+      if (isPdfExplanation(expText)) {
+        const pageMatch = expText.match(/#page=(\d+)/i);
+        document.getElementById("rev-q-exp-preview").innerText = pageMatch
+          ? `Dokumen pembahasan PDF siap dibuka (otomatis menuju halaman ${pageMatch[1]}).`
+          : "Dokumen pembahasan PDF siap dibuka untuk soal ini.";
+      } else if (isImageExplanation(expText)) {
+        document.getElementById("rev-q-exp-preview").innerText =
+          "Slide gambar pembahasan siap dibuka untuk soal ini.";
+      } else {
+        document.getElementById("rev-q-exp-preview").innerText = expText
+          ? expText
+          : "Pembahasan lengkap ada di dokumen pembahasan sub paket ini.";
+      }
 
       const prevBtn = document.getElementById("rev-btn-prev");
       const nextBtn = document.getElementById("rev-btn-next");
@@ -2433,14 +2444,51 @@
       switchPortalTab(targetTab);
     }
 
-    // 10. VIEWER PEMBAHASAN MODAL (MENDUKUNG GAMBAR JPEG/PNG/DRIVE ATAU TEKS)
+    // 10. VIEWER PEMBAHASAN MODAL (MENDUKUNG PDF #page=, GAMBAR JPEG/PNG/DRIVE, ATAU TEKS)
+    function isPdfExplanation(rawUrl) {
+      if (!rawUrl) return false;
+      return /\.pdf(\?|#|$)/i.test(String(rawUrl).trim());
+    }
+
+    function isImageExplanation(rawUrl) {
+      if (!rawUrl) return false;
+      const url = String(rawUrl).trim();
+      return (
+        (/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(url) ||
+          url.includes("drive.google.com") ||
+          url.startsWith("data:image/")) &&
+        !isPdfExplanation(url)
+      );
+    }
+
+    function resolvePembahasanPdfUrl(rawUrl) {
+      if (!rawUrl) return "";
+      let url = String(rawUrl).trim();
+      const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      }
+      if (!/^(https?:\/\/|\/|\.\/)/i.test(url)) {
+        url = "./" + url;
+      }
+      if (/\s/.test(url)) {
+        url = url.replace(/ /g, "%20");
+      }
+      return url;
+    }
+
     function resolvePembahasanImageUrl(rawUrl) {
       if (!rawUrl) return "";
-      const url = String(rawUrl).trim();
-      // Otomatis konversi link Google Drive (file/d/ID atau ?id=ID) menjadi gambar HD langsung
+      let url = String(rawUrl).trim();
       const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
       if (driveMatch && driveMatch[1]) {
         return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1600`;
+      }
+      if (!/^(https?:\/\/|data:image\/|\/|\.\/)/i.test(url)) {
+        url = "./" + url;
+      }
+      if (/\s/.test(url)) {
+        url = url.replace(/ /g, "%20");
       }
       return url;
     }
@@ -2491,10 +2539,42 @@
       document.getElementById("viewer-page-num").innerText = it.no;
 
       const rawExp = (it.explanation || "").trim();
-      const isDirectImage = /^(https?:\/\/|data:image\/|\.\/|\/)/i.test(rawExp) &&
-        (/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(rawExp) || rawExp.includes("drive.google.com") || rawExp.startsWith("data:image/"));
+      const sheetEl = document.getElementById("viewer-zoom-sheet");
 
-      if (isDirectImage) {
+      // 1. Jika pembahasan berupa file PDF (misal: Assets/Pembahasan/.../file.pdf#page=15)
+      if (isPdfExplanation(rawExp)) {
+        sheetEl.classList.remove("max-w-3xl");
+        sheetEl.classList.add("max-w-5xl");
+        const pdfSrc = resolvePembahasanPdfUrl(rawExp);
+
+        document.getElementById("viewer-page-body").innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#0A2A3A]">Pembahasan Soal ${it.no}</h2>
+              <span class="text-xs font-extrabold px-3 py-1 rounded-full ${it.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                Kunci: ${it.correctAnswer || "-"} &bull; ${it.isCorrect ? 'Jawaban Anda Benar' : (it.userAns ? 'Jawaban Anda: ' + it.userAns : 'Kosong')}
+              </span>
+            </div>
+            <a href="${pdfSrc}" target="_blank" rel="noopener"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white text-xs font-bold transition">
+              <span>Buka PDF Tab Baru</span>
+              <span>&nearr;</span>
+            </a>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+            <iframe src="${pdfSrc}" title="Pembahasan PDF Soal ${it.no}"
+              class="w-full h-[68vh] sm:h-[74vh] bg-white border-0"></iframe>
+          </div>
+        `;
+        return;
+      }
+
+      // Kembalikan lebar default untuk slide gambar / pembahasan teks
+      sheetEl.classList.remove("max-w-5xl");
+      sheetEl.classList.add("max-w-3xl");
+
+      // 2. Jika pembahasan berupa gambar langsung (JPEG/PNG/WEBP/Drive)
+      if (isImageExplanation(rawExp)) {
         const imgSrc = resolvePembahasanImageUrl(rawExp);
         document.getElementById("viewer-page-body").innerHTML = `
           <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -2510,6 +2590,7 @@
         return;
       }
 
+      // 3. Fallback pembahasan teks bawaan
       const optsHtml = ["A", "B", "C", "D", "E"].map(k => {
         const text = it.options[k];
         if (!text) return "";
@@ -2529,7 +2610,7 @@
       }).join("");
 
       const imgHtml = it.imageUrl
-        ? `<div class="my-4"><img src="${it.imageUrl}" alt="Lampiran Soal" class="max-h-72 rounded-xl border border-slate-200 mx-auto" /></div>`
+        ? `<div class="my-4"><img src="${resolvePembahasanImageUrl(it.imageUrl)}" alt="Lampiran Soal" class="max-h-72 rounded-xl border border-slate-200 mx-auto" /></div>`
         : "";
 
       document.getElementById("viewer-page-body").innerHTML = `
