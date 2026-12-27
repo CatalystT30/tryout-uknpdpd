@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CBT Portal — Simulasi Try Out UKMPPD &amp; Kedokteran</title>
+  <title>Visite — Try Out CBT · Dokter Muda</title>
+  <!-- Favicon SVG EKG V Visite -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A2A3A'/%3E%3Cpath d='M10 34h10l5-14 7 26 9-28 5 16h8' fill='none' stroke='%237FD1C0' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,7 +14,7 @@
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background-color: #f8fafc;
-      color: #0f172a;
+      color: #0A2A3A;
     }
 
     /* Pola halus latar hero */
@@ -54,19 +56,19 @@
     }
     .product-card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 16px 32px -12px rgba(8, 76, 97, 0.14);
-      border-color: #56A3A6;
+      box-shadow: 0 16px 32px -12px rgba(10, 42, 58, 0.16);
+      border-color: #1C8C7A;
     }
   </style>
 </head>
-<body class="antialiased selection:bg-[#084C61] selection:text-white">
+<body class="antialiased selection:bg-[#1C8C7A] selection:text-white">
 
   <!-- ==================== PORTAL CBT FULLSCREEN (IFRAME) ==================== -->
   <div id="portal-shell" aria-hidden="true">
     <!-- Loading awal saat iframe pertama kali dimuat -->
     <div id="portal-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-[#f8fafc] z-10">
-      <div class="w-11 h-11 border-4 border-slate-200 border-t-[#084C61] rounded-full animate-spin mb-3"></div>
-      <p class="text-sm font-bold text-[#084C61]">Membuka Portal Ujian CBT...</p>
+      <div class="w-11 h-11 border-4 border-[#EAF0F3] border-t-[#1C8C7A] rounded-full animate-spin mb-3"></div>
+      <p class="text-sm font-bold text-[#0A2A3A]">Membuka Portal Visite CBT...</p>
       <p class="text-xs text-slate-500 mt-1">Menghubungkan ke server soal &amp; token</p>
     </div>
 
@@ -79,42 +81,49 @@
     ></iframe>
   </div>
 
-  <!-- ==================== LANDING PAGE UTAMA ==================== -->
+  <!-- ==================== LANDING PAGE UTAMA VISITE ==================== -->
   <div id="landing-shell">
 
-    <!-- 1. STICKY NAVBAR -->
-    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
-        <!-- Brand Logo -->
+    <!-- 1. STICKY NAVBAR DENGAN LOGO VISITE -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-4">
+        <!-- Brand Logo Visite (Vektor EKG V + Wordmark) -->
         <a href="#beranda" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-2xl bg-[#084C61] text-white flex items-center justify-center shadow-sm group-hover:bg-[#063847] transition">
-            <svg class="w-5 h-5 text-[#E3B505]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#0A2A3A] border border-[#1C8C7A]/40 flex items-center justify-center shadow-sm group-hover:bg-[#113b50] transition shrink-0">
+            <!-- Jika punya file logo-visite.png di GitHub, hapus SVG di bawah dan pakai: <img src="logo-visite.png" alt="Logo Visite" class="w-7 h-7 object-contain" /> -->
+            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="#7FD1C0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="32" cy="19" r="2" fill="#1C8C7A" />
             </svg>
           </div>
           <div>
-            <div class="font-extrabold text-base sm:text-lg text-[#084C61] leading-none tracking-tight">CBT Portal</div>
-            <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Try Out &amp; Evaluasi Medis</div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-xl sm:text-[22px] text-[#0A2A3A] leading-none tracking-tight">Visite</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#1C8C7A]"></span>
+            </div>
+            <div class="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#1C8C7A] mt-1">
+              TRY OUT CBT &middot; DOKTER MUDA
+            </div>
           </div>
         </a>
 
         <!-- Desktop Navigation -->
         <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
-          <a href="#beranda" class="hover:text-[#084C61] transition">Beranda</a>
-          <a href="#produk" class="hover:text-[#084C61] transition">Produk &amp; Paket</a>
-          <a href="#fitur" class="hover:text-[#084C61] transition">Fitur CBT</a>
-          <a href="#cara-kerja" class="hover:text-[#084C61] transition">Alur Ujian</a>
-          <a href="#faq" class="hover:text-[#084C61] transition">FAQ</a>
+          <a href="#beranda" class="hover:text-[#1C8C7A] transition">Beranda</a>
+          <a href="#produk" class="hover:text-[#1C8C7A] transition">Produk &amp; Paket</a>
+          <a href="#fitur" class="hover:text-[#1C8C7A] transition">Fitur CBT</a>
+          <a href="#cara-kerja" class="hover:text-[#1C8C7A] transition">Alur Ujian</a>
+          <a href="#faq" class="hover:text-[#1C8C7A] transition">FAQ</a>
         </nav>
 
         <!-- Action Buttons -->
         <div class="flex items-center gap-2.5">
           <button type="button" onclick="openPortal()"
-            class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#084C61] font-bold text-xs sm:text-sm transition cursor-pointer">
+            class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-[#EAF0F3]/60 text-[#0A2A3A] font-bold text-xs sm:text-sm transition cursor-pointer">
             Masuk Akun
           </button>
           <button type="button" onclick="openPortal()"
-            class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#084C61] hover:bg-[#063847] text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+            class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
             <span>Mulai Try Out</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -125,7 +134,7 @@
     </header>
 
     <!-- 2. HERO SECTION -->
-    <section id="beranda" class="relative overflow-hidden bg-gradient-to-b from-white via-[#f4f9fa] to-[#f8fafc] pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-slate-200/70">
+    <section id="beranda" class="relative overflow-hidden bg-gradient-to-b from-white via-[#EAF0F3]/55 to-[#f8fafc] pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-slate-200/70">
       <div class="absolute inset-0 hero-grid-bg opacity-45 pointer-events-none"></div>
 
       <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -133,30 +142,30 @@
           
           <!-- Kolom Kiri: Headline & CTA -->
           <div class="lg:col-span-7 text-center lg:text-left">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#084C61]/10 border border-[#084C61]/15 text-[#084C61] text-xs font-bold mb-5">
-              <span class="w-2 h-2 rounded-full bg-[#16a34a] animate-pulse"></span>
-              <span>Simulasi CBT Terintegrasi &bull; Akses 24 Jam</span>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1C8C7A]/10 border border-[#1C8C7A]/20 text-[#0A2A3A] text-xs font-bold mb-5">
+              <span class="w-2 h-2 rounded-full bg-[#1C8C7A] animate-pulse"></span>
+              <span>Visite &bull; Try Out CBT Dokter Muda</span>
             </div>
 
-            <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-slate-900 tracking-tight leading-[1.16] mb-5">
-              Latihan Try Out CBT Kedokteran dengan <span class="text-[#084C61]">Standar Ujian Nyata.</span>
+            <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#0A2A3A] tracking-tight leading-[1.16] mb-5">
+              Latihan Try Out CBT Kedokteran dengan <span class="text-[#1C8C7A]">Standar Ujian Nyata.</span>
             </h1>
 
             <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
-              Uji kesiapan menghadapi UKMPPD dan ujian blok klinis menggunakan sistem CBT responsif yang dilengkapi <strong>104 Referensi Nilai Normal Lab</strong>, <strong>Kalkulator Ilmiah</strong>, dan <strong>Pembahasan Lengkap</strong> langsung setelah selesai.
+              Uji kesiapan menghadapi UKMPPD dan ujian blok klinis bersama <strong>Visite</strong> menggunakan sistem CBT responsif yang dilengkapi <strong>104 Referensi Nilai Normal Lab</strong>, <strong>Kalkulator Ilmiah</strong>, dan <strong>Pembahasan Lengkap</strong> langsung setelah selesai.
             </p>
 
             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
               <button type="button" onclick="openPortal()"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-[#084C61] hover:bg-[#063847] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#084C61]/20 transition cursor-pointer">
-                <span>Masuk Portal Ujian</span>
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#0A2A3A]/20 transition cursor-pointer">
+                <span>Masuk Portal Visite</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </button>
 
               <a href="#produk"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm sm:text-base shadow-sm transition">
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white hover:bg-[#EAF0F3]/60 text-[#0A2A3A] border border-slate-200 font-bold text-sm sm:text-base shadow-sm transition">
                 <span>Lihat Katalog Paket</span>
               </a>
             </div>
@@ -164,39 +173,40 @@
             <!-- Baris Statistik Ringkas -->
             <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 mt-10 pt-8 border-t border-slate-200/80 text-left">
               <div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#084C61]">9+ Paket</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A]">9+ Paket</div>
                 <div class="text-xs font-medium text-slate-500 mt-0.5">Try Out &amp; Drill Sistem</div>
               </div>
               <div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#084C61]">104 Lab</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-[#1C8C7A]">104 Lab</div>
                 <div class="text-xs font-medium text-slate-500 mt-0.5">Nilai Normal Terintegrasi</div>
               </div>
               <div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#084C61]">Instan</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-[#0A2A3A]">Instan</div>
                 <div class="text-xs font-medium text-slate-500 mt-0.5">Skor &amp; Pembahasan</div>
               </div>
             </div>
           </div>
 
-          <!-- Kolom Kanan: Kartu Pratinjau Antarmuka Ujian -->
+          <!-- Kolom Kanan: Kartu Pratinjau Antarmuka Ujian Visite -->
           <div class="lg:col-span-5">
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/60 overflow-hidden">
               <!-- Top bar mockup -->
-              <div class="bg-[#084C61] px-5 py-3.5 flex items-center justify-between text-white">
+              <div class="bg-[#0A2A3A] px-5 py-3.5 flex items-center justify-between text-white">
                 <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                  <span class="text-xs font-bold ml-1.5 text-teal-100">Simulasi CBT Aktif</span>
+                  <svg class="w-4 h-4 text-[#7FD1C0]" viewBox="0 0 36 36" fill="none">
+                    <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span class="text-xs font-extrabold tracking-wide text-white">Visite CBT</span>
+                  <span class="text-[11px] text-[#7FD1C0] hidden sm:inline">&bull; Simulasi Aktif</span>
                 </div>
-                <span class="font-mono text-xs font-bold bg-white/15 px-2.5 py-1 rounded-lg">02:28:40</span>
+                <span class="font-mono text-xs font-bold bg-[#1C8C7A]/40 text-[#7FD1C0] border border-[#7FD1C0]/30 px-2.5 py-1 rounded-lg">02:28:40</span>
               </div>
 
               <!-- Isi simulasi vignette singkat -->
               <div class="p-5 sm:p-6">
                 <div class="flex items-center justify-between mb-3">
-                  <span class="text-xs font-extrabold uppercase tracking-wider text-[#084C61] bg-[#084C61]/10 px-2.5 py-1 rounded-lg">Soal No. 14 &bull; Kardiologi</span>
-                  <span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-lg">Alat Bantu Aktif</span>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A] bg-[#EAF0F3] px-2.5 py-1 rounded-lg">Soal No. 14 &bull; Kardiologi</span>
+                  <span class="text-[11px] font-bold text-[#1C8C7A] bg-[#1C8C7A]/10 px-2.5 py-1 rounded-lg">Alat Bantu Aktif</span>
                 </div>
 
                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">
@@ -205,22 +215,22 @@
 
                 <div class="space-y-2 mb-5 text-xs font-semibold">
                   <div class="p-2.5 rounded-xl border border-slate-200 text-slate-600">A. Angina Pektoris Stabil</div>
-                  <div class="p-2.5 rounded-xl border-2 border-[#084C61] bg-[#084C61]/5 text-[#084C61] flex items-center justify-between">
+                  <div class="p-2.5 rounded-xl border-2 border-[#1C8C7A] bg-[#1C8C7A]/10 text-[#0A2A3A] flex items-center justify-between">
                     <span>B. STEMI Anterior Ekstensif</span>
-                    <span class="text-[10px] font-extrabold bg-[#084C61] text-white px-2 py-0.5 rounded-md">Terpilih</span>
+                    <span class="text-[10px] font-extrabold bg-[#1C8C7A] text-white px-2 py-0.5 rounded-md">Terpilih</span>
                   </div>
                   <div class="p-2.5 rounded-xl border border-slate-200 text-slate-600">C. Perikarditis Akut</div>
                 </div>
 
                 <!-- Mini Badges Tools -->
                 <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100">
-                  <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
-                    <span class="w-2 h-2 rounded-full bg-[#56A3A6]"></span>
-                    <span class="text-[11px] font-bold text-slate-700">Kalkulator Ilmiah</span>
+                  <div class="flex items-center gap-2 bg-[#EAF0F3]/60 px-3 py-2 rounded-xl border border-slate-200/80">
+                    <span class="w-2 h-2 rounded-full bg-[#1C8C7A]"></span>
+                    <span class="text-[11px] font-bold text-[#0A2A3A]">Kalkulator Ilmiah</span>
                   </div>
-                  <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
-                    <span class="w-2 h-2 rounded-full bg-[#E3B505]"></span>
-                    <span class="text-[11px] font-bold text-slate-700">Nilai Normal Lab</span>
+                  <div class="flex items-center gap-2 bg-[#EAF0F3]/60 px-3 py-2 rounded-xl border border-slate-200/80">
+                    <span class="w-2 h-2 rounded-full bg-[#0A2A3A]"></span>
+                    <span class="text-[11px] font-bold text-[#0A2A3A]">Nilai Normal Lab</span>
                   </div>
                 </div>
               </div>
@@ -235,10 +245,10 @@
     <section id="produk" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Header Section -->
       <div class="text-center max-w-2xl mx-auto mb-10">
-        <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#084C61] bg-[#084C61]/10 px-3.5 py-1 rounded-full mb-3">
-          Katalog Paket Ujian
+        <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A] bg-[#1C8C7A]/10 px-3.5 py-1 rounded-full mb-3">
+          Katalog Paket Visite
         </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mb-3">
           Pilih Paket Try Out Sesuai Target Belajar Anda
         </h2>
         <p class="text-sm text-slate-600 leading-relaxed">
@@ -249,19 +259,19 @@
       <!-- Tab Filter Kategori Produk -->
       <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-10" id="product-filter-bar">
         <button type="button" data-filter="all" onclick="filterProducts('all')"
-          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#084C61] text-white shadow-sm transition cursor-pointer">
+          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer">
           Semua Produk (10)
         </button>
         <button type="button" data-filter="master" onclick="filterProducts('master')"
-          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#084C61] border border-slate-200 transition cursor-pointer">
+          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
           Master Pass (30 Hari)
         </button>
         <button type="button" data-filter="tryout" onclick="filterProducts('tryout')"
-          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#084C61] border border-slate-200 transition cursor-pointer">
+          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
           Try Out Lengkap (150–200 Soal)
         </button>
         <button type="button" data-filter="drill" onclick="filterProducts('drill')"
-          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#084C61] border border-slate-200 transition cursor-pointer">
+          class="filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
           Drill Per Sistem (50 Soal)
         </button>
       </div>
@@ -274,11 +284,11 @@
     <section id="fitur" class="py-16 sm:py-20 bg-white border-y border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-12">
-          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#084C61] bg-[#084C61]/10 px-3.5 py-1 rounded-full mb-3">
-            Keunggulan Sistem
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A] bg-[#1C8C7A]/10 px-3.5 py-1 rounded-full mb-3">
+            Keunggulan Sistem Visite
           </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
-            Dirancang Khusus untuk Kebutuhan Ujian Kedokteran
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mb-3">
+            Dirancang Khusus untuk Dokter Muda
           </h2>
           <p class="text-sm text-slate-600">
             Semua alat bantu klinis yang dibutuhkan saat mengerjakan soal tersedia dalam satu layar tanpa perlu berpindah aplikasi.
@@ -286,49 +296,49 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="p-6 rounded-2xl bg-[#f8fafc] border border-slate-200/80">
-            <div class="w-11 h-11 rounded-2xl bg-[#084C61]/10 text-[#084C61] flex items-center justify-center mb-4">
+          <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
+            <div class="w-11 h-11 rounded-2xl bg-[#0A2A3A] text-[#7FD1C0] flex items-center justify-center mb-4">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h3 class="font-extrabold text-base text-slate-900 mb-2">Timer &amp; Mode Pause</h3>
+            <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Timer &amp; Mode Pause</h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Simulasi hitung mundur otomatis dengan fitur jeda sementara yang menyembunyikan soal agar tetap objektif.
             </p>
           </div>
 
-          <div class="p-6 rounded-2xl bg-[#f8fafc] border border-slate-200/80">
-            <div class="w-11 h-11 rounded-2xl bg-[#56A3A6]/20 text-[#084C61] flex items-center justify-center mb-4">
+          <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
+            <div class="w-11 h-11 rounded-2xl bg-[#1C8C7A]/15 text-[#1C8C7A] flex items-center justify-center mb-4">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
               </svg>
             </div>
-            <h3 class="font-extrabold text-base text-slate-900 mb-2">104 Nilai Normal Lab</h3>
+            <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">104 Nilai Normal Lab</h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Pencarian instan parameter Hematologi, Kimia Darah, Endokrin, AGD, Urin, LCS, hingga Hemodinamik.
             </p>
           </div>
 
-          <div class="p-6 rounded-2xl bg-[#f8fafc] border border-slate-200/80">
-            <div class="w-11 h-11 rounded-2xl bg-[#E3B505]/25 text-[#8a6d00] flex items-center justify-center mb-4">
+          <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
+            <div class="w-11 h-11 rounded-2xl bg-[#7FD1C0]/30 text-[#0A2A3A] flex items-center justify-center mb-4">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
               </svg>
             </div>
-            <h3 class="font-extrabold text-base text-slate-900 mb-2">Kalkulator Ilmiah</h3>
+            <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Kalkulator Ilmiah</h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Widget kalkulator mengambang untuk menghitung dosis obat, klirens kreatinin, dan koreksi elektrolit dengan cepat.
             </p>
           </div>
 
-          <div class="p-6 rounded-2xl bg-[#f8fafc] border border-slate-200/80">
-            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mb-4">
+          <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
+            <div class="w-11 h-11 rounded-2xl bg-[#1C8C7A] text-white flex items-center justify-center mb-4">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
               </svg>
             </div>
-            <h3 class="font-extrabold text-base text-slate-900 mb-2">Pembahasan Terfilter</h3>
+            <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Pembahasan Terfilter</h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Evaluasi langsung soal yang Salah atau Ragu-ragu lengkap dengan kunci jawaban dan pembahasan klinisnya.
             </p>
@@ -340,34 +350,34 @@
     <!-- 5. ALUR PENGGUNAAN (#cara-kerja) -->
     <section id="cara-kerja" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#084C61] bg-[#084C61]/10 px-3.5 py-1 rounded-full mb-3">
+        <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A] bg-[#1C8C7A]/10 px-3.5 py-1 rounded-full mb-3">
           Alur Akses Mudah
         </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight">
           3 Langkah Mulai Mengerjakan Try Out
         </h2>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
-          <div class="w-9 h-9 rounded-xl bg-[#084C61] text-white font-extrabold text-sm flex items-center justify-center mb-4">1</div>
-          <h3 class="font-extrabold text-base text-slate-900 mb-1.5">Masuk atau Daftar Akun</h3>
+          <div class="w-9 h-9 rounded-xl bg-[#0A2A3A] text-[#7FD1C0] font-extrabold text-sm flex items-center justify-center mb-4">1</div>
+          <h3 class="font-extrabold text-base text-[#0A2A3A] mb-1.5">Masuk atau Daftar Akun</h3>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Klik tombol <strong>Mulai Try Out</strong>, buat akun peserta dalam 10 detik, dan lihat seluruh katalog paket ujian.
           </p>
         </div>
 
         <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
-          <div class="w-9 h-9 rounded-xl bg-[#084C61] text-white font-extrabold text-sm flex items-center justify-center mb-4">2</div>
-          <h3 class="font-extrabold text-base text-slate-900 mb-1.5">Beli &amp; Masukkan Kode Token</h3>
+          <div class="w-9 h-9 rounded-xl bg-[#1C8C7A] text-white font-extrabold text-sm flex items-center justify-center mb-4">2</div>
+          <h3 class="font-extrabold text-base text-[#0A2A3A] mb-1.5">Beli &amp; Masukkan Kode Token</h3>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Gunakan menu <strong>+ Beli Token</strong> (QRIS / Transfer Bank) untuk mendapatkan Token Paket Satuan atau Master Token 30 Hari.
           </p>
         </div>
 
         <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
-          <div class="w-9 h-9 rounded-xl bg-[#084C61] text-white font-extrabold text-sm flex items-center justify-center mb-4">3</div>
-          <h3 class="font-extrabold text-base text-slate-900 mb-1.5">Kerjakan &amp; Tinjau Pembahasan</h3>
+          <div class="w-9 h-9 rounded-xl bg-[#0A2A3A] text-[#7FD1C0] font-extrabold text-sm flex items-center justify-center mb-4">3</div>
+          <h3 class="font-extrabold text-base text-[#0A2A3A] mb-1.5">Kerjakan &amp; Tinjau Pembahasan</h3>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Selesaikan simulasi CBT dengan alat bantu lengkap, lalu pelajari pembahasan setiap nomor secara mendetail.
           </p>
@@ -379,25 +389,25 @@
     <section id="faq" class="py-16 bg-white border-t border-slate-200/80">
       <div class="max-w-3xl mx-auto px-4 sm:px-6">
         <div class="text-center mb-10">
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">Pertanyaan yang Sering Diajukan</h2>
-          <p class="text-sm text-slate-600">Informasi seputar penggunaan token dan akses simulasi CBT.</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mb-2">Pertanyaan yang Sering Diajukan</h2>
+          <p class="text-sm text-slate-600">Informasi seputar penggunaan token dan akses simulasi CBT Visite.</p>
         </div>
 
         <div class="space-y-3" id="faq-container">
           <div class="border border-slate-200 rounded-2xl overflow-hidden">
-            <button type="button" onclick="toggleFaq(0)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm text-slate-900 hover:bg-slate-50 transition cursor-pointer">
+            <button type="button" onclick="toggleFaq(0)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm text-[#0A2A3A] hover:bg-[#EAF0F3]/40 transition cursor-pointer">
               <span>Apa perbedaan Token Paket Satuan dengan Master Token 30 Hari?</span>
-              <span class="faq-icon text-[#084C61] text-lg font-extrabold">+</span>
+              <span class="faq-icon text-[#1C8C7A] text-lg font-extrabold">+</span>
             </button>
             <div class="faq-answer hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-              <strong>Token Paket Satuan</strong> (awalan <code>CBT-</code>) digunakan untuk membuka 1 paket try out atau drill tertentu. Sedangkan <strong>Master Token</strong> (awalan <code>MST-</code>) membuka akses ke <strong>seluruh paket ujian</strong> yang tersedia di portal selama masa aktif 1 bulan penuh pada akun Anda.
+              <strong>Token Paket Satuan</strong> (awalan <code>CBT-</code>) digunakan untuk membuka 1 paket try out atau drill tertentu. Sedangkan <strong>Master Token</strong> (awalan <code>MST-</code>) membuka akses ke <strong>seluruh paket ujian</strong> yang tersedia di portal Visite selama masa aktif 1 bulan penuh pada akun Anda.
             </div>
           </div>
 
           <div class="border border-slate-200 rounded-2xl overflow-hidden">
-            <button type="button" onclick="toggleFaq(1)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm text-slate-900 hover:bg-slate-50 transition cursor-pointer">
-              <span>Apakah portal CBT ini bisa dibuka lewat HP maupun laptop?</span>
-              <span class="faq-icon text-[#084C61] text-lg font-extrabold">+</span>
+            <button type="button" onclick="toggleFaq(1)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm text-[#0A2A3A] hover:bg-[#EAF0F3]/40 transition cursor-pointer">
+              <span>Apakah portal CBT Visite ini bisa dibuka lewat HP maupun laptop?</span>
+              <span class="faq-icon text-[#1C8C7A] text-lg font-extrabold">+</span>
             </button>
             <div class="faq-answer hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
               Ya, tampilan portal bersifat responsif sehingga nyaman digunakan baik di layar laptop/PC maupun smartphone Android dan iOS tanpa perlu menginstal aplikasi tambahan.
@@ -405,9 +415,9 @@
           </div>
 
           <div class="border border-slate-200 rounded-2xl overflow-hidden">
-            <button type="button" onclick="toggleFaq(2)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm text-slate-900 hover:bg-slate-50 transition cursor-pointer">
+            <button type="button" onclick="toggleFaq(2)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm text-[#0A2A3A] hover:bg-[#EAF0F3]/40 transition cursor-pointer">
               <span>Bagaimana cara membeli token jika belum punya kode akses?</span>
-              <span class="faq-icon text-[#084C61] text-lg font-extrabold">+</span>
+              <span class="faq-icon text-[#1C8C7A] text-lg font-extrabold">+</span>
             </button>
             <div class="faq-answer hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
               Setelah login ke portal ujian, klik tombol <strong>+ Beli Token</strong> di pojok kanan atas, pilih jenis token dan metode pembayaran (QRIS atau Transfer Bank), lalu konfirmasi pembayaran agar kode token langsung diterbitkan.
@@ -417,18 +427,21 @@
       </div>
     </section>
 
-    <!-- 7. CTA BANNER & FOOTER -->
+    <!-- 7. CTA BANNER & FOOTER VISITE -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div class="bg-gradient-to-r from-[#084C61] via-[#123d52] to-[#0b2536] rounded-3xl p-8 sm:p-12 text-center text-white shadow-xl">
+      <div class="bg-gradient-to-br from-[#0A2A3A] via-[#0e394d] to-[#1C8C7A] rounded-3xl p-8 sm:p-12 text-center text-white shadow-xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#7FD1C0] text-xs font-bold mb-4">
+          <span>Satu visite soal setiap hari</span>
+        </div>
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
           Siap Menguji Kemampuan Klinis Anda Sekarang?
         </h2>
-        <p class="text-xs sm:text-sm text-teal-100 max-w-xl mx-auto mb-7 leading-relaxed">
-          Masuk ke portal CBT, pilih paket latihan Anda, dan evaluasi hasil pengerjaan secara akurat.
+        <p class="text-xs sm:text-sm text-[#EAF0F3] max-w-xl mx-auto mb-7 leading-relaxed">
+          Masuk ke portal Visite, pilih paket latihan Anda, dan evaluasi hasil pengerjaan secara akurat.
         </p>
         <button type="button" onclick="openPortal()"
-          class="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-[#E3B505] hover:bg-[#cfa404] text-slate-900 font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer">
-          <span>Buka Portal Ujian CBT</span>
+          class="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-[#7FD1C0] hover:bg-white text-[#0A2A3A] font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer">
+          <span>Buka Portal Ujian Visite</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
@@ -438,8 +451,16 @@
 
     <footer class="border-t border-slate-200 bg-white py-8">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-        <div class="font-bold text-[#084C61]">CBT Portal &bull; Sistem Simulasi Ujian Berbasis Komputer</div>
-        <div>&copy; 2026 CBT Portal. Seluruh hak cipta dilindungi.</div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-[#0A2A3A] flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 36 36" fill="none">
+              <path d="M4 19H9.5L12.5 11L17.5 27L23.5 9L26.5 19H32" stroke="#7FD1C0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <span class="font-extrabold text-[#0A2A3A]">Visite</span>
+          <span>&bull; Try Out CBT Dokter Muda &mdash; <em>Satu visite soal setiap hari</em></span>
+        </div>
+        <div>&copy; 2026 Visite. Seluruh hak cipta dilindungi.</div>
       </div>
     </footer>
 
@@ -456,7 +477,7 @@
         price: "Rp 50.000",
         unit: "/ 30 hari",
         featured: true,
-        desc: "Bebas mengakses seluruh paket Try Out Lengkap dan Drill Per Sistem selama 1 bulan penuh dalam 1 akun."
+        desc: "Bebas mengakses seluruh paket Try Out Lengkap dan Drill Per Sistem di Visite selama 1 bulan penuh dalam 1 akun."
       },
       {
         title: "Rekapan Soal UKNPDPD Agustus 2026",
@@ -560,16 +581,16 @@
 
       grid.innerHTML = items.map(item => {
         const cardBorder = item.featured
-          ? "border-2 border-[#084C61] bg-gradient-to-b from-[#084C61]/[0.03] to-white"
+          ? "border-2 border-[#1C8C7A] bg-gradient-to-b from-[#1C8C7A]/[0.05] to-white"
           : "border border-slate-200/90 bg-white";
 
         const badgeStyle = item.featured
-          ? "bg-[#E3B505] text-slate-900"
-          : "bg-[#084C61]/10 text-[#084C61]";
+          ? "bg-[#1C8C7A] text-white"
+          : "bg-[#EAF0F3] text-[#0A2A3A]";
 
         const btnStyle = item.featured
-          ? "bg-[#084C61] hover:bg-[#063847] text-white"
-          : "bg-[#E3B505] hover:bg-[#cfa404] text-slate-900";
+          ? "bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white"
+          : "bg-[#1C8C7A] hover:bg-[#0A2A3A] text-white";
 
         return `
           <div class="product-card ${cardBorder} rounded-3xl p-6 flex flex-col justify-between shadow-sm">
@@ -578,12 +599,12 @@
                 <span class="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${badgeStyle}">
                   ${item.badge}
                 </span>
-                <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                <span class="text-xs font-bold text-[#0A2A3A] bg-[#EAF0F3] px-2.5 py-1 rounded-lg">
                   ${item.soal}
                 </span>
               </div>
 
-              <h3 class="font-extrabold text-lg text-slate-900 leading-snug mb-2">
+              <h3 class="font-extrabold text-lg text-[#0A2A3A] leading-snug mb-2">
                 ${item.title}
               </h3>
 
@@ -594,7 +615,7 @@
 
             <div class="pt-4 border-t border-slate-100">
               <div class="flex items-baseline gap-1.5 mb-4">
-                <span class="text-2xl font-extrabold text-[#084C61]">${item.price}</span>
+                <span class="text-2xl font-extrabold text-[#0A2A3A]">${item.price}</span>
                 <span class="text-xs font-medium text-slate-500">${item.unit}</span>
               </div>
 
@@ -615,8 +636,8 @@
       document.querySelectorAll(".filter-btn").forEach(btn => {
         const isActive = btn.dataset.filter === category;
         btn.className = isActive
-          ? "filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#084C61] text-white shadow-sm transition cursor-pointer"
-          : "filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#084C61] border border-slate-200 transition cursor-pointer";
+          ? "filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer"
+          : "filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer";
       });
       renderProductCards(category);
     }
