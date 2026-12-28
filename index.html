@@ -1083,7 +1083,7 @@
 
         <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
           <span class="text-slate-500">Belum punya kode token?</span>
-          <button type="button" onclick="closeTokenModal(); openBuyTokenModal();" class="font-extrabold text-[#1C8C7A] hover:underline cursor-pointer">
+          <button type="button" onclick="closeTokenModal(); openBuyTokenModal(selectedPackage ? selectedPackage.name : '');" class="font-extrabold text-[#1C8C7A] hover:underline cursor-pointer">
             + Beli Token Sekarang
           </button>
         </div>
@@ -1092,7 +1092,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 3: BELI TOKEN & DETAIL PESANAN
+       MODAL 3: BELI TOKEN & DETAIL PESANAN (DENGAN PILIHAN PAKET SPESIFIK)
        ===================================================================== -->
   <div id="modal-payment" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200">
@@ -1113,23 +1113,32 @@
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1C8C7A]" />
         </div>
 
-        <div id="pay-box-satuan" class="border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between">
-          <div>
-            <div class="font-extrabold text-sm text-[#0A2A3A]">Token Try Out Satuan</div>
-            <div class="text-xs text-slate-500">Rp 15.000 / token paket</div>
+        <!-- Opsi 1: Token Satuan + Checklist Paket -->
+        <div id="pay-box-satuan" onclick="selectPayMode(false)" class="border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 space-y-3 cursor-pointer transition">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-extrabold text-sm text-[#0A2A3A]">Token Try Out Satuan</div>
+              <div class="text-xs text-slate-500">Rp 15.000 / paket ujian</div>
+            </div>
+            <span id="pay-qty-badge" class="text-xs font-extrabold bg-[#0A2A3A] text-white px-2.5 py-1 rounded-lg">
+              0 Paket
+            </span>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changePayQty(-1)" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold cursor-pointer">-</button>
-            <span id="pay-qty-val" class="font-extrabold text-sm w-5 text-center">1</span>
-            <button type="button" onclick="changePayQty(1)" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold cursor-pointer">+</button>
+
+          <!-- Daftar Checklist Paket -->
+          <div id="pay-pkg-picker-area" onclick="event.stopPropagation()" class="pt-2.5 border-t border-[#1C8C7A]/20 space-y-2">
+            <input id="pay-pkg-search" type="text" oninput="renderPayPackageChecklist()" placeholder="Cari paket yang ingin dibeli..."
+              class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:border-[#1C8C7A]" />
+            <div id="pay-pkg-checklist" class="max-h-40 overflow-y-auto space-y-1.5 pr-1"></div>
           </div>
         </div>
 
-        <div id="pay-box-master" onclick="togglePayMaster()" class="border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+        <!-- Opsi 2: Master Token All-Access -->
+        <div id="pay-box-master" onclick="selectPayMode(true)" class="border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition">
           <div>
             <span class="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Hemat All-Access</span>
             <div class="font-extrabold text-sm text-[#0A2A3A] mt-1">Master Token (Semua Paket 30 Hari)</div>
-            <div class="text-xs text-slate-500">Rp 50.000 / 30 hari</div>
+            <div class="text-xs text-slate-500">Rp 50.000 / 30 hari &bull; Bebas semua paket</div>
           </div>
           <input id="pay-chk-master" type="checkbox" class="w-4 h-4 pointer-events-none" />
         </div>
@@ -1157,13 +1166,13 @@
 
         <div class="bg-[#EAF0F3]/60 rounded-2xl p-3.5 text-xs space-y-1.5">
           <div class="flex justify-between text-slate-600">
-            <span>Subtotal</span><span id="pay-sub-text">Rp 15.000</span>
+            <span>Subtotal</span><span id="pay-sub-text">Rp 0</span>
           </div>
           <div id="pay-disc-row" class="hidden flex justify-between text-emerald-700 font-semibold">
             <span>Diskon Promo</span><span id="pay-disc-text">- Rp 0</span>
           </div>
           <div class="flex justify-between font-extrabold text-sm text-[#0A2A3A] pt-2 border-t border-slate-200">
-            <span>Total Pembayaran</span><span id="pay-tot-text" class="text-[#1C8C7A]">Rp 15.000</span>
+            <span>Total Pembayaran</span><span id="pay-tot-text" class="text-[#1C8C7A]">Rp 0</span>
           </div>
         </div>
 
@@ -1179,10 +1188,13 @@
           <span id="pay-cd-text">59:59</span>
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-1.5">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-2">
           <div class="flex justify-between"><span class="text-slate-500">No. Invoice</span><strong id="det-inv-id">-</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Paket</span><strong id="det-pkg-label">-</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Total Transfer</span><strong id="det-tot-label" class="text-[#1C8C7A] text-sm">-</strong></div>
+          <div>
+            <span class="text-slate-500 block mb-1">Paket Dibeli</span>
+            <div id="det-pkg-label" class="font-bold text-[#0A2A3A] bg-white border border-slate-200 rounded-xl p-2.5 leading-relaxed">-</div>
+          </div>
+          <div class="flex justify-between pt-1"><span class="text-slate-500">Total Transfer</span><strong id="det-tot-label" class="text-[#1C8C7A] text-sm">-</strong></div>
         </div>
 
         <div id="det-pay-box" class="border border-slate-200 rounded-2xl p-4 text-center"></div>
@@ -3151,18 +3163,49 @@
       }
     });
 
-    // 11. MODUL PEMBAYARAN TOKEN
-    let payState = { qty: 1, isMaster: false, diskon: 0, orderId: "", pollId: null, cdId: null };
+    // 11. MODUL PEMBAYARAN TOKEN (DENGAN PILIHAN PAKET SPESIFIK)
+    let payState = {
+      selectedPackages: [],
+      isMaster: false,
+      diskon: 0,
+      orderId: "",
+      pollId: null,
+      cdId: null
+    };
 
-    function openBuyTokenModal() {
+    function getAvailablePackagesForCheckout() {
+      if (Array.isArray(allPackages) && allPackages.length > 0) {
+        return allPackages.map(p => ({ name: p.name, meta: `${p.questionCount} Soal` }));
+      }
+      return LANDING_PRODUCTS
+        .filter(p => p.category !== "master")
+        .map(p => ({ name: p.title, meta: p.soal }));
+    }
+
+    function openBuyTokenModal(preselectPkgName = "") {
       if (currentUser && !document.getElementById("pay-nama").value) {
         document.getElementById("pay-nama").value = currentUser.name;
       }
+
+      const available = getAvailablePackagesForCheckout();
+      if (preselectPkgName && available.some(p => p.name === preselectPkgName)) {
+        payState.isMaster = false;
+        payState.selectedPackages = [preselectPkgName];
+      } else if (payState.selectedPackages.length === 0 && available.length > 0) {
+        payState.selectedPackages = [available[0].name];
+      }
+
+      const searchEl = document.getElementById("pay-pkg-search");
+      if (searchEl) searchEl.value = "";
+
       document.getElementById("pay-modal-title").innerText = "Beli Token Visite";
       document.getElementById("pay-step-form").classList.remove("hidden");
       document.getElementById("pay-step-detail").classList.add("hidden");
       document.getElementById("pay-step-success").classList.add("hidden");
       document.getElementById("modal-payment").classList.remove("hidden");
+
+      selectPayMode(payState.isMaster);
+      renderPayPackageChecklist();
       updatePaySummary();
     }
 
@@ -3172,27 +3215,60 @@
       if (payState.cdId) clearInterval(payState.cdId);
     }
 
-    function changePayQty(delta) {
-      if (payState.isMaster) {
-        payState.isMaster = false;
-        document.getElementById("pay-chk-master").checked = false;
-        document.getElementById("pay-box-master").className = "border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer";
-        document.getElementById("pay-box-satuan").className = "border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between";
-      }
-      payState.qty = Math.max(1, Math.min(20, payState.qty + delta));
-      document.getElementById("pay-qty-val").innerText = payState.qty;
+    function selectPayMode(isMasterMode) {
+      payState.isMaster = Boolean(isMasterMode);
+      document.getElementById("pay-chk-master").checked = payState.isMaster;
+
+      document.getElementById("pay-box-master").className = payState.isMaster
+        ? "border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition"
+        : "border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition";
+
+      document.getElementById("pay-box-satuan").className = !payState.isMaster
+        ? "border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 space-y-3 cursor-pointer transition"
+        : "border-2 border-slate-200 rounded-2xl p-3.5 space-y-3 cursor-pointer transition opacity-75";
+
+      document.getElementById("pay-pkg-picker-area").classList.toggle("hidden", payState.isMaster);
       updatePaySummary();
     }
 
-    function togglePayMaster() {
-      payState.isMaster = !payState.isMaster;
-      document.getElementById("pay-chk-master").checked = payState.isMaster;
-      document.getElementById("pay-box-master").className = payState.isMaster
-        ? "border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer"
-        : "border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer";
-      document.getElementById("pay-box-satuan").className = !payState.isMaster
-        ? "border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between"
-        : "border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between";
+    function renderPayPackageChecklist() {
+      const container = document.getElementById("pay-pkg-checklist");
+      if (!container) return;
+      const keyword = (document.getElementById("pay-pkg-search")?.value || "").trim().toLowerCase();
+      const list = getAvailablePackagesForCheckout().filter(p =>
+        !keyword || p.name.toLowerCase().includes(keyword)
+      );
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">Paket tidak ditemukan.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(pkg => {
+        const checked = payState.selectedPackages.includes(pkg.name);
+        const safeName = pkg.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `
+          <label onclick="togglePayPackageItem('${safeName}')"
+            class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border text-xs transition cursor-pointer ${checked ? 'bg-white border-[#1C8C7A] shadow-2xs' : 'bg-white/70 border-slate-200 hover:bg-white'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" ${checked ? "checked" : ""} class="w-4 h-4 accent-[#1C8C7A] pointer-events-none shrink-0" />
+              <span class="font-bold text-[#0A2A3A] truncate">${pkg.name}</span>
+            </div>
+            <span class="text-[10.5px] font-semibold text-slate-400 shrink-0">${pkg.meta}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function togglePayPackageItem(pkgName) {
+      if (payState.isMaster) selectPayMode(false);
+      const idx = payState.selectedPackages.indexOf(pkgName);
+      if (idx >= 0) {
+        payState.selectedPackages.splice(idx, 1);
+      } else {
+        payState.selectedPackages.push(pkgName);
+      }
+      renderPayPackageChecklist();
       updatePaySummary();
     }
 
@@ -3206,10 +3282,14 @@
     function formatIdr(n) { return "Rp " + Number(n).toLocaleString("id-ID"); }
 
     function updatePaySummary() {
-      const sub = payState.isMaster ? 50000 : (15000 * payState.qty);
-      const tot = Math.max(0, sub - payState.diskon);
+      const count = payState.selectedPackages.length;
+      const badgeEl = document.getElementById("pay-qty-badge");
+      if (badgeEl) badgeEl.innerText = `${count} Paket`;
+
+      const sub = payState.isMaster ? 50000 : (15000 * count);
+      const tot = sub > 0 ? Math.max(0, sub - payState.diskon) : 0;
       document.getElementById("pay-sub-text").innerText = formatIdr(sub);
-      document.getElementById("pay-disc-row").classList.toggle("hidden", payState.diskon <= 0);
+      document.getElementById("pay-disc-row").classList.toggle("hidden", payState.diskon <= 0 || sub === 0);
       document.getElementById("pay-disc-text").innerText = "- " + formatIdr(payState.diskon);
       document.getElementById("pay-tot-text").innerText = formatIdr(tot);
     }
@@ -3221,6 +3301,12 @@
         showToast("Nama lengkap dan nomor WhatsApp wajib diisi.");
         return;
       }
+      if (!payState.isMaster && payState.selectedPackages.length === 0) {
+        showToast("Silakan centang minimal 1 paket ujian yang ingin dibeli.");
+        return;
+      }
+
+      const qtyToSend = payState.isMaster ? 1 : payState.selectedPackages.length;
       const btn = document.getElementById("btn-create-order");
       btn.disabled = true;
       btn.innerText = "Membuat Pesanan...";
@@ -3232,7 +3318,8 @@
             wa,
             username: currentUser ? currentUser.username : "",
             isMaster: payState.isMaster,
-            qty: payState.qty,
+            qty: qtyToSend,
+            selectedPackages: [...payState.selectedPackages],
             promo: document.getElementById("pay-promo-code").value.trim(),
             metode: document.getElementById("pay-metode").value
           }
@@ -3249,12 +3336,26 @@
 
     function showOrderDetailStep(res) {
       payState.orderId = res.orderId;
+      const chosenList = payState.isMaster ? [] : [...payState.selectedPackages];
+
       document.getElementById("pay-modal-title").innerText = "Detail Pesanan";
       document.getElementById("pay-step-form").classList.add("hidden");
       document.getElementById("pay-step-detail").classList.remove("hidden");
 
       document.getElementById("det-inv-id").innerText = res.orderId;
-      document.getElementById("det-pkg-label").innerText = res.jenisPaket + (res.isMaster ? "" : ` (${res.qty}x)`);
+
+      if (res.isMaster) {
+        document.getElementById("det-pkg-label").innerHTML =
+          `Master Token All-Access (Semua Paket 30 Hari)`;
+      } else {
+        document.getElementById("det-pkg-label").innerHTML = `
+          <div class="text-[#1C8C7A] mb-1">Token Satuan (${chosenList.length} Paket):</div>
+          <ol class="list-decimal list-inside space-y-0.5 text-[11.5px] font-semibold text-slate-700">
+            ${chosenList.map(p => `<li>${p}</li>`).join("")}
+          </ol>
+        `;
+      }
+
       document.getElementById("det-tot-label").innerText = formatIdr(res.totalBayar);
 
       const box = document.getElementById("det-pay-box");
@@ -3274,8 +3375,18 @@
         `;
       }
 
+      const paketWaText = res.isMaster
+        ? "Master Token All-Access (Semua Paket 30 Hari)"
+        : `Token Try Out Satuan (${chosenList.length} Paket)\n• Daftar Paket:\n${chosenList.map((p, i) => `  ${i + 1}. ${p}`).join("\n")}`;
+
       const waMsg = encodeURIComponent(
-        `Halo Admin Visite, saya sudah membayar token:\n• No. Invoice: ${res.orderId}\n• Nama: ${res.nama}\n• Paket: ${res.jenisPaket}\n• Total: ${formatIdr(res.totalBayar)}\n• Metode: ${res.metode}\nMohon diverifikasi ya.`
+        `Halo Admin Visite, saya sudah membayar token:\n` +
+        `• No. Invoice: ${res.orderId}\n` +
+        `• Nama: ${res.nama}${currentUser ? ` (${currentUser.username})` : ""}\n` +
+        `• Paket: ${paketWaText}\n` +
+        `• Total: ${formatIdr(res.totalBayar)}\n` +
+        `• Metode: ${res.metode}\n` +
+        `Mohon diverifikasi ya.`
       );
       document.getElementById("btn-wa-confirm").href = `https://wa.me/${res.adminWa}?text=${waMsg}`;
 
@@ -3293,7 +3404,8 @@
           const st = await callGasApi("cekStatusPesanan", { orderId: res.orderId });
           if (st && st.found && st.status === "LUNAS" && st.tokens && st.tokens.length > 0) {
             clearInterval(payState.pollId);
-            addUserTokens(st.tokens, res.jenisPaket);
+            const tokLabel = res.isMaster ? "Master 30 Hari" : chosenList.join(", ");
+            addUserTokens(st.tokens, tokLabel);
             removePendingOrder(res.orderId);
             syncUserTokensFromServer(true);
 
