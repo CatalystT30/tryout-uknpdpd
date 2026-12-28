@@ -690,7 +690,14 @@
           </div>
 
           <div id="q-image-wrap" class="hidden mb-5">
-            <img id="q-image-el" src="" alt="Gambar Soal" class="max-h-72 rounded-2xl border border-slate-200 object-contain mx-auto" />
+            <div id="q-image-skeleton" class="hidden w-full max-w-md h-52 mx-auto rounded-2xl bg-slate-100 border border-slate-200 animate-pulse flex flex-col items-center justify-center gap-2 text-xs font-semibold text-slate-400">
+              <svg class="w-6 h-6 animate-spin text-[#1C8C7A]" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+              </svg>
+              <span>Memuat gambar soal...</span>
+            </div>
+            <img id="q-image-el" alt="Gambar Soal" decoding="async" class="hidden max-h-72 rounded-2xl border border-slate-200 object-contain mx-auto" />
           </div>
 
           <div id="q-text-body" class="text-sm sm:text-[15.5px] text-slate-800 leading-relaxed whitespace-pre-line mb-6 font-medium"></div>
@@ -716,7 +723,7 @@
             <span class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A]">Navigasi Nomor</span>
             <span id="q-answered-summary" class="text-xs font-bold text-[#1C8C7A]">0 / 0 Terjawab</span>
           </div>
-          <!-- REVISI #1: Padding & margin kompensasi agar border/ring tombol aktif tidak mepet/terpotong -->
+          <!-- Padding & margin kompensasi agar border/ring tombol aktif tidak mepet/terpotong -->
           <div id="q-nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto p-1.5 -mx-1.5"></div>
           <div class="flex items-center justify-between text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-100">
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#1C8C7A]"></span>Terjawab</span>
@@ -813,7 +820,10 @@
           </div>
 
           <div id="rev-q-image-wrap" class="hidden mb-5">
-            <img id="rev-q-image-el" src="" alt="Gambar Soal" class="max-h-72 rounded-2xl border border-slate-200 object-contain mx-auto" />
+            <div id="rev-q-image-skeleton" class="hidden w-full max-w-md h-52 mx-auto rounded-2xl bg-slate-100 border border-slate-200 animate-pulse flex items-center justify-center text-xs font-semibold text-slate-400">
+              Memuat gambar soal...
+            </div>
+            <img id="rev-q-image-el" alt="Gambar Soal" decoding="async" class="hidden max-h-72 rounded-2xl border border-slate-200 object-contain mx-auto" />
           </div>
 
           <div id="rev-q-text" class="text-sm sm:text-[15.5px] text-slate-800 leading-relaxed whitespace-pre-line mb-6 font-medium"></div>
@@ -1980,6 +1990,147 @@
       }
     }
 
+    // 7B. IMAGE PRELOADER & CACHE (AGAR FOTO SOAL MUNCUL INSTAN / SNAP)
+    const _preloadedImageCache = new Map();
+
+    function preloadSingleImage(rawUrl, highPriority = false) {
+      const url = resolvePembahasanImageUrl(rawUrl);
+      if (!url) return null;
+      if (_preloadedImageCache.has(url)) {
+        return _preloadedImageCache.get(url);
+      }
+      const img = new Image();
+      if ("fetchPriority" in img) {
+        img.fetchPriority = highPriority ? "high" : "low";
+      }
+      img.decoding = "async";
+      const entry = { img, loaded: false };
+      img.onload = () => {
+        entry.loaded = true;
+        if (typeof img.decode === "function") {
+          img.decode().catch(() => {});
+        }
+      };
+      img.onerror = () => {
+        _preloadedImageCache.delete(url);
+      };
+      img.src = url;
+      _preloadedImageCache.set(url, entry);
+      return entry;
+    }
+
+    function preloadImageList(rawUrls, startIndex = 0) {
+      const urls = (rawUrls || [])
+        .map(u => resolvePembahasanImageUrl(u))
+        .filter(Boolean);
+      if (urls.length === 0) return;
+
+      const ordered = [];
+      const seen = new Set();
+      const pushUrl = (u) => {
+        if (u && !seen.has(u)) {
+          seen.add(u);
+          ordered.push(u);
+        }
+      };
+
+      for (let offset = 0; offset <= 4; offset++) {
+        if (urls[startIndex + offset]) pushUrl(urls[startIndex + offset]);
+      }
+      if (startIndex > 0 && urls[startIndex - 1]) pushUrl(urls[startIndex - 1]);
+      urls.forEach(pushUrl);
+
+      let cursor = 0;
+      const concurrency = 4;
+      function pumpNext() {
+        if (cursor >= ordered.length) return;
+        const targetUrl = ordered[cursor++];
+        const existing = _preloadedImageCache.get(targetUrl);
+        if (existing && existing.loaded) {
+          pumpNext();
+          return;
+        }
+        const img = new Image();
+        img.decoding = "async";
+        const entry = { img, loaded: false };
+        img.onload = () => {
+          entry.loaded = true;
+          if (typeof img.decode === "function") {
+            img.decode().catch(() => {});
+          }
+          pumpNext();
+        };
+        img.onerror = () => {
+          _preloadedImageCache.delete(targetUrl);
+          pumpNext();
+        };
+        img.src = targetUrl;
+        _preloadedImageCache.set(targetUrl, entry);
+      }
+
+      for (let i = 0; i < Math.min(concurrency, ordered.length); i++) {
+        pumpNext();
+      }
+    }
+
+    function renderCachedQuestionImage(rawUrl, wrapId, imgId, skeletonId) {
+      const wrap = document.getElementById(wrapId);
+      const imgEl = document.getElementById(imgId);
+      const skelEl = document.getElementById(skeletonId);
+      if (!wrap || !imgEl) return;
+
+      const resolvedUrl = resolvePembahasanImageUrl(rawUrl);
+      if (!resolvedUrl) {
+        imgEl.onload = null;
+        imgEl.onerror = null;
+        imgEl.removeAttribute("src");
+        imgEl.classList.add("hidden");
+        if (skelEl) skelEl.classList.add("hidden");
+        wrap.classList.add("hidden");
+        return;
+      }
+
+      wrap.classList.remove("hidden");
+      const cached = preloadSingleImage(resolvedUrl, true);
+
+      if (cached && cached.loaded && cached.img.complete && cached.img.naturalWidth > 0) {
+        imgEl.onload = null;
+        imgEl.onerror = null;
+        imgEl.src = resolvedUrl;
+        imgEl.classList.remove("hidden");
+        if (skelEl) skelEl.classList.add("hidden");
+        return;
+      }
+
+      imgEl.onload = null;
+      imgEl.onerror = null;
+      imgEl.removeAttribute("src");
+      imgEl.classList.add("hidden");
+      if (skelEl) skelEl.classList.remove("hidden");
+
+      const requestToken = resolvedUrl + "::" + Date.now();
+      imgEl.dataset.reqToken = requestToken;
+
+      imgEl.onload = () => {
+        if (imgEl.dataset.reqToken !== requestToken) return;
+        if (cached) cached.loaded = true;
+        if (skelEl) skelEl.classList.add("hidden");
+        imgEl.classList.remove("hidden");
+      };
+      imgEl.onerror = () => {
+        if (imgEl.dataset.reqToken !== requestToken) return;
+        if (skelEl) skelEl.classList.add("hidden");
+        imgEl.classList.remove("hidden");
+      };
+      imgEl.src = resolvedUrl;
+
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        if (cached) cached.loaded = true;
+        if (skelEl) skelEl.classList.add("hidden");
+        imgEl.classList.remove("hidden");
+      }
+    }
+
     // 8. ENGINE UJIAN CBT (SOAL, TIMER, PAUSE, RESUME, SKOR)
     let examState = {
       attemptId: "",
@@ -2027,6 +2178,12 @@
           timerId: null
         };
       }
+
+      // Preload seluruh gambar soal di latar belakang agar muncul instan saat diklik
+      preloadImageList(
+        examState.questions.map(q => q.imageUrl),
+        examState.currentIndex
+      );
 
       document.getElementById("exam-header-title").innerText = examState.name;
       document.getElementById("exam-pause-overlay").classList.add("hidden");
@@ -2110,12 +2267,12 @@
       document.getElementById("q-flag-checkbox").checked = Boolean(examState.flags[idx]);
       document.getElementById("q-text-body").innerText = q.question;
 
-      const imgWrap = document.getElementById("q-image-wrap");
-      if (q.imageUrl) {
-        document.getElementById("q-image-el").src = resolvePembahasanImageUrl(q.imageUrl);
-        imgWrap.classList.remove("hidden");
-      } else {
-        imgWrap.classList.add("hidden");
+      renderCachedQuestionImage(q.imageUrl, "q-image-wrap", "q-image-el", "q-image-skeleton");
+
+      // Prioritaskan preload 3 soal berikutnya dari posisi saat ini
+      for (let step = 1; step <= 3; step++) {
+        const nextQ = examState.questions[idx + step];
+        if (nextQ && nextQ.imageUrl) preloadSingleImage(nextQ.imageUrl, true);
       }
 
       const opts = ["A", "B", "C", "D", "E"];
@@ -2266,6 +2423,14 @@
       revCurrentIdx = 0;
       revGridFilter = "all";
 
+      // Preload gambar soal & gambar pembahasan di latar belakang
+      const reviewUrls = [];
+      (attemptObj.items || []).forEach(it => {
+        if (it.imageUrl) reviewUrls.push(it.imageUrl);
+        if (isImageExplanation(it.explanation)) reviewUrls.push(it.explanation);
+      });
+      preloadImageList(reviewUrls, 0);
+
       document.getElementById("rev-breadcrumb-pkg").innerText = attemptObj.examName;
       document.getElementById("rev-score-val").innerText = formatCommaScore(attemptObj.score);
 
@@ -2370,12 +2535,16 @@
         statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-rose-50 text-rose-600";
       }
 
-      const imgWrap = document.getElementById("rev-q-image-wrap");
-      if (it.imageUrl) {
-        document.getElementById("rev-q-image-el").src = resolvePembahasanImageUrl(it.imageUrl);
-        imgWrap.classList.remove("hidden");
-      } else {
-        imgWrap.classList.add("hidden");
+      renderCachedQuestionImage(it.imageUrl, "rev-q-image-wrap", "rev-q-image-el", "rev-q-image-skeleton");
+
+      // Preload gambar pembahasan soal aktif & soal berikutnya agar popup viewer langsung tampil
+      if (isImageExplanation(it.explanation)) {
+        preloadSingleImage(it.explanation, true);
+      }
+      const nextItem = activeReviewAttempt.items[revCurrentIdx + 1];
+      if (nextItem) {
+        if (nextItem.imageUrl) preloadSingleImage(nextItem.imageUrl, true);
+        if (isImageExplanation(nextItem.explanation)) preloadSingleImage(nextItem.explanation, true);
       }
 
       document.getElementById("rev-q-text").innerText = it.question;
@@ -2538,6 +2707,14 @@
       const it = activeReviewAttempt.items[revCurrentIdx];
       document.getElementById("viewer-page-num").innerText = it.no;
 
+      // Preload slide pembahasan 2 nomor ke depan
+      for (let step = 1; step <= 2; step++) {
+        const nextIt = activeReviewAttempt.items[revCurrentIdx + step];
+        if (nextIt && isImageExplanation(nextIt.explanation)) {
+          preloadSingleImage(nextIt.explanation, true);
+        }
+      }
+
       const rawExp = (it.explanation || "").trim();
       const sheetEl = document.getElementById("viewer-zoom-sheet");
 
@@ -2584,7 +2761,7 @@
             </span>
           </div>
           <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-            <img src="${imgSrc}" alt="Slide Pembahasan Soal ${it.no}" class="w-full h-auto object-contain mx-auto" />
+            <img src="${imgSrc}" alt="Slide Pembahasan Soal ${it.no}" decoding="async" class="w-full h-auto object-contain mx-auto" />
           </div>
         `;
         return;
@@ -2610,7 +2787,7 @@
       }).join("");
 
       const imgHtml = it.imageUrl
-        ? `<div class="my-4"><img src="${resolvePembahasanImageUrl(it.imageUrl)}" alt="Lampiran Soal" class="max-h-72 rounded-xl border border-slate-200 mx-auto" /></div>`
+        ? `<div class="my-4"><img src="${resolvePembahasanImageUrl(it.imageUrl)}" alt="Lampiran Soal" decoding="async" class="max-h-72 rounded-xl border border-slate-200 mx-auto" /></div>`
         : "";
 
       document.getElementById("viewer-page-body").innerHTML = `
@@ -3348,7 +3525,7 @@
             "name": "Ventrikel Kanan",
             "val": "Systolic: 20-25 mm Hg Diastolic: 0-5 mm Hg"
       }
-];
+    ];
 
     function openLabModal() {
       document.getElementById("modal-lab").classList.remove("hidden");
