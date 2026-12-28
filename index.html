@@ -1312,9 +1312,9 @@
   </div>
 
   <!-- =====================================================================
-       SCRIPT UTAMA APLIKASI VISITE
+       SCRIPT UTAMA APLIKASI VISITE (LANJUTKAN TEMPEL PART 2 DI BAWAH INI)
        ===================================================================== -->
-  <script>
+<script>
     // 1. HELPER KOMUNIKASI KE GOOGLE APPS SCRIPT
     async function callGasApi(action, payload = {}) {
       if (!GAS_API_URL || GAS_API_URL.includes("PASTE_URL")) {
@@ -2099,6 +2099,16 @@
         document.getElementById("pkg-count-badge").innerText = allPackages.length + " Paket";
         renderDashboardAnalytics();
         renderPortalPackages();
+
+        // Jika modal pembayaran sedang terbuka, perbarui checklist paket secara otomatis
+        const payModal = document.getElementById("modal-payment");
+        if (payModal && !payModal.classList.contains("hidden")) {
+          if (!payState.isMaster && payState.selectedPackages.length === 0 && allPackages.length > 0) {
+            payState.selectedPackages = [allPackages[0].name];
+          }
+          renderPayPackageChecklist();
+          updatePaySummary();
+        }
       } catch (err) {
         showToast("Gagal memuat katalog: " + err.message);
       } finally {
@@ -3165,7 +3175,7 @@
       }
     });
 
-    // 11. MODUL PEMBAYARAN TOKEN (DENGAN PILIHAN PAKET SPESIFIK)
+    // 11. MODUL PEMBAYARAN TOKEN (DENGAN PILIHAN PAKET SPESIFIK — FIXED NO DOUBLE TRIGGER)
     let payState = {
       selectedPackages: [],
       isMaster: false,
@@ -3174,6 +3184,7 @@
       pollId: null,
       cdId: null
     };
+    let _checkoutVisiblePackages = [];
 
     function getAvailablePackagesForCheckout() {
       if (Array.isArray(allPackages) && allPackages.length > 0) {
@@ -3187,6 +3198,11 @@
     function openBuyTokenModal(preselectPkgName = "") {
       if (currentUser && !document.getElementById("pay-nama").value) {
         document.getElementById("pay-nama").value = currentUser.name;
+      }
+
+      // Pastikan daftar paket server ikut dimuat jika belum tersedia
+      if (!Array.isArray(allPackages) || allPackages.length === 0) {
+        loadPackagesFromServer(false);
       }
 
       const available = getAvailablePackagesForCheckout();
@@ -3240,26 +3256,38 @@
       const list = getAvailablePackagesForCheckout().filter(p =>
         !keyword || p.name.toLowerCase().includes(keyword)
       );
+      _checkoutVisiblePackages = list;
 
       if (list.length === 0) {
         container.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">Paket tidak ditemukan.</div>`;
         return;
       }
 
-      container.innerHTML = list.map(pkg => {
+      // Menggunakan <div> + visual checkbox span agar tidak terjadi double-trigger event klik seperti pada <label>
+      container.innerHTML = list.map((pkg, idx) => {
         const checked = payState.selectedPackages.includes(pkg.name);
-        const safeName = pkg.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         return `
-          <label onclick="togglePayPackageItem('${safeName}')"
-            class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border text-xs transition cursor-pointer ${checked ? 'bg-white border-[#1C8C7A] shadow-sm' : 'bg-white/70 border-slate-200 hover:bg-white'}">
+          <div role="checkbox" aria-checked="${checked}" tabindex="0"
+            onclick="togglePayPackageByIndex(${idx}, event)"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePayPackageByIndex(${idx}, event);}"
+            class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border text-xs transition cursor-pointer select-none ${checked ? 'bg-white border-[#1C8C7A] shadow-sm' : 'bg-white/70 border-slate-200 hover:bg-white'}">
             <div class="flex items-center gap-2.5 min-w-0">
-              <input type="checkbox" ${checked ? "checked" : ""} class="w-4 h-4 accent-[#1C8C7A] pointer-events-none shrink-0" />
+              <span class="w-4 h-4 rounded flex items-center justify-center border transition shrink-0 ${checked ? 'bg-[#1C8C7A] border-[#1C8C7A] text-white' : 'bg-white border-slate-300'}">
+                ${checked ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </span>
               <span class="font-bold text-[#0A2A3A] truncate">${pkg.name}</span>
             </div>
             <span class="text-[10.5px] font-semibold text-slate-400 shrink-0">${pkg.meta}</span>
-          </label>
+          </div>
         `;
       }).join("");
+    }
+
+    function togglePayPackageByIndex(idx, event) {
+      if (event) event.stopPropagation();
+      const pkg = _checkoutVisiblePackages[idx];
+      if (!pkg) return;
+      togglePayPackageItem(pkg.name);
     }
 
     function togglePayPackageItem(pkgName) {
@@ -3694,4 +3722,4 @@
     } catch (e) {}
   </script>
 </body>
-</html>
+</html>       
