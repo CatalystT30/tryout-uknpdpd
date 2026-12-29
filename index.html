@@ -2410,7 +2410,7 @@
 
       syncUserTokensFromServer(true);
 
-      btn.textContent = 'Memuat soal dari Google Sheets...';
+      btn.textContent = 'Memuat soal...';
       const qRes = await callGasApi('getQuestions', {
         examName: selectedPackage.name
       }, 'POST');
@@ -2419,7 +2419,7 @@
       btn.textContent = 'Mulai Ujian Sekarang';
 
       if (qRes && (qRes.ok === false || qRes.error)) {
-        errBox.textContent = qRes.error || qRes.message || 'Gagal memuat soal dari Google Sheets.';
+        errBox.textContent = qRes.error || qRes.message || 'Gagal memuat soal.';
         errBox.classList.remove('hidden');
         return;
       }
@@ -2446,7 +2446,7 @@
       }));
 
       if (questions.length === 0) {
-        errBox.textContent = `Tab paket "${selectedPackage.name}" belum memiliki baris soal di Google Sheets.`;
+        errBox.textContent = `Tab paket "${selectedPackage.name}" belum memiliki baris soal.`;
         errBox.classList.remove('hidden');
         return;
       }
@@ -3003,7 +3003,7 @@
       const playable = packagesList.filter(p => p.category !== 'master' && (!q || p.name.toLowerCase().includes(q)));
 
       if (playable.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 py-2 text-center">Belum ada paket soal di Google Sheets.</div>`;
+        container.innerHTML = `<div class="text-xs text-slate-400 py-2 text-center">Belum ada paket soal .</div>`;
         return;
       }
 
