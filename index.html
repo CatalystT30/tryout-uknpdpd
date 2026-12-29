@@ -1154,14 +1154,14 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran</label>
-          <select id="pay-metode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1C8C7A]">
-            <option value="QRIS">QRIS (Semua E-Wallet &amp; Mobile Banking)</option>
-            <option value="Transfer BCA">Transfer Bank BCA</option>
-            <option value="Transfer BNI">Transfer Bank BNI</option>
-            <option value="Transfer BRI">Transfer Bank BRI</option>
-            <option value="Transfer Mandiri">Transfer Bank Mandiri</option>
-            <option value="Transfer BSI">Transfer Bank BSI</option>
-          </select>
+          <input id="pay-metode" type="hidden" value="QRIS" />
+          <div class="w-full px-3.5 py-2.5 rounded-xl border border-[#1C8C7A]/40 bg-[#1C8C7A]/5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-md bg-[#0A2A3A] text-white font-extrabold text-[11px] tracking-wide">QRIS</span>
+              <span class="text-xs sm:text-sm font-bold text-[#0A2A3A]">Semua E-Wallet &amp; Mobile Banking</span>
+            </div>
+            <span class="text-[11px] font-extrabold text-[#1C8C7A]">Otomatis</span>
+          </div>
         </div>
 
         <div class="bg-[#EAF0F3]/60 rounded-2xl p-3.5 text-xs space-y-1.5">
@@ -3389,25 +3389,33 @@
       document.getElementById("det-tot-label").innerText = formatIdr(res.totalBayar);
 
       const box = document.getElementById("det-pay-box");
-      if (res.metode === "QRIS") {
-        box.innerHTML = `
-          <div class="font-bold text-xs text-[#0A2A3A] mb-2">Scan QRIS Berikut</div>
-          <img src="${res.qrisUrl}" alt="QRIS Visite" class="w-48 h-48 mx-auto object-contain rounded-xl border border-slate-200" />
-          <div class="text-[11px] text-slate-500 mt-2">Mendukung GoPay, OVO, DANA, ShopeePay, &amp; Mobile Banking</div>
-        `;
-      } else {
-        const bankKey = res.metode.replace("Transfer ", "");
-        const info = (res.rekening && res.rekening[bankKey]) || { no: "-", an: "-" };
-        box.innerHTML = `
-          <div class="text-xs text-slate-500">Transfer ke Rekening <strong>${res.metode}</strong></div>
-          <div class="text-xl font-extrabold text-[#0A2A3A] tracking-wider my-1.5">${info.no}</div>
-          <div class="text-xs text-slate-700">a.n. <strong>${info.an}</strong></div>
-        `;
-      }
+      const qrisSrc = (res.qrisUrl && !res.qrisUrl.includes("qrserver.com"))
+        ? res.qrisUrl
+        : "./qris-visite.jpg";
+
+      box.innerHTML = `
+        <div class="font-bold text-xs text-[#0A2A3A] mb-2.5">Scan QRIS Berikut</div>
+        <div class="bg-white p-2 rounded-2xl border border-slate-200 inline-block shadow-sm">
+          <img src="${qrisSrc}" alt="QRIS Visite Tryout"
+            class="w-64 sm:w-72 max-h-96 mx-auto object-contain rounded-xl" />
+        </div>
+        <div class="mt-2.5">
+          <a href="${qrisSrc}" download="QRIS-Visite-Tryout.jpg"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EAF0F3] hover:bg-[#0A2A3A] text-[#0A2A3A] hover:text-white text-[11px] font-bold transition">
+            <span>&darr; Simpan Gambar QRIS</span>
+          </a>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-2">Mendukung GoPay, OVO, DANA, ShopeePay, &amp; Mobile Banking</div>
+      `;
 
       const paketWaText = res.isMaster
         ? "Master Token All-Access (Semua Paket 30 Hari)"
         : `Token Try Out Satuan (${chosenList.length} Paket)\n• Daftar Paket:\n${chosenList.map((p, i) => `  ${i + 1}. ${p}`).join("\n")}`;
+
+      const rawAdminWa = String(res.adminWa || "").replace(/[^0-9]/g, "");
+      const targetAdminWa = (!rawAdminWa || rawAdminWa === "6281234567890")
+        ? "6287775144800"
+        : (rawAdminWa.startsWith("0") ? "62" + rawAdminWa.slice(1) : rawAdminWa);
 
       const waMsg = encodeURIComponent(
         `Halo Admin Visite, saya sudah membayar token:\n` +
@@ -3418,7 +3426,7 @@
         `• Metode: ${res.metode}\n` +
         `Mohon diverifikasi ya.`
       );
-      document.getElementById("btn-wa-confirm").href = `https://wa.me/${res.adminWa}?text=${waMsg}`;
+      document.getElementById("btn-wa-confirm").href = `https://wa.me/${targetAdminWa}?text=${waMsg}`;
 
       if (payState.cdId) clearInterval(payState.cdId);
       let sec = 3600;
