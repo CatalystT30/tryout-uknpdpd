@@ -905,7 +905,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL VIEWER PEMBAHASAN
+       MODAL VIEWER PEMBAHASAN (PDF, GAMBAR, & TEKS)
        ===================================================================== -->
   <div id="modal-pembahasan-viewer" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-1.5 sm:p-3">
     <div id="viewer-modal-box" class="relative w-full max-w-[96vw] 2xl:max-w-[1520px] h-[95vh] bg-[#1e293b] rounded-2xl shadow-2xl border border-slate-700 flex flex-col overflow-hidden">
@@ -1310,6 +1310,7 @@
       </div>
     </div>
   </div>
+
   <!-- =====================================================================
        SCRIPT UTAMA APLIKASI VISITE (TERHUBUNG PENUH KE CODE.GS)
        ===================================================================== -->
@@ -1517,10 +1518,16 @@
 
     function normalizeImageUrl(url) {
       if (!url) return '';
-      const s = String(url).trim();
+      let s = String(url).trim();
       const driveMatch = s.match(/(?:\/file\/d\/|\/d\/|[?&]id=)([a-zA-Z0-9_-]{20,})/);
       if (driveMatch && driveMatch[1] && (s.includes('drive.google.com') || s.includes('docs.google.com'))) {
         return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1200`;
+      }
+      if (!/^(https?:\/\/|data:image\/|\/|\.\/)/i.test(s)) {
+        s = './' + s;
+      }
+      if (/\s/.test(s)) {
+        s = s.replace(/ /g, '%20');
       }
       return s;
     }
@@ -2716,7 +2723,7 @@
     }
 
     // =========================================================================
-    // 13. VIEW 4: PEMBAHASAN & VIEWER DOKUMEN PEMBAHASAN
+    // 13. VIEW 4: PEMBAHASAN & VIEWER DOKUMEN PEMBAHASAN (PDF, GAMBAR, & TEKS)
     // =========================================================================
     function openReviewById(historyId) {
       const item = historyList.find(h => h.id === historyId);
@@ -2820,7 +2827,18 @@
       }
 
       document.getElementById('rev-q-text').textContent = q.text || '';
-      document.getElementById('rev-q-exp-preview').textContent = q.explanation || 'Pembahasan lengkap tersedia di viewer pembahasan sub paket ini.';
+
+      const rawExpPreview = String(q.explanation || '').trim();
+      if (isPdfExplanation(rawExpPreview)) {
+        const pageMatch = rawExpPreview.match(/#page=(\d+)/i);
+        document.getElementById('rev-q-exp-preview').textContent = pageMatch
+          ? `Dokumen pembahasan PDF siap dibuka (otomatis menuju halaman ${pageMatch[1]}).`
+          : 'Dokumen pembahasan PDF siap dibuka untuk soal ini.';
+      } else if (isImageExplanation(rawExpPreview)) {
+        document.getElementById('rev-q-exp-preview').textContent = 'Slide gambar pembahasan siap dibuka untuk soal ini.';
+      } else {
+        document.getElementById('rev-q-exp-preview').textContent = rawExpPreview || 'Pembahasan lengkap tersedia di viewer pembahasan sub paket ini.';
+      }
 
       const optsObj = q.options || {};
       const optKeys = ['A', 'B', 'C', 'D', 'E'].filter(k => optsObj[k] !== undefined && optsObj[k] !== '');
@@ -2868,7 +2886,50 @@
       }
     }
 
-    // Viewer Pembahasan Modal
+    // Viewer Pembahasan Modal (PDF, Gambar, & Teks)
+    function isPdfExplanation(rawUrl) {
+      if (!rawUrl) return false;
+      const url = String(rawUrl).trim();
+      return /\.pdf(\?|#|$)/i.test(url) ||
+        /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)/i.test(url);
+    }
+
+    function isImageExplanation(rawUrl) {
+      if (!rawUrl) return false;
+      const url = String(rawUrl).trim();
+      return (
+        (/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(url) || url.startsWith('data:image/')) &&
+        !isPdfExplanation(url)
+      );
+    }
+
+    function resolvePembahasanPdfUrl(rawUrl) {
+      if (!rawUrl) return '';
+      let url = String(rawUrl).trim();
+
+      // Google Drive PDF -> /preview
+      const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      }
+
+      // Link github.com/.../blob/... -> ubah ke GitHub Pages agar bisa tampil di iframe
+      const ghBlobMatch = url.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/[^/]+\/(.+)$/i);
+      if (ghBlobMatch) {
+        url = `https://${ghBlobMatch[1].toLowerCase()}.github.io/${ghBlobMatch[2]}/${ghBlobMatch[3]}`;
+      }
+
+      // Path relatif (mis. Assets/Pembahasan/...pdf#page=1) -> ./Assets/...
+      if (!/^(https?:\/\/|\/|\.\/)/i.test(url)) {
+        url = './' + url;
+      }
+
+      if (/\s/.test(url)) {
+        url = url.replace(/ /g, '%20');
+      }
+      return url;
+    }
+
     function openPembahasanViewer(idx = 0) {
       if (!revSession || !revSession.questions) return;
       viewerCurrentIdx = idx;
@@ -2876,7 +2937,7 @@
       document.getElementById('viewer-zoom-sheet').style.transform = 'scale(1)';
       document.getElementById('viewer-zoom-label').textContent = '100%';
       document.getElementById('viewer-doc-title').textContent = `PEMBAHASAN — ${revSession.pkgName}`;
-      document.getElementById('viewer-pkg-banner').textContent = revSession.pkgName;
+      document.getElementById('viewer-pkg-banner').textContent = String(revSession.pkgName || '').toUpperCase();
       document.getElementById('modal-pembahasan-viewer').classList.remove('hidden');
       renderViewerSheet();
     }
@@ -2891,6 +2952,8 @@
       if (next >= 0 && next < revSession.questions.length) {
         viewerCurrentIdx = next;
         renderViewerSheet();
+        const scrollArea = document.getElementById('viewer-scroll-area');
+        if (scrollArea) scrollArea.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
 
@@ -2905,10 +2968,66 @@
       const q = revSession.questions[viewerCurrentIdx];
       const userAns = revSession.answers ? revSession.answers[viewerCurrentIdx] : '-';
       const rightAns = (q.answer || '').toUpperCase();
+      const rawExp = String(q.explanation || '').trim();
 
       document.getElementById('viewer-page-num').textContent = viewerCurrentIdx + 1;
       document.getElementById('viewer-page-total').textContent = total;
 
+      const sheetEl = document.getElementById('viewer-zoom-sheet');
+      const bannerRightEl = document.getElementById('viewer-banner-right');
+      const pageBodyEl = document.getElementById('viewer-page-body');
+
+      // 1. MODE PDF (langsung tampil di iframe, tombol Buka PDF Tab Baru di kanan atas banner)
+      if (isPdfExplanation(rawExp)) {
+        const pdfSrc = resolvePembahasanPdfUrl(rawExp);
+        sheetEl.classList.remove('max-w-3xl');
+        sheetEl.classList.add('max-w-full');
+        pageBodyEl.className = 'p-2 sm:p-3 text-slate-800';
+
+        bannerRightEl.innerHTML = `
+          <a href="${escapeHtml(pdfSrc)}" target="_blank" rel="noopener"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0A2A3A] hover:bg-[#071e2a] text-white border border-white/20 text-xs font-extrabold shadow-sm transition">
+            <span>Buka PDF Tab Baru</span>
+            <span>&nearr;</span>
+          </a>
+        `;
+
+        pageBodyEl.innerHTML = `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+            <iframe src="${escapeHtml(pdfSrc)}" title="Pembahasan PDF Soal ${viewerCurrentIdx + 1}"
+              class="w-full h-[78vh] sm:h-[81vh] bg-white border-0 block"></iframe>
+          </div>
+        `;
+        return;
+      }
+
+      // Kembalikan lebar & banner default untuk mode Gambar / Teks
+      sheetEl.classList.remove('max-w-full');
+      sheetEl.classList.add('max-w-3xl');
+      pageBodyEl.className = 'p-4 sm:p-8 text-slate-800 space-y-5';
+      bannerRightEl.innerHTML = `
+        <div class="hidden sm:block">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300">Satu visite soal setiap hari</div>
+          <div class="text-xs font-bold text-[#F4D03F] mt-0.5">Standar Klinis UKMPPD</div>
+        </div>
+      `;
+
+      // 2. MODE GAMBAR SLIDE PEMBAHASAN
+      if (isImageExplanation(rawExp)) {
+        const imgSrc = normalizeImageUrl(rawExp);
+        pageBodyEl.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A]">PEMBAHASAN SOAL NO. ${viewerCurrentIdx + 1}</span>
+            <span class="text-xs font-bold text-slate-500">Jawaban Peserta: <strong>${escapeHtml(userAns || 'Kosong')}</strong> | Kunci: <strong class="text-emerald-700">${escapeHtml(rightAns)}</strong></span>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+            <img src="${escapeHtml(imgSrc)}" alt="Pembahasan Soal ${viewerCurrentIdx + 1}" class="w-full h-auto object-contain mx-auto" />
+          </div>
+        `;
+        return;
+      }
+
+      // 3. MODE TEKS BIASA
       const optsHtml = Object.entries(q.options || {})
         .filter(([_, v]) => v !== undefined && v !== '')
         .map(([k, v]) => `
@@ -2917,7 +3036,7 @@
           </div>
         `).join('');
 
-      document.getElementById('viewer-page-body').innerHTML = `
+      pageBodyEl.innerHTML = `
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
           <span class="text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A]">PEMBAHASAN SOAL NO. ${viewerCurrentIdx + 1}</span>
           <span class="text-xs font-bold text-slate-500">Jawaban Peserta: <strong>${escapeHtml(userAns || 'Kosong')}</strong> | Kunci: <strong class="text-emerald-700">${escapeHtml(rightAns)}</strong></span>
@@ -2932,7 +3051,7 @@
         <div class="bg-[#EAF0F3] border-l-4 border-[#0A2A3A] p-4 sm:p-5 rounded-r-2xl space-y-2">
           <div class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A]">Analisis &amp; Pembahasan Klinis</div>
           <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-            ${escapeHtml(q.explanation || 'Pembahasan belum tersedia untuk nomor ini.')}
+            ${escapeHtml(rawExp || 'Pembahasan belum tersedia untuk nomor ini.')}
           </p>
         </div>
       `;
@@ -3341,11 +3460,18 @@
       }
 
       document.addEventListener('keydown', (e) => {
+        const viewer = document.getElementById('modal-pembahasan-viewer');
+        const viewerOpen = viewer && !viewer.classList.contains('hidden');
+
         if (e.key === 'Escape') {
           closePembahasanViewer();
           closeLabModal();
           closeAuthModal();
           closeTokenModal();
+        } else if (viewerOpen && e.key === 'ArrowLeft') {
+          stepViewerPage(-1);
+        } else if (viewerOpen && e.key === 'ArrowRight') {
+          stepViewerPage(1);
         }
       });
     });
