@@ -36,7 +36,7 @@
 <body class="antialiased selection:bg-[#1C8C7A] selection:text-white">
 
   <!-- =====================================================================
-       KONFIGURASI API GOOGLE APPS SCRIPT (WAJIB ISI URL /exec ANDA)
+       KONFIGURASI API GOOGLE APPS SCRIPT (URL /exec ANDA)
        ===================================================================== -->
   <script>
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwSCgqqpleOj-obWmnNj5J9I9JhESxJScelu_Hsls6FDZF0T2M5BvHhEfkflbj_AD02/exec";
@@ -189,9 +189,9 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-10">
-        <button type="button" data-filter="all" onclick="filterLandingProducts('all')"
+        <button type="button" id="l-filter-all-btn" data-filter="all" onclick="filterLandingProducts('all')"
           class="l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer">
-          Semua Produk (10)
+          Semua Produk
         </button>
         <button type="button" data-filter="master" onclick="filterLandingProducts('master')"
           class="l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
@@ -199,11 +199,11 @@
         </button>
         <button type="button" data-filter="tryout" onclick="filterLandingProducts('tryout')"
           class="l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
-          Try Out Lengkap (150–200 Soal)
+          Try Out Lengkap
         </button>
         <button type="button" data-filter="drill" onclick="filterLandingProducts('drill')"
           class="l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer">
-          Drill Per Sistem (50 Soal)
+          Drill Per Sistem
         </button>
       </div>
 
@@ -242,7 +242,7 @@
           <div class="p-6 rounded-2xl bg-[#EAF0F3]/45 border border-slate-200/80">
             <div class="w-11 h-11 rounded-2xl bg-[#F4D03F] text-[#0A2A3A] flex items-center justify-center mb-4 font-extrabold">04</div>
             <h3 class="font-extrabold text-base text-[#0A2A3A] mb-2">Viewer Pembahasan</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Tinjau hasil per nomor dengan filter Salah Saja &amp; Ragu, lengkap dengan modal viewer PDF/Slide.</p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Tinjau hasil per nomor dengan filter Salah Saja &amp; Ragu, lengkap dengan modal viewer pembahasan.</p>
           </div>
         </div>
       </div>
@@ -272,7 +272,7 @@
               <span class="faq-icon text-[#1C8C7A] text-lg font-extrabold">+</span>
             </button>
             <div class="faq-answer hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-              Setelah pembayaran terverifikasi LUNAS, kode token otomatis muncul pada kotak <strong>Token Akun Saya</strong> di bagian atas Dashboard akun Anda. Klik tombol token tersebut untuk menyalin (Copy) lalu tempel (Paste) saat membuka paket ujian.
+              Setelah pembayaran terverifikasi LUNAS, kode token otomatis muncul pada kotak <strong>Token Akun Saya</strong> di bagian atas Dashboard akun Anda (dan tersinkronisasi di semua perangkat saat login). Klik tombol token tersebut untuk menyalin (Copy) lalu tempel (Paste) saat membuka paket ujian.
             </div>
           </div>
         </div>
@@ -296,7 +296,7 @@
   </div>
 
   <!-- =====================================================================
-       VIEW 2: PORTAL DASHBOARD & RIWAYAT PENGERJAAN (TOP-NAVBAR LEGA)
+       VIEW 2: PORTAL DASHBOARD & RIWAYAT PENGERJAAN
        ===================================================================== -->
   <div id="view-portal" class="hidden min-h-screen flex flex-col bg-[#f8fafc]">
     <!-- Top-Navbar Tunggal -->
@@ -392,7 +392,7 @@
       <!-- Greeting Row + Countdown UKNPDPD + Kotak Token Akun -->
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <div id="dash-date-label" class="text-xs font-semibold text-slate-400">Senin, 28 Desember 2026</div>
+          <div id="dash-date-label" class="text-xs font-semibold text-slate-400">Selasa, 29 Desember 2026</div>
           <h1 id="dash-greeting-title" class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mt-0.5">
             Selamat siang, Peserta.
           </h1>
@@ -536,7 +536,7 @@
       </div>
 
       <!-- =================================================================
-           PEMILIHAN PAKET ("PAKET SAYA" — KARTU HEADER GELAP + TOMBOL KUNING)
+           PEMILIHAN PAKET ("PAKET SAYA" — DIAMBIL LANGSUNG DARI GOOGLE SHEETS)
            ================================================================= -->
       <section id="section-paket-saya" class="pt-2">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -562,7 +562,7 @@
               </button>
             </div>
 
-            <button type="button" onclick="loadPackagesFromServer(true)" title="Muat ulang daftar paket"
+            <button type="button" onclick="loadPackagesFromServer(true)" title="Muat ulang daftar paket dari Sheets"
               class="p-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -905,7 +905,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL VIEWER PEMBAHASAN (DIPERBESAR & BERSIH UNTUK PDF)
+       MODAL VIEWER PEMBAHASAN
        ===================================================================== -->
   <div id="modal-pembahasan-viewer" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-1.5 sm:p-3">
     <div id="viewer-modal-box" class="relative w-full max-w-[96vw] 2xl:max-w-[1520px] h-[95vh] bg-[#1e293b] rounded-2xl shadow-2xl border border-slate-700 flex flex-col overflow-hidden">
@@ -1310,30 +1310,30 @@
       </div>
     </div>
   </div>
-
   <!-- =====================================================================
-       SCRIPT UTAMA APLIKASI VISITE (LANJUTKAN TEMPEL PART 2 DI BAWAH INI)
+       SCRIPT UTAMA APLIKASI VISITE (TERHUBUNG PENUH KE CODE.GS)
        ===================================================================== -->
   <script>
     // =========================================================================
     // 1. KONSTANTA, KATALOG DEFAULT & REFERENSI 104 NILAI NORMAL LAB
     // =========================================================================
-    const STORE_USER = 'visite_cbt_user_v2';
-    const STORE_HISTORY = 'visite_cbt_history_v2';
-    const STORE_TOKENS = 'visite_cbt_tokens_v2';
-    const STORE_ACTIVE_EXAM = 'visite_cbt_active_exam_v2';
+    const STORE_USER = 'visite_cbt_user_v3';
+    const STORE_HISTORY = 'visite_cbt_history_v3';
+    const STORE_TOKENS = 'visite_cbt_tokens_v3';
+
+    const MASTER_PACKAGE_CARD = {
+      id: 'MST-30D',
+      name: 'Master Token All-Access (30 Hari)',
+      category: 'master',
+      questionsCount: 1000,
+      durationMin: 150,
+      price: 50000,
+      tag: 'ALL-ACCESS 30 HARI',
+      desc: 'Buka seluruh paket Try Out & Drill Sistem di portal Visite tanpa batas selama 30 hari.'
+    };
 
     const DEFAULT_PACKAGES = [
-      { id: 'MST-30D', name: 'Master Token All-Access (30 Hari)', category: 'master', questionsCount: 1100, durationMin: 200, price: 50000, tag: 'ALL-ACCESS 30 HARI', desc: 'Buka seluruh paket Try Out & Drill Sistem tanpa batas selama 30 hari.' },
-      { id: 'TO-UKMPPD-01', name: 'Try Out Nasional UKMPPD Batch I', category: 'tryout', questionsCount: 150, durationMin: 200, price: 15000, tag: 'TRY OUT 150 SOAL', desc: 'Simulasi komprehensif 12 sistem organ standar CBT UKMPPD Nasional.' },
-      { id: 'TO-UKMPPD-02', name: 'Try Out Nasional UKMPPD Batch II', category: 'tryout', questionsCount: 150, durationMin: 200, price: 15000, tag: 'TRY OUT 150 SOAL', desc: 'Prediksi soal kasus klinis terintegrasi, kegawatdaruratan & IKM.' },
-      { id: 'TO-UKMPPD-03', name: 'Try Out Grand Simulasi 200 Soal', category: 'tryout', questionsCount: 200, durationMin: 200, price: 15000, tag: 'TRY OUT 200 SOAL', desc: 'Latihan ketahanan stamina ujian CBT penuh 200 soal klinis.' },
-      { id: 'DRILL-CARDIO', name: 'Drill Sistem Kardiovaskular & Respirasi', category: 'drill', questionsCount: 50, durationMin: 65, price: 15000, tag: 'DRILL 50 SOAL', desc: 'Fokus EKG, sindrom koroner akut, gagal jantung, asma, PPOK & TB.' },
-      { id: 'DRILL-NEURO', name: 'Drill Sistem Saraf & Psikiatri', category: 'drill', questionsCount: 50, durationMin: 65, price: 15000, tag: 'DRILL 50 SOAL', desc: 'Stroke, epilepsi, meningitis, nyeri kepala, skizofrenia & gangguan mood.' },
-      { id: 'DRILL-GASTRO', name: 'Drill Gastroenterohepatologi & Ginjal', category: 'drill', questionsCount: 50, durationMin: 65, price: 15000, tag: 'DRILL 50 SOAL', desc: 'Hepatitis, sirosis, pankreatitis, AKI, CKD, ISK & batu saluran kemih.' },
-      { id: 'DRILL-OBGYN', name: 'Drill Obstetri & Ginekologi', category: 'drill', questionsCount: 50, durationMin: 65, price: 15000, tag: 'DRILL 50 SOAL', desc: 'ANC, preeklampsia, perdarahan antepartum/postpartum & kontrasepsi.' },
-      { id: 'DRILL-PEDIATRI', name: 'Drill Ilmu Kesehatan Anak', category: 'drill', questionsCount: 50, durationMin: 65, price: 15000, tag: 'DRILL 50 SOAL', desc: 'Neonatologi, imunisasi, gizi buruk, diare, pneumonia & demam berdarah.' },
-      { id: 'DRILL-ENDO', name: 'Drill Endokrin, Metabolik & Hematologi', category: 'drill', questionsCount: 50, durationMin: 65, price: 15000, tag: 'DRILL 50 SOAL', desc: 'Diabetes melitus, krisis hiperglikemia, tiroid, anemia & hemostasis.' }
+      MASTER_PACKAGE_CARD
     ];
 
     const LAB_REFERENCE_DATA = [
@@ -1407,7 +1407,7 @@
       { cat: 'Ginjal & Elektrolit', name: 'Fosfat Anorganik', val: '2,5 – 4,5 mg/dL' },
       { cat: 'Ginjal & Elektrolit', name: 'Osmolalitas Serum', val: '275 – 295 mOsm/kg' },
       { cat: 'Ginjal & Elektrolit', name: 'Anion Gap Serum', val: '8 – 16 mEq/L' },
-      { cat: 'Ginjal & Elektrolit', name: 'Cystatin C', val: '0,5 – 1,0 mg/L' },
+      { cat: 'Ginjal & Elektrolit', name: 'Cystatin C', val: '0,5 – 1,0 mg/dL' },
       // Marka Jantung (6)
       { cat: 'Marka Jantung', name: 'Troponin I (hs-cTnI)', val: '< 0,04 ng/mL' },
       { cat: 'Marka Jantung', name: 'Troponin T (hs-cTnT)', val: '< 14 ng/L' },
@@ -1478,7 +1478,7 @@
     let payPollTimer = null;
 
     // Exam States
-    let examSession = null; // { sessionId, pkgId, pkgName, category, questions, answers, flagged, currentIndex, remainingSec, totalSec, isPaused }
+    let examSession = null;
     let examTimerInterval = null;
 
     // Review & Viewer States
@@ -1518,9 +1518,9 @@
     function normalizeImageUrl(url) {
       if (!url) return '';
       const s = String(url).trim();
-      const driveMatch = s.match(/(?:\/d\/|id=)([a-zA-Z0-9_-]{20,})/);
-      if (driveMatch && driveMatch[1]) {
-        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+      const driveMatch = s.match(/(?:\/file\/d\/|\/d\/|[?&]id=)([a-zA-Z0-9_-]{20,})/);
+      if (driveMatch && driveMatch[1] && (s.includes('drive.google.com') || s.includes('docs.google.com'))) {
+        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1200`;
       }
       return s;
     }
@@ -1549,7 +1549,8 @@
             if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
           });
           const res = await fetch(url.toString(), { method: 'GET' });
-          return await res.json();
+          const rawText = await res.text();
+          return JSON.parse(rawText);
         } else {
           const res = await fetch(url.toString(), {
             method: 'POST',
@@ -1560,7 +1561,7 @@
           try {
             return JSON.parse(rawText);
           } catch (_) {
-            return { ok: false, message: 'Respons server bukan JSON valid. Cek deployment Apps Script.' };
+            return { ok: false, message: 'Respons server bukan JSON valid. Pastikan Apps Script sudah di-Deploy (New version).' };
           }
         }
       } catch (err) {
@@ -1586,6 +1587,44 @@
         const t = localStorage.getItem(STORE_TOKENS);
         if (t) userTokens = JSON.parse(t);
       } catch (_) {}
+    }
+
+    function mergeServerTokens(masterTokObj, savedTokArr) {
+      const merged = [];
+      const seen = new Set();
+
+      if (masterTokObj && masterTokObj.tokenCode && !masterTokObj.isExpired) {
+        const code = String(masterTokObj.tokenCode).trim().toUpperCase();
+        seen.add(code);
+        merged.push({
+          code,
+          pkgName: `Master Token All-Access (${masterTokObj.remainingLabel || 'Aktif'})`,
+          daysLeft: masterTokObj.remainingDays,
+          remainingLabel: masterTokObj.remainingLabel || '30h',
+          status: masterTokObj.status || 'AKTIF (DIKLAIM)',
+          isMaster: true
+        });
+      }
+
+      if (Array.isArray(savedTokArr)) {
+        savedTokArr.forEach(item => {
+          const code = typeof item === 'string'
+            ? item.trim().toUpperCase()
+            : String(item.code || item.token || item.tokenCode || '').trim().toUpperCase();
+          if (!code || seen.has(code)) return;
+          seen.add(code);
+          merged.push({
+            code,
+            pkgName: typeof item === 'object' ? (item.examName || item.pkgName || 'Paket Satuan') : 'Paket Satuan',
+            status: typeof item === 'object' ? (item.status || 'TERJUAL') : 'TERJUAL',
+            isMaster: code.startsWith('MST-')
+          });
+        });
+      }
+
+      userTokens = merged;
+      saveLocalState();
+      renderUserTokensBox();
     }
 
     // =========================================================================
@@ -1629,9 +1668,16 @@
 
     function renderLandingProducts() {
       const grid = document.getElementById('landing-product-grid');
+      const allBtn = document.getElementById('l-filter-all-btn');
+      if (allBtn) allBtn.textContent = `Semua Produk (${packagesList.length})`;
       if (!grid) return;
 
       const list = packagesList.filter(p => landingFilter === 'all' || p.category === landingFilter);
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">Memuat daftar paket dari database Visite...</div>`;
+        return;
+      }
+
       grid.innerHTML = list.map(pkg => {
         const isMaster = pkg.category === 'master';
         return `
@@ -1761,10 +1807,8 @@
           nama: uData.nama || uData.namaLengkap || uData.name || username,
           info: uData.info || uData.kelas || uData.keterangan || 'Peserta Visite'
         };
-        if (Array.isArray(res.tokens)) userTokens = res.tokens;
-        else if (Array.isArray(uData.tokens)) userTokens = uData.tokens;
 
-        saveLocalState();
+        mergeServerTokens(res.masterToken || null, res.savedTokens || res.tokens || []);
         closeAuthModal();
         enterPortalDashboard();
         showToast(`Selamat datang kembali, ${currentUser.nama}!`);
@@ -1773,7 +1817,7 @@
         saveLocalState();
         closeAuthModal();
         enterPortalDashboard();
-        showToast('Masuk dalam mode lokal.');
+        showToast('Masuk dalam mode offline.');
       } else {
         showAuthError((res && (res.message || res.error)) || 'Username atau password tidak sesuai.');
       }
@@ -1795,19 +1839,26 @@
       btn.disabled = false;
       btn.textContent = 'Daftar & Masuk';
 
-      if (res && (res.ok || res.offline)) {
-        currentUser = (res && res.user) ? res.user : { username, nama, info };
+      if (res && (res.ok || res.success || res.offline)) {
+        const uData = res.user || {};
+        currentUser = {
+          username: uData.username || username,
+          nama: uData.nama || uData.name || nama,
+          info: uData.info || info || 'Peserta Visite'
+        };
+        userTokens = [];
         saveLocalState();
         closeAuthModal();
         enterPortalDashboard();
         showToast('Akun berhasil dibuat!');
       } else {
-        showAuthError((res && res.message) || 'Gagal mendaftar. Username mungkin sudah dipakai.');
+        showAuthError((res && (res.message || res.error)) || 'Gagal mendaftar. Username mungkin sudah dipakai.');
       }
     }
 
     function logoutPortal() {
       currentUser = null;
+      userTokens = [];
       saveLocalState();
       switchMainView('landing');
       showToast('Anda telah keluar dari portal.');
@@ -1906,11 +1957,19 @@
     async function syncUserTokensFromServer(silent = false) {
       if (!currentUser || !currentUser.username) return;
       if (!silent) showToast('Menyinkronkan token akun...');
-      const res = await callGasApi('getUserTokens', { username: currentUser.username }, 'GET');
-      if (res && res.ok && Array.isArray(res.tokens)) {
-        userTokens = res.tokens;
-        saveLocalState();
-        renderUserTokensBox();
+
+      const [masterRes, tokensRes] = await Promise.all([
+        callGasApi('getUserMasterToken', { username: currentUser.username }, 'POST'),
+        callGasApi('getUserTokens', { username: currentUser.username }, 'POST')
+      ]);
+
+      const masterObj = (masterRes && masterRes.tokenCode) ? masterRes : null;
+      const savedArr = Array.isArray(tokensRes)
+        ? tokensRes
+        : (tokensRes && Array.isArray(tokensRes.tokens) ? tokensRes.tokens : []);
+
+      if (masterObj || Array.isArray(savedArr)) {
+        mergeServerTokens(masterObj, savedArr);
         if (!silent) showToast(`Berhasil memuat ${userTokens.length} token aktif.`);
       } else {
         renderUserTokensBox();
@@ -1951,14 +2010,13 @@
     }
 
     // =========================================================================
-    // 8. ANALITIK DASHBOARD (STATISTIK KATEGORI, PALING SALAH, CHART & PROGRESS)
+    // 8. ANALITIK DASHBOARD
     // =========================================================================
     function renderDashboardAnalytics() {
       const completed = historyList.filter(h => h.status === 'Selesai');
       let totalCorrect = 0;
       let totalQuestions = 0;
 
-      // Aggregate per package
       const pkgStats = {};
       completed.forEach(item => {
         const c = Number(item.correct) || 0;
@@ -1982,7 +2040,6 @@
         pct: s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0
       })).sort((a, b) => a.pct - b.pct);
 
-      // Left Dark Card: Category Bars
       const barsEl = document.getElementById('stat-category-bars');
       if (sortedStats.length === 0) {
         barsEl.innerHTML = `
@@ -2004,7 +2061,6 @@
         `).join('');
       }
 
-      // Right White Card: Paling Banyak Salah
       const weakEl = document.getElementById('stat-weakest-list');
       if (sortedStats.length === 0) {
         weakEl.innerHTML = `
@@ -2031,7 +2087,6 @@
         }).join('');
       }
 
-      // Middle Left: Perkembangan Skor & Sparkline SVG
       const scores = completed.slice(-8).map(c => Number(c.score) || 0);
       const avg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
       document.getElementById('stat-avg-score').textContent = formatScoreID(avg);
@@ -2061,7 +2116,6 @@
         `;
       }
 
-      // Middle Right: Progress Paket
       const playablePkgs = packagesList.filter(p => p.category !== 'master');
       const triedIds = new Set(historyList.map(h => h.pkgId));
       document.getElementById('stat-tried-fraction').textContent = `${triedIds.size}/${playablePkgs.length}`;
@@ -2094,33 +2148,46 @@
     }
 
     // =========================================================================
-    // 9. PAKET SAYA (PORTAL GRID)
+    // 9. PAKET SAYA (MEMUAT LANGSUNG TAB SOAL DARI GOOGLE SHEETS)
     // =========================================================================
     async function loadPackagesFromServer(force = false) {
       const loadBox = document.getElementById('pkg-loading-box');
       const grid = document.getElementById('portal-pkg-grid');
-      if (force) {
+      if (force && loadBox && grid) {
         loadBox.classList.remove('hidden');
         grid.classList.add('hidden');
       }
 
-      const res = await callGasApi('getPackages', {}, 'GET');
-      if (res && res.ok && Array.isArray(res.packages) && res.packages.length > 0) {
-        packagesList = res.packages.map(p => ({
-          id: p.id || p.pkgId || p.code,
-          name: p.name || p.title,
-          category: (p.category || '').toLowerCase().includes('drill') ? 'drill' : ((p.category || '').toLowerCase().includes('master') ? 'master' : 'tryout'),
-          questionsCount: Number(p.questionsCount || p.jumlahSoal) || 50,
-          durationMin: Number(p.durationMin || p.durasi) || 65,
-          price: Number(p.price || p.harga) || 15000,
-          tag: p.tag || (Number(p.questionsCount) >= 100 ? `TRY OUT ${p.questionsCount} SOAL` : `DRILL ${p.questionsCount || 50} SOAL`),
-          desc: p.desc || p.deskripsi || 'Simulasi CBT standar klinis lengkap dengan pembahasan.',
-          pdfUrl: p.pdfUrl || p.pembahasanUrl || ''
-        }));
+      const res = await callGasApi('getPackages', {}, 'POST');
+      const rawPackages = Array.isArray(res)
+        ? res
+        : (res && Array.isArray(res.packages) ? res.packages : []);
+
+      if (rawPackages.length > 0) {
+        const sheetPackages = rawPackages.map(p => {
+          const pkgName = String(p.name || p.title || '').trim();
+          const qCount = Number(p.questionCount || p.questionsCount || p.jumlahSoal) || 0;
+          const isDrill = pkgName.toLowerCase().includes('drill');
+          const cat = isDrill ? 'drill' : 'tryout';
+          const dur = Number(p.durationMin || p.durasi) || (qCount >= 100 ? 150 : 65);
+
+          return {
+            id: pkgName,
+            name: pkgName,
+            category: cat,
+            questionsCount: qCount,
+            durationMin: dur,
+            price: Number(p.price || p.harga) || 15000,
+            tag: isDrill ? `DRILL ${qCount} SOAL` : `TRY OUT ${qCount} SOAL`,
+            desc: p.desc || p.deskripsi || `Paket simulasi ${pkgName} (${qCount} soal klinis lengkap dengan pembahasan).`
+          };
+        });
+
+        packagesList = [MASTER_PACKAGE_CARD, ...sheetPackages];
       }
 
-      loadBox.classList.add('hidden');
-      grid.classList.remove('hidden');
+      if (loadBox) loadBox.classList.add('hidden');
+      if (grid) grid.classList.remove('hidden');
       renderLandingProducts();
       renderPortalPackages();
       renderDashboardAnalytics();
@@ -2157,7 +2224,7 @@
       badge.textContent = `${filtered.length} Paket Tersedia`;
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-3xl p-8 text-center text-xs text-slate-500">Tidak ada paket yang cocok dengan filter pencarian Anda.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-3xl p-8 text-center text-xs text-slate-500">Tidak ada paket soal yang cocok atau tab soal belum tersedia di Google Sheets.</div>`;
         return;
       }
 
@@ -2262,7 +2329,7 @@
     }
 
     // =========================================================================
-    // 11. MODAL TOKEN & START UJIAN CBT
+    // 11. MODAL TOKEN: VERIFYTOKEN -> GETQUESTIONS (SOAL ASLI GOOGLE SHEETS)
     // =========================================================================
     function openTokenModalForPackage(pkgId) {
       selectedPackage = packagesList.find(p => p.id === pkgId);
@@ -2273,24 +2340,32 @@
       document.getElementById('tok-error-box').classList.add('hidden');
       document.getElementById('tok-input-code').value = '';
 
-      // Tampilkan token tersimpan jika ada
       const picker = document.getElementById('tok-saved-picker');
       const pickerList = document.getElementById('tok-saved-picker-list');
       if (userTokens.length > 0) {
         picker.classList.remove('hidden');
         pickerList.innerHTML = userTokens.map(tok => {
           const code = typeof tok === 'string' ? tok : (tok.code || tok.token || '');
+          const label = (typeof tok === 'object' && tok.pkgName && !code.startsWith('MST-'))
+            ? `${code} (${tok.pkgName})`
+            : code;
           return `
             <button type="button" onclick="document.getElementById('tok-input-code').value='${escapeHtml(code)}'"
-              class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A2A3A] font-mono text-[11px] font-bold text-[#0A2A3A] cursor-pointer">
-              ${escapeHtml(code)}
+              class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A2A3A] font-mono text-[11px] font-bold text-[#0A2A3A] cursor-pointer text-left">
+              ${escapeHtml(label)}
             </button>
           `;
         }).join('');
-        // Otomatis tempel Master Token jika pengguna memilikinya
+
         const masterTok = userTokens.find(t => (typeof t === 'string' ? t : (t.code || '')).toUpperCase().startsWith('MST-'));
-        if (masterTok) {
-          document.getElementById('tok-input-code').value = typeof masterTok === 'string' ? masterTok : masterTok.code;
+        const matchingPkgTok = userTokens.find(t =>
+          typeof t === 'object' &&
+          t.pkgName &&
+          t.pkgName.trim().toLowerCase() === selectedPackage.name.trim().toLowerCase()
+        );
+        const chosen = masterTok || matchingPkgTok;
+        if (chosen) {
+          document.getElementById('tok-input-code').value = typeof chosen === 'string' ? chosen : chosen.code;
         }
       } else {
         picker.classList.add('hidden');
@@ -2315,106 +2390,83 @@
 
       const btn = document.getElementById('btn-verify-token');
       btn.disabled = true;
-      btn.textContent = 'Memverifikasi token & memuat soal...';
+      btn.textContent = 'Memverifikasi token...';
       errBox.classList.add('hidden');
 
-      const res = await callGasApi('startExam', {
-        username: currentUser ? currentUser.username : 'guest',
-        pkgId: selectedPackage.id,
-        pkgName: selectedPackage.name,
-        token: code
+      const verifyRes = await callGasApi('verifyToken', {
+        examName: selectedPackage.name,
+        inputToken: code,
+        username: currentUser ? currentUser.username : '',
+        fullName: currentUser ? (currentUser.nama || currentUser.username) : ''
+      }, 'POST');
+
+      if (!verifyRes || verifyRes.valid !== true) {
+        btn.disabled = false;
+        btn.textContent = 'Mulai Ujian Sekarang';
+        errBox.textContent = (verifyRes && (verifyRes.message || verifyRes.error)) || 'Token tidak valid atau tidak sesuai dengan paket ini.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      syncUserTokensFromServer(true);
+
+      btn.textContent = 'Memuat soal dari Google Sheets...';
+      const qRes = await callGasApi('getQuestions', {
+        examName: selectedPackage.name
       }, 'POST');
 
       btn.disabled = false;
       btn.textContent = 'Mulai Ujian Sekarang';
 
-      if (res && res.ok && Array.isArray(res.questions) && res.questions.length > 0) {
-        closeTokenModal();
-        startExamWithQuestions(selectedPackage, res.questions);
+      if (qRes && (qRes.ok === false || qRes.error)) {
+        errBox.textContent = qRes.error || qRes.message || 'Gagal memuat soal dari Google Sheets.';
+        errBox.classList.remove('hidden');
         return;
       }
 
-      // Fallback demo jika token diawali CBT- / MST- saat GAS belum terhubung / bank soal kosong
-      if ((code.startsWith('CBT-') || code.startsWith('MST-')) && (res.offline || !res.ok)) {
-        closeTokenModal();
-        const demoQuestions = buildFallbackClinicalQuestions(selectedPackage);
-        startExamWithQuestions(selectedPackage, demoQuestions);
-        showToast('Memulai simulasi dengan bank soal klinis bawaan.');
+      const rawQs = Array.isArray(qRes)
+        ? qRes
+        : (qRes && Array.isArray(qRes.questions) ? qRes.questions : []);
+
+      const questions = rawQs.map((q, idx) => ({
+        id: q.id || (idx + 1),
+        number: idx + 1,
+        category: q.category || selectedPackage.name,
+        text: q.question || q.text || q.soal || '',
+        imageUrl: q.imageUrl || q.gambar || '',
+        options: q.options || {
+          A: q.A || '',
+          B: q.B || '',
+          C: q.C || '',
+          D: q.D || '',
+          E: q.E || ''
+        },
+        answer: String(q.correctAnswer || q.answer || q.kunci || '').trim().toUpperCase(),
+        explanation: q.explanation || q.pembahasan || ''
+      }));
+
+      if (questions.length === 0) {
+        errBox.textContent = `Tab paket "${selectedPackage.name}" belum memiliki baris soal di Google Sheets.`;
+        errBox.classList.remove('hidden');
         return;
       }
 
-      errBox.textContent = (res && res.message) || 'Kode token tidak valid atau sudah kedaluwarsa.';
-      errBox.classList.remove('hidden');
-    }
-
-    function buildFallbackClinicalQuestions(pkg) {
-      const sampleBank = [
-        {
-          category: 'Kardiologi',
-          text: 'Seorang laki-laki usia 58 tahun datang ke IGD dengan nyeri dada kiri seperti tertindih beban berat yang menjalar ke rahang dan lengan kiri sejak 90 menit lalu. TD 145/90 mmHg, Nadi 96x/menit, RR 22x/menit, SpO2 96%. EKG menunjukkan elevasi segmen ST 3 mm pada sadapan V1–V4. Terapi reperfusi primer pilihan utama bila fasilitas kateterisasi tersedia dalam < 120 menit adalah...',
-          options: { A: 'Fibrinolitik Streptokinase intravena', B: 'Primary Percutaneous Coronary Intervention (PCI)', C: 'Pemberian Heparin subkutan saja selama 5 hari', D: 'Observasi serial Troponin T tiap 6 jam', E: 'Pemberian Digoksin dan Furosemide intravena' },
-          answer: 'B',
-          explanation: 'Pasien mengalami STEMI Anterior Ekstensif (elevasi ST di V1–V4) dengan onset < 12 jam. Primary PCI adalah strategi reperfusi pilihan utama jika waktu kontak medis pertama hingga inflasi balon (FMC-to-device) ≤ 120 menit.'
-        },
-        {
-          category: 'Respirologi',
-          text: 'Seorang perempuan usia 26 tahun datang ke poliklinik dengan keluhan batuk berdahak sejak 3 minggu lalu disertai keringat malam dan penurunan berat badan 4 kg. Hasil pemeriksaan BTA sputum (+/+) dan tes cepat molekuler (TCM) Xpert MTB/RIF menunjukkan Mycobacterium tuberculosis terdeteksi, Rifampisin sensitif. Regimen terapi OAT kategori 1 fase intensif yang tepat adalah...',
-          options: { A: '2RHZE selama 2 bulan tiap hari', B: '2RHZES selama 2 bulan tiap hari', C: '4RH selama 4 bulan tiga kali seminggu', D: '2RHZ tanpa Etambutol', E: 'Levofloksasin + Etambutol selama 6 bulan' },
-          answer: 'A',
-          explanation: 'Kasus TB paru terkonfirmasi bakteriologis baru sensitif Rifampisin mendapat paduan OAT Kategori 1: 2RHZE (fase intensif 2 bulan setiap hari) dilanjutkan 4RH (fase lanjutan 4 bulan).'
-        },
-        {
-          category: 'Endokrinologi',
-          text: 'Seorang perempuan usia 32 tahun datang dengan keluhan berdebar-debar, tangan gemetar, mudah berkeringat, dan berat badan turun 6 kg meski nafsu makan meningkat. Pemeriksaan fisik ditemukan eksoftalmus bilateral dan pembesaran kelenjar tiroid difus yang ikut bergerak saat menelan. Hasil lab yang paling sesuai adalah...',
-          options: { A: 'TSH meningkat, FT4 menurun', B: 'TSH menurun, FT4 meningkat', C: 'TSH normal, FT4 menurun', D: 'TSH meningkat, FT4 normal', E: 'TSH menurun, FT4 menurun' },
-          answer: 'B',
-          explanation: 'Gambaran klinis khas Penyakit Graves (hipertiroidisme primer autoimun) ditandai dengan supresi TSH serum (< 0,4 mIU/L) dan peningkatan kadar hormon tiroid bebas (FT4 dan FT3 meningkat).'
-        },
-        {
-          category: 'Obstetri & Ginekologi',
-          text: 'Seorang perempuan G1P0A0 usia kehamilan 34 minggu datang ke IGD dengan keluhan nyeri kepala hebat dan pandangan kabur. Pada pemeriksaan fisik didapatkan TD 170/110 mmHg, edema tungkai (+/+), dan proteinuria +3 pada dipstick urin. Tatalaksana farmakologis lini pertama untuk mencegah terjadinya kejang pada pasien ini adalah...',
-          options: { A: 'Diazepam 10 mg intravena bolus pelan', B: 'Fenitoin 15 mg/kgBB intravena', C: 'Magnesium Sulfat (MgSO4) 4 g IV loading dose dilanjutkan maintenance', D: 'Nifedipin 10 mg sublingual tunggal', E: 'Asam Valproat 500 mg per oral' },
-          answer: 'C',
-          explanation: 'Diagnosis pasien adalah Preeklampsia dengan gejala berat (TD ≥ 160/110 mmHg disertai gejala impending eclampsia berupa nyeri kepala hebat dan gangguan visus). MgSO4 merupakan obat pilihan utama untuk profilaksis maupun terapi kejang eklampsia.'
-        },
-        {
-          category: 'Ilmu Kesehatan Anak',
-          text: 'Seorang anak laki-laki usia 4 tahun dibawa ibunya ke IGD karena BAB cair > 10 kali sejak kemarin tanpa lendir maupun darah. Pada pemeriksaan anak tampak rewel dan sangat haus, mata cekung, cubitan kulit perut kembali lambat (< 2 detik). BB anak 15 kg. Rencana terapi rehidrasi oral yang paling tepat menurut WHO adalah...',
-          options: { A: 'Oralit 75 mL/kgBB (1.125 mL) diberikan dalam 3 jam pertama', B: 'Oralit 50–100 mL setiap kali BAB cair', C: 'Infus Ringer Laktat 30 mL/kgBB dalam 30 menit pertama', D: 'Infus Dextrose 5% 100 mL/kgBB dalam 6 jam', E: 'Pemberian Loperamid 2 mg segera' },
-          answer: 'A',
-          explanation: 'Anak menunjukkan tanda Dehidrasi Ringan-Sedang (rewel/gelisah, haus, mata cekung, turgor kembali lambat). Sesuai Rencana Terapi B WHO, diberikan Oralit 75 mL/kgBB dalam 3 jam pertama di fasilitas kesehatan.'
-        }
-      ];
-
-      const count = Math.min(pkg.questionsCount || 10, 25);
-      const out = [];
-      for (let i = 0; i < count; i++) {
-        const base = sampleBank[i % sampleBank.length];
-        out.push({
-          id: `${pkg.id}-Q${i + 1}`,
-          number: i + 1,
-          category: base.category,
-          text: base.text,
-          imageUrl: '',
-          options: { ...base.options },
-          answer: base.answer,
-          explanation: base.explanation
-        });
-      }
-      return out;
+      const serverTimeLimit = (qRes && Number(qRes.timeLimit) > 0) ? Number(qRes.timeLimit) : selectedPackage.durationMin;
+      closeTokenModal();
+      startExamWithQuestions(selectedPackage, questions, null, serverTimeLimit);
     }
 
     // =========================================================================
     // 12. ENGINE RUANG UJIAN CBT (VIEW 3)
     // =========================================================================
-    function startExamWithQuestions(pkg, questions, savedState = null) {
-      const totalSec = (pkg.durationMin || 65) * 60;
+    function startExamWithQuestions(pkg, questions, savedState = null, overrideDurationMin = null) {
+      const durMin = overrideDurationMin || pkg.durationMin || 150;
+      const totalSec = durMin * 60;
       examSession = savedState || {
         sessionId: 'SES-' + Date.now(),
         pkgId: pkg.id,
         pkgName: pkg.name,
         category: pkg.category,
-        pdfUrl: pkg.pdfUrl || '',
         questions: questions,
         answers: {},
         flagged: {},
@@ -2467,7 +2519,6 @@
       document.getElementById('q-flag-checkbox').checked = !!examSession.flagged[idx];
       document.getElementById('q-text-body').textContent = q.text || '';
 
-      // Gambar soal jika ada
       const imgWrap = document.getElementById('q-image-wrap');
       const imgSkel = document.getElementById('q-image-skeleton');
       const imgEl = document.getElementById('q-image-el');
@@ -2483,7 +2534,6 @@
         imgWrap.classList.add('hidden');
       }
 
-      // Opsi Jawaban A–E
       const optsObj = q.options || {};
       const selectedOpt = examSession.answers[idx];
       const optKeys = ['A', 'B', 'C', 'D', 'E'].filter(k => optsObj[k] !== undefined && optsObj[k] !== '');
@@ -2603,7 +2653,7 @@
         return;
       }
       startExamWithQuestions(
-        { id: item.pkgId, name: item.pkgName, durationMin: 65 },
+        { id: item.pkgId, name: item.pkgName, durationMin: 150 },
         item.savedExam.questions,
         item.savedExam
       );
@@ -2622,7 +2672,7 @@
       }
     }
 
-    async function finishAndGradeExam() {
+    function finishAndGradeExam() {
       if (!examSession) return;
       clearInterval(examTimerInterval);
 
@@ -2643,7 +2693,6 @@
         id: examSession.sessionId,
         pkgId: examSession.pkgId,
         pkgName: examSession.pkgName,
-        pdfUrl: examSession.pdfUrl || '',
         attempt: historyList.filter(h => h.pkgId === examSession.pkgId && h.status === 'Selesai').length + 1,
         dateStr: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
         score: score,
@@ -2662,19 +2711,6 @@
       else historyList.push(finishedRecord);
 
       saveLocalState();
-
-      // Kirim hasil ke Google Sheets di latar belakang
-      callGasApi('saveResult', {
-        username: currentUser ? currentUser.username : 'guest',
-        pkgId: finishedRecord.pkgId,
-        pkgName: finishedRecord.pkgName,
-        score: score.toFixed(2),
-        correct,
-        wrong,
-        empty,
-        total
-      }, 'POST');
-
       examSession = null;
       openReviewSession(finishedRecord);
     }
@@ -2873,15 +2909,17 @@
       document.getElementById('viewer-page-num').textContent = viewerCurrentIdx + 1;
       document.getElementById('viewer-page-total').textContent = total;
 
-      const optsHtml = Object.entries(q.options || {}).map(([k, v]) => `
-        <div class="p-2.5 rounded-xl border ${k === rightAns ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-950' : 'border-slate-200 text-slate-700'} text-xs">
-          <strong>${k}.</strong> ${escapeHtml(v)} ${k === rightAns ? ' ✓ (Kunci)' : ''}
-        </div>
-      `).join('');
+      const optsHtml = Object.entries(q.options || {})
+        .filter(([_, v]) => v !== undefined && v !== '')
+        .map(([k, v]) => `
+          <div class="p-2.5 rounded-xl border ${k === rightAns ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-950' : 'border-slate-200 text-slate-700'} text-xs">
+            <strong>${k}.</strong> ${escapeHtml(v)} ${k === rightAns ? ' ✓ (Kunci)' : ''}
+          </div>
+        `).join('');
 
       document.getElementById('viewer-page-body').innerHTML = `
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A]">PEMBAHASAN SOAL NO. ${viewerCurrentIdx + 1} &bull; ${escapeHtml(q.category || 'KLINIS')}</span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A]">PEMBAHASAN SOAL NO. ${viewerCurrentIdx + 1}</span>
           <span class="text-xs font-bold text-slate-500">Jawaban Peserta: <strong>${escapeHtml(userAns || 'Kosong')}</strong> | Kunci: <strong class="text-emerald-700">${escapeHtml(rightAns)}</strong></span>
         </div>
 
@@ -2894,14 +2932,14 @@
         <div class="bg-[#EAF0F3] border-l-4 border-[#0A2A3A] p-4 sm:p-5 rounded-r-2xl space-y-2">
           <div class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A]">Analisis &amp; Pembahasan Klinis</div>
           <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-            ${escapeHtml(q.explanation || 'Pembahasan detail mengacu pada Standar Kompetensi Dokter Indonesia (SKDI) dan pedoman klinis nasional.')}
+            ${escapeHtml(q.explanation || 'Pembahasan belum tersedia untuk nomor ini.')}
           </p>
         </div>
       `;
     }
 
     // =========================================================================
-    // 14. MODAL 3: BELI TOKEN & PEMBAYARAN QRIS
+    // 14. MODAL 3: BELI TOKEN & PEMBAYARAN QRIS (buatPesananBaru & cekStatusPesanan)
     // =========================================================================
     function openBuyTokenModal(preselectName = '') {
       clearInterval(payCountdownTimer);
@@ -2927,7 +2965,7 @@
       } else {
         selectPayMode(false);
         if (preselectName) {
-          const found = packagesList.find(p => p.name === preselectName && p.category !== 'master');
+          const found = packagesList.find(p => p.name.trim().toLowerCase() === preselectName.trim().toLowerCase() && p.category !== 'master');
           if (found) paySelectedPkgIds.add(found.id);
         }
       }
@@ -2964,6 +3002,11 @@
       const q = (document.getElementById('pay-pkg-search').value || '').toLowerCase();
       const playable = packagesList.filter(p => p.category !== 'master' && (!q || p.name.toLowerCase().includes(q)));
 
+      if (playable.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 py-2 text-center">Belum ada paket soal di Google Sheets.</div>`;
+        return;
+      }
+
       container.innerHTML = playable.map(p => {
         const checked = paySelectedPkgIds.has(p.id);
         return `
@@ -2989,14 +3032,14 @@
     function applyPayPromo() {
       const code = document.getElementById('pay-promo-code').value.trim().toUpperCase();
       if (!code) return;
-      if (code === 'VISITE10' || code === 'DOKTERMUDA') {
+      if (code === 'UKMPPD10' || code === 'UNDANA') {
         payAppliedPromo = code;
         payDiscountAmount = 5000;
         showToast(`Kode promo ${code} diterapkan (Potongan Rp 5.000)!`);
       } else {
         payAppliedPromo = '';
         payDiscountAmount = 0;
-        showToast('Kode promo tidak ditemukan atau sudah berakhir.');
+        showToast('Kode promo tidak valid (coba: UKMPPD10 atau UNDANA).');
       }
       updatePaySummary();
     }
@@ -3037,54 +3080,52 @@
       }
 
       const selectedNames = payIsMaster
-        ? ['Master Token All-Access (30 Hari)']
+        ? ['Master Token All-Access (Semua Paket 30 Hari)']
         : Array.from(paySelectedPkgIds).map(id => (packagesList.find(p => p.id === id)?.name || id));
 
       let subtotal = payIsMaster ? 50000 : paySelectedPkgIds.size * 15000;
-      const total = Math.max(0, subtotal - Math.min(subtotal, payDiscountAmount));
+      const fallbackTotal = Math.max(0, subtotal - Math.min(subtotal, payDiscountAmount));
 
       const btn = document.getElementById('btn-create-order');
       btn.disabled = true;
       btn.textContent = 'Membuat tagihan QRIS...';
 
-      const res = await callGasApi('createOrder', {
-        username: currentUser ? currentUser.username : '',
-        nama,
-        wa,
-        type: payIsMaster ? 'MASTER' : 'SATUAN',
-        packages: selectedNames.join(', '),
-        qty: payIsMaster ? 1 : paySelectedPkgIds.size,
-        total,
-        promo: payAppliedPromo
+      const res = await callGasApi('buatPesananBaru', {
+        payload: {
+          nama,
+          wa,
+          username: currentUser ? currentUser.username : '',
+          isMaster: payIsMaster,
+          selectedPackages: payIsMaster ? [] : selectedNames,
+          qty: payIsMaster ? 1 : selectedNames.length,
+          promo: payAppliedPromo
+        }
       }, 'POST');
 
       btn.disabled = false;
       btn.textContent = 'Lanjut ke Pembayaran';
 
-      activeOrderId = (res && res.orderId) ? res.orderId : ('INV-' + Date.now().toString().slice(-6));
-      const qrisUrl = (res && res.qrisUrl) ? res.qrisUrl : '';
-      const adminWa = (res && res.adminWa) ? res.adminWa : '6281234567890';
+      if (!res || (!res.success && !res.orderId)) {
+        showToast((res && (res.message || res.error)) || 'Gagal membuat pesanan. Coba lagi.');
+        return;
+      }
+
+      activeOrderId = res.orderId;
+      const totalFinal = res.totalBayar !== undefined ? Number(res.totalBayar) : fallbackTotal;
+      const qrisUrl = res.qrisUrl || 'https://raw.githubusercontent.com/CatalystT30/tryout-uknpdpd/main/qris-visite.jpg';
+      const adminWa = res.adminWa || '6287775144800';
 
       document.getElementById('pay-step-form').classList.add('hidden');
       document.getElementById('pay-step-detail').classList.remove('hidden');
       document.getElementById('pay-modal-title').textContent = 'Detail Pembayaran QRIS';
       document.getElementById('det-inv-id').textContent = activeOrderId;
       document.getElementById('det-pkg-label').textContent = selectedNames.join(' • ');
-      document.getElementById('det-tot-label').textContent = formatRupiah(total);
+      document.getElementById('det-tot-label').textContent = formatRupiah(totalFinal);
 
       const payBox = document.getElementById('det-pay-box');
-      if (qrisUrl) {
-        payBox.innerHTML = `<img src="${escapeHtml(normalizeImageUrl(qrisUrl))}" alt="QRIS Visite" class="max-h-56 mx-auto rounded-xl border border-slate-200" /><div class="text-[11px] text-slate-500 mt-2">Scan QRIS di atas melalui GoPay, OVO, DANA, ShopeePay, atau Mobile Banking</div>`;
-      } else {
-        payBox.innerHTML = `
-          <div class="text-xs font-extrabold text-[#0A2A3A] mb-1">QRIS VISITE CBT INDONESIA</div>
-          <div class="p-4 rounded-xl bg-[#EAF0F3] text-xs text-slate-600 leading-relaxed">
-            Silakan lakukan transfer sebesar <strong>${formatRupiah(total)}</strong> ke rekening/QRIS resmi Visite, lalu unggah bukti transfer atau klik konfirmasi WhatsApp di bawah.
-          </div>
-        `;
-      }
+      payBox.innerHTML = `<img src="${escapeHtml(normalizeImageUrl(qrisUrl))}" alt="QRIS Visite" class="max-h-56 mx-auto rounded-xl border border-slate-200" /><div class="text-[11px] text-slate-500 mt-2">Scan QRIS di atas melalui GoPay, OVO, DANA, ShopeePay, atau Mobile Banking</div>`;
 
-      const waMsg = encodeURIComponent(`Halo Admin Visite, saya ingin konfirmasi pembayaran:\nNo. Invoice: ${activeOrderId}\nNama: ${nama}\nPaket: ${selectedNames.join(', ')}\nTotal: ${formatRupiah(total)}`);
+      const waMsg = encodeURIComponent(`Halo Admin Visite, saya ingin konfirmasi pembayaran:\nNo. Invoice: ${activeOrderId}\nNama: ${nama}\nPaket: ${selectedNames.join(', ')}\nTotal: ${formatRupiah(totalFinal)}`);
       document.getElementById('btn-wa-confirm').href = `https://wa.me/${adminWa}?text=${waMsg}`;
 
       startPaymentCountdown(3599);
@@ -3106,18 +3147,13 @@
     function startOrderPolling(orderId) {
       clearInterval(payPollTimer);
       payPollTimer = setInterval(async () => {
-        const res = await callGasApi('checkOrderStatus', { orderId }, 'GET');
-        if (res && res.ok && String(res.status).toUpperCase() === 'LUNAS') {
+        const res = await callGasApi('cekStatusPesanan', { orderId }, 'POST');
+        if (res && (res.found || res.ok) && String(res.status || '').toUpperCase() === 'LUNAS') {
           clearInterval(payPollTimer);
           clearInterval(payCountdownTimer);
+
           const issued = Array.isArray(res.tokens) ? res.tokens : (res.token ? [res.token] : []);
-          issued.forEach(tk => {
-            if (!userTokens.some(existing => (typeof existing === 'string' ? existing : existing.code) === tk)) {
-              userTokens.push({ code: tk, daysLeft: tk.startsWith('MST-') ? 30 : undefined });
-            }
-          });
-          saveLocalState();
-          renderUserTokensBox();
+          syncUserTokensFromServer(true);
 
           document.getElementById('pay-step-detail').classList.add('hidden');
           document.getElementById('pay-step-success').classList.remove('hidden');
@@ -3135,20 +3171,19 @@
       const file = input.files && input.files[0];
       if (!file) return;
       const msgEl = document.getElementById('det-upload-msg');
-      msgEl.textContent = 'Mengunggah bukti transfer...';
+      msgEl.textContent = 'Mengunggah bukti transfer ke Google Drive...';
 
       const reader = new FileReader();
       reader.onload = async () => {
-        const base64 = String(reader.result).split(',')[1] || '';
-        const res = await callGasApi('uploadProof', {
+        const res = await callGasApi('uploadBuktiBayar', {
           orderId: activeOrderId,
-          fileName: file.name,
-          mimeType: file.type,
-          base64
+          base64Data: String(reader.result),
+          fileName: file.name
         }, 'POST');
-        msgEl.textContent = (res && res.ok)
+
+        msgEl.textContent = (res && (res.success || res.ok))
           ? 'Bukti transfer berhasil dikirim ke admin!'
-          : 'Bukti tersimpan lokal. Silakan lanjutkan konfirmasi via WhatsApp.';
+          : ((res && res.message) || 'Gagal mengunggah bukti. Silakan kirim lewat WhatsApp.');
       };
       reader.readAsDataURL(file);
     }
@@ -3229,7 +3264,6 @@
           .replace(/\^/g, '**')
           .replace(/%/g, '/100');
 
-        // Auto-tutup kurung yang belum ditutup
         const openCount = (parsed.match(/\(/g) || []).length;
         const closeCount = (parsed.match(/\)/g) || []).length;
         if (openCount > closeCount) parsed += ')'.repeat(openCount - closeCount);
