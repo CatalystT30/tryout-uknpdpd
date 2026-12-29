@@ -1541,21 +1541,27 @@
         return { ok: false, offline: true, message: 'URL GAS belum dikonfigurasi' };
       }
       try {
+        const url = new URL(GAS_API_URL);
+        url.searchParams.set('action', action);
+
         if (method === 'GET') {
-          const url = new URL(GAS_API_URL);
-          url.searchParams.set('action', action);
           Object.entries(payload).forEach(([k, v]) => {
             if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
           });
           const res = await fetch(url.toString(), { method: 'GET' });
           return await res.json();
         } else {
-          const res = await fetch(GAS_API_URL, {
+          const res = await fetch(url.toString(), {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action, ...payload })
+            body: JSON.stringify({ action, type: action, ...payload })
           });
-          return await res.json();
+          const rawText = await res.text();
+          try {
+            return JSON.parse(rawText);
+          } catch (_) {
+            return { ok: false, message: 'Respons server bukan JSON valid. Cek deployment Apps Script.' };
+          }
         }
       } catch (err) {
         return { ok: false, offline: true, message: err.message || 'Gagal terhubung ke server' };
@@ -1741,22 +1747,35 @@
       btn.disabled = false;
       btn.textContent = 'Masuk ke Portal';
 
-      if (res && res.ok && res.user) {
-        currentUser = res.user;
+      const isSuccess = res && (
+        res.ok === true ||
+        res.success === true ||
+        String(res.status || '').toLowerCase() === 'success' ||
+        String(res.status || '').toLowerCase() === 'ok'
+      );
+
+      if (isSuccess) {
+        const uData = res.user || res.data || res;
+        currentUser = {
+          username: uData.username || username,
+          nama: uData.nama || uData.namaLengkap || uData.name || username,
+          info: uData.info || uData.kelas || uData.keterangan || 'Peserta Visite'
+        };
         if (Array.isArray(res.tokens)) userTokens = res.tokens;
+        else if (Array.isArray(uData.tokens)) userTokens = uData.tokens;
+
         saveLocalState();
         closeAuthModal();
         enterPortalDashboard();
-        showToast(`Selamat datang kembali, ${currentUser.nama || currentUser.username}!`);
+        showToast(`Selamat datang kembali, ${currentUser.nama}!`);
       } else if (res && res.offline) {
-        // Mode fallback lokal jika GAS sedang offline
         currentUser = { username, nama: username, info: 'Dokter Muda Visite' };
         saveLocalState();
         closeAuthModal();
         enterPortalDashboard();
         showToast('Masuk dalam mode lokal.');
       } else {
-        showAuthError((res && res.message) || 'Username atau password tidak sesuai.');
+        showAuthError((res && (res.message || res.error)) || 'Username atau password tidak sesuai.');
       }
     }
 
