@@ -1534,17 +1534,18 @@
       return raw;
     }
 
-    function normalizePdfViewerUrl(url, pageNum) {
-      if (!url) return '';
-      let raw = String(url).trim();
-      const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-        raw = `https://drive.google.com/file/d/${match[1]}/preview`;
-      }
-      if (pageNum && !raw.includes('#page=')) {
-        raw += `#page=${pageNum}`;
-      }
-      return raw;
+    function explanationDoc(value) {
+      let v = String(value || '').trim();
+      const hash = (v.match(/#.*$/) || [''])[0];
+      const drive = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+      if (drive) return { type: 'pdf', src: `https://drive.google.com/file/d/${drive[1]}/preview${hash}` };
+      const gdoc = v.match(/docs\.google\.com\/(presentation|document)\/d\/([\w-]+)/);
+      if (gdoc) return { type: 'pdf', src: `https://docs.google.com/${gdoc[1]}/d/${gdoc[2]}/preview${hash}` };
+      const isPdf = /\.pdf(\?|#|$)/i.test(v);
+      const isImg = /\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(v) || v.startsWith('data:image/');
+      if (!isPdf && !isImg) return null;
+      if (!/^(https?:\/\/|data:image\/|\/|\.\/)/i.test(v)) v = './' + v;
+      return { type: isPdf ? 'pdf' : 'img', src: v.replace(/ /g, '%20') };
     }
 
     function updateDashboardHeaderDate() {
@@ -2362,6 +2363,7 @@
         const pkg = selectedPackage;
         const qRes = await gasRequest('getQuestions', { examName: pkg.name });
         if (!qRes?.questions?.length) throw new Error('Soal untuk paket ini belum tersedia di server.');
+        syncUserTokensFromServer(true);
         pkg.durationMinutes = qRes.timeLimit || pkg.durationMinutes;
         const normalizedQuestions = mapQuestions(qRes.questions, pkg.category);
 
@@ -2562,6 +2564,9 @@
       } else {
         imgWrap.classList.add('hidden');
       }
+
+      // Muat lebih dulu gambar 3 soal berikutnya
+      examSession.questions.slice(idx + 1, idx + 4).forEach(n => { if (n.image) new Image().src = n.image; });
 
       // Opsi Jawaban A-E
       const selected = examSession.answers[idx] || '';
@@ -2921,7 +2926,10 @@
           `;
         }).join('');
 
-      document.getElementById('rev-q-exp-preview').textContent = q.explanation
+      const expDoc = explanationDoc(q.explanation);
+      document.getElementById('rev-q-exp-preview').textContent = expDoc
+        ? 'Dokumen pembahasan siap dibuka lewat tombol "Buka pembahasan".'
+        : q.explanation
         ? q.explanation
         : 'Klik "Buka pembahasan" untuk membuka viewer pembahasan lengkap kasus ini.';
 
@@ -3019,17 +3027,15 @@
       document.getElementById('viewer-page-total').textContent = String(total);
 
       const q = revAttempt?.questions?.[viewerCurrentIdx];
-      const pkgObj = allPackages.find(p => p.id === revAttempt?.packageId || p.name === revAttempt?.packageName);
-      const pdfLink = revAttempt?.pdfUrl || pkgObj?.pdfUrl || '';
-
-      if (pdfLink && (!q || !q.explanation)) {
-        const pageNum = q?.pdfPage || viewerCurrentIdx + 1;
-        const embedUrl = normalizePdfViewerUrl(pdfLink, pageNum);
+      const doc = explanationDoc(q?.explanation);
+      document.getElementById('viewer-zoom-sheet').style.maxWidth = doc ? '100%' : '';
+      if (doc) {
+        const src = escapeHtml(doc.src);
         body.innerHTML = `
-          <div class="w-full h-[72vh] rounded-xl overflow-hidden border border-slate-200">
-            <iframe src="${escapeHtml(embedUrl)}" class="w-full h-full border-0" allow="autoplay"></iframe>
-          </div>
-        `;
+          <div class="text-right mb-2"><a href="${src}" target="_blank" rel="noopener" class="inline-block px-4 py-2 rounded-full bg-[#0A2A3A] text-white text-xs font-extrabold">Buka di tab baru &nearr;</a></div>
+          ${doc.type === 'pdf'
+            ? `<iframe src="${src}" title="Pembahasan" class="w-full h-[75vh] rounded-xl border border-slate-200 bg-white"></iframe>`
+            : `<img src="${src}" alt="Pembahasan" class="w-full rounded-xl border border-slate-200" />`}`;
         return;
       }
 
