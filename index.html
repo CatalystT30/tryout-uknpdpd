@@ -40,6 +40,7 @@
        ===================================================================== -->
   <script>
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwSCgqqpleOj-obWmnNj5J9I9JhESxJScelu_Hsls6FDZF0T2M5BvHhEfkflbj_AD02/exec";
+    const ADMIN_WA = ""; // isi nomor admin, format 628xxxxxxxxxx
   </script>
 
   <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
@@ -601,16 +602,27 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0A2A3A] tracking-tight mt-0.5">Riwayat pengerjaan</h1>
         </div>
 
-        <!-- Segmented Toggle [ Paket saya | Riwayat ] -->
-        <div class="inline-flex items-center bg-[#EAF0F3] p-1 rounded-full self-start sm:self-auto">
-          <button type="button" onclick="switchPortalTab('dashboard')"
-            class="px-4 py-1.5 rounded-full text-xs font-extrabold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer">
-            Paket saya
+        <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <button type="button" onclick="syncUserHistoryFromServer(false)" id="btn-sync-history"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-[#0A2A3A] shadow-sm transition cursor-pointer"
+            title="Sinkronkan riwayat pengerjaan dengan Google Sheets">
+            <svg class="w-3.5 h-3.5 text-[#1C8C7A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="history-sync-label">Sinkronkan</span>
           </button>
-          <button type="button" onclick="switchPortalTab('riwayat')"
-            class="px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer">
-            Riwayat
-          </button>
+
+          <!-- Segmented Toggle [ Paket saya | Riwayat ] -->
+          <div class="inline-flex items-center bg-[#EAF0F3] p-1 rounded-full">
+            <button type="button" onclick="switchPortalTab('dashboard')"
+              class="px-4 py-1.5 rounded-full text-xs font-extrabold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer">
+              Paket saya
+            </button>
+            <button type="button" onclick="switchPortalTab('riwayat')"
+              class="px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer">
+              Riwayat
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1310,195 +1322,184 @@
       </div>
     </div>
   </div>
-
-  <!-- =====================================================================
-       SCRIPT UTAMA APLIKASI VISITE (TERHUBUNG PENUH KE CODE.GS)
-       ===================================================================== -->
-  <script>
-    // =========================================================================
-    // 1. KONSTANTA, KATALOG DEFAULT & REFERENSI 104 NILAI NORMAL LAB
-    // =========================================================================
-    const STORE_USER = 'visite_cbt_user_v3';
-    const STORE_HISTORY = 'visite_cbt_history_v3';
-    const STORE_TOKENS = 'visite_cbt_tokens_v3';
-
-    const MASTER_PACKAGE_CARD = {
-      id: 'MST-30D',
-      name: 'Master Token All-Access (30 Hari)',
-      category: 'master',
-      questionsCount: 1000,
-      durationMin: 150,
-      price: 50000,
-      tag: 'ALL-ACCESS 30 HARI',
-      desc: 'Buka seluruh paket Try Out & Drill Sistem di portal Visite tanpa batas selama 30 hari.'
+  <!-- LANJUTKAN DENGAN BAGIAN 2 TEPAT DI BAWAH BARIS INI -->
+<script>
+    // =====================================================================
+    // STATE GLOBAL & PENYIMPANAN LOKAL
+    // =====================================================================
+    const STORAGE_KEYS = {
+      USER: 'visite_cbt_user_v2',
+      PACKAGES: 'visite_cbt_packages_v2',
+      TOKENS: 'visite_cbt_tokens_v2',
+      HISTORY: 'visite_cbt_history_v2',
+      PAUSED: 'visite_cbt_paused_v2'
     };
 
-    const DEFAULT_PACKAGES = [
-      MASTER_PACKAGE_CARD
-    ];
-
-    const LAB_REFERENCE_DATA = [
-      // Hematologi (18)
-      { cat: 'Hematologi', name: 'Hemoglobin (Pria)', val: '13,5 – 17,5 g/dL' },
-      { cat: 'Hematologi', name: 'Hemoglobin (Wanita)', val: '12,0 – 15,5 g/dL' },
-      { cat: 'Hematologi', name: 'Hematokrit (Pria)', val: '40 – 52 %' },
-      { cat: 'Hematologi', name: 'Hematokrit (Wanita)', val: '36 – 48 %' },
-      { cat: 'Hematologi', name: 'Eritrosit (Pria)', val: '4,5 – 5,9 × 10⁶/µL' },
-      { cat: 'Hematologi', name: 'Eritrosit (Wanita)', val: '4,1 – 5,1 × 10⁶/µL' },
-      { cat: 'Hematologi', name: 'Leukosit (WBC)', val: '4.000 – 11.000 /µL' },
-      { cat: 'Hematologi', name: 'Trombosit (PLT)', val: '150.000 – 450.000 /µL' },
-      { cat: 'Hematologi', name: 'MCV (Mean Corpuscular Volume)', val: '80 – 100 fL' },
-      { cat: 'Hematologi', name: 'MCH (Mean Corpuscular Hb)', val: '27 – 33 pg' },
-      { cat: 'Hematologi', name: 'MCHC', val: '32 – 36 g/dL' },
-      { cat: 'Hematologi', name: 'RDW-CV', val: '11,5 – 14,5 %' },
-      { cat: 'Hematologi', name: 'Retikulosit', val: '0,5 – 2,0 %' },
-      { cat: 'Hematologi', name: 'LED (Pria / Wanita)', val: '< 15 / < 20 mm/jam' },
-      { cat: 'Hematologi', name: 'Hitung Jenis: Basofil / Eosinofil', val: '0–1% / 1–3%' },
-      { cat: 'Hematologi', name: 'Hitung Jenis: Neutrofil Batang / Segmen', val: '2–6% / 50–70%' },
-      { cat: 'Hematologi', name: 'Hitung Jenis: Limfosit / Monosit', val: '20–40% / 2–8%' },
-      { cat: 'Hematologi', name: 'Feritin Serum (Pria / Wanita)', val: '30–400 / 15–150 ng/mL' },
-      // Hemostasis (8)
-      { cat: 'Hemostasis', name: 'Waktu Perdarahan (BT - Duke/Ivy)', val: '1 – 6 menit' },
-      { cat: 'Hemostasis', name: 'Waktu Pembekuan (CT)', val: '5 – 15 menit' },
-      { cat: 'Hemostasis', name: 'Protrombin Time (PT)', val: '11 – 13,5 detik' },
-      { cat: 'Hemostasis', name: 'INR (Normal / Terapi Warfarin)', val: '0,8 – 1,2 / 2,0 – 3,0' },
-      { cat: 'Hemostasis', name: 'aPTT', val: '25 – 35 detik' },
-      { cat: 'Hemostasis', name: 'Fibrinogen', val: '200 – 400 mg/dL' },
-      { cat: 'Hemostasis', name: 'D-Dimer', val: '< 500 ng/mL FEU' },
-      { cat: 'Hemostasis', name: 'Serum Iron / TIBC', val: '60–170 / 250–450 µg/dL' },
-      // Kimia Darah & Metabolik (14)
-      { cat: 'Kimia Darah', name: 'Glukosa Darah Puasa (GDP)', val: '70 – 99 mg/dL' },
-      { cat: 'Kimia Darah', name: 'Glukosa 2 Jam PP / TTGO', val: '< 140 mg/dL' },
-      { cat: 'Kimia Darah', name: 'Glukosa Darah Sewaktu (GDS)', val: '< 200 mg/dL' },
-      { cat: 'Kimia Darah', name: 'HbA1c (Normal / Target DM)', val: '< 5,7 % / < 7,0 %' },
-      { cat: 'Kimia Darah', name: 'Kolesterol Total', val: '< 200 mg/dL' },
-      { cat: 'Kimia Darah', name: 'Kolesterol LDL (Optimal)', val: '< 100 mg/dL' },
-      { cat: 'Kimia Darah', name: 'Kolesterol HDL (Pria / Wanita)', val: '> 40 / > 50 mg/dL' },
-      { cat: 'Kimia Darah', name: 'Trigliserida', val: '< 150 mg/dL' },
-      { cat: 'Kimia Darah', name: 'Asam Urat (Pria / Wanita)', val: '3,5–7,2 / 2,6–6,0 mg/dL' },
-      { cat: 'Kimia Darah', name: 'Protein Total', val: '6,0 – 8,3 g/dL' },
-      { cat: 'Kimia Darah', name: 'Albumin', val: '3,5 – 5,0 g/dL' },
-      { cat: 'Kimia Darah', name: 'Globulin', val: '2,0 – 3,5 g/dL' },
-      { cat: 'Kimia Darah', name: 'Laktat Serum', val: '0,5 – 2,2 mmol/L' },
-      { cat: 'Kimia Darah', name: 'CRP (C-Reactive Protein)', val: '< 5,0 mg/L' },
-      // Fungsi Hati & Pankreas (12)
-      { cat: 'Fungsi Hati', name: 'AST / SGOT', val: '8 – 40 U/L' },
-      { cat: 'Fungsi Hati', name: 'ALT / SGPT', val: '7 – 56 U/L' },
-      { cat: 'Fungsi Hati', name: 'Bilirubin Total', val: '0,1 – 1,2 mg/dL' },
-      { cat: 'Fungsi Hati', name: 'Bilirubin Direk (Terkonjugasi)', val: '0,0 – 0,3 mg/dL' },
-      { cat: 'Fungsi Hati', name: 'Bilirubin Indirek', val: '0,1 – 0,9 mg/dL' },
-      { cat: 'Fungsi Hati', name: 'Alkali Fosfatase (ALP)', val: '44 – 147 U/L' },
-      { cat: 'Fungsi Hati', name: 'Gamma-GT (GGT)', val: '8 – 61 U/L' },
-      { cat: 'Fungsi Hati', name: 'Amilase Serum', val: '30 – 110 U/L' },
-      { cat: 'Fungsi Hati', name: 'Lipase Serum', val: '10 – 140 U/L' },
-      { cat: 'Fungsi Hati', name: 'Amonia Plasma', val: '15 – 45 µg/dL' },
-      { cat: 'Fungsi Hati', name: 'LDH (Laktat Dehidrogenase)', val: '140 – 280 U/L' },
-      { cat: 'Fungsi Hati', name: 'Ceruloplasmin', val: '20 – 40 mg/dL' },
-      // Fungsi Ginjal & Elektrolit (14)
-      { cat: 'Ginjal & Elektrolit', name: 'Ureum Darah', val: '15 – 40 mg/dL' },
-      { cat: 'Ginjal & Elektrolit', name: 'BUN (Blood Urea Nitrogen)', val: '7 – 20 mg/dL' },
-      { cat: 'Ginjal & Elektrolit', name: 'Kreatinin Serum (Pria / Wanita)', val: '0,7–1,3 / 0,6–1,1 mg/dL' },
-      { cat: 'Ginjal & Elektrolit', name: 'eGFR (Normal)', val: '≥ 90 mL/menit/1,73m²' },
-      { cat: 'Ginjal & Elektrolit', name: 'Natrium (Na⁺)', val: '135 – 145 mEq/L' },
-      { cat: 'Ginjal & Elektrolit', name: 'Kalium (K⁺)', val: '3,5 – 5,0 mEq/L' },
-      { cat: 'Ginjal & Elektrolit', name: 'Klorida (Cl⁻)', val: '98 – 107 mEq/L' },
-      { cat: 'Ginjal & Elektrolit', name: 'Kalsium Total (Ca)', val: '8,5 – 10,5 mg/dL' },
-      { cat: 'Ginjal & Elektrolit', name: 'Kalsium Ion (Ca²⁺)', val: '4,5 – 5,3 mg/dL' },
-      { cat: 'Ginjal & Elektrolit', name: 'Magnesium (Mg²⁺)', val: '1,7 – 2,2 mg/dL' },
-      { cat: 'Ginjal & Elektrolit', name: 'Fosfat Anorganik', val: '2,5 – 4,5 mg/dL' },
-      { cat: 'Ginjal & Elektrolit', name: 'Osmolalitas Serum', val: '275 – 295 mOsm/kg' },
-      { cat: 'Ginjal & Elektrolit', name: 'Anion Gap Serum', val: '8 – 16 mEq/L' },
-      { cat: 'Ginjal & Elektrolit', name: 'Cystatin C', val: '0,5 – 1,0 mg/dL' },
-      // Marka Jantung (6)
-      { cat: 'Marka Jantung', name: 'Troponin I (hs-cTnI)', val: '< 0,04 ng/mL' },
-      { cat: 'Marka Jantung', name: 'Troponin T (hs-cTnT)', val: '< 14 ng/L' },
-      { cat: 'Marka Jantung', name: 'CK-MB', val: '< 5 ng/mL (< 25 U/L)' },
-      { cat: 'Marka Jantung', name: 'CK Total (Creatine Kinase)', val: '30 – 200 U/L' },
-      { cat: 'Marka Jantung', name: 'BNP (B-type Natriuretic Peptide)', val: '< 100 pg/mL' },
-      { cat: 'Marka Jantung', name: 'NT-proBNP (< 75 th)', val: '< 125 pg/mL' },
-      // Endokrin & Tiroid (10)
-      { cat: 'Endokrin & Tiroid', name: 'TSH (Thyroid Stimulating Hormone)', val: '0,4 – 4,0 mIU/L' },
-      { cat: 'Endokrin & Tiroid', name: 'Free T4 (FT4)', val: '0,8 – 1,8 ng/dL' },
-      { cat: 'Endokrin & Tiroid', name: 'Free T3 (FT3)', val: '2,3 – 4,2 pg/mL' },
-      { cat: 'Endokrin & Tiroid', name: 'Total T4 / Total T3', val: '5–12 µg/dL / 80–200 ng/dL' },
-      { cat: 'Endokrin & Tiroid', name: 'Kortisol Pagi (08.00)', val: '5 – 25 µg/dL' },
-      { cat: 'Endokrin & Tiroid', name: 'ACTH Plasma Pagi', val: '10 – 60 pg/mL' },
-      { cat: 'Endokrin & Tiroid', name: 'Hormon Paratiroid (PTH Intact)', val: '10 – 65 pg/mL' },
-      { cat: 'Endokrin & Tiroid', name: 'Prolaktin (Pria / Wanita)', val: '< 15 / < 25 ng/mL' },
-      { cat: 'Endokrin & Tiroid', name: 'Insulin Puasa', val: '2,6 – 24,9 µIU/mL' },
-      { cat: 'Endokrin & Tiroid', name: 'Beta-hCG (Tidak Hamil)', val: '< 5 mIU/mL' },
-      // Analisa Gas Darah / AGD (7)
-      { cat: 'Analisa Gas Darah', name: 'pH Darah Arteri', val: '7,35 – 7,45' },
-      { cat: 'Analisa Gas Darah', name: 'PaCO₂', val: '35 – 45 mmHg' },
-      { cat: 'Analisa Gas Darah', name: 'PaO₂', val: '80 – 100 mmHg' },
-      { cat: 'Analisa Gas Darah', name: 'HCO₃⁻ (Bikarbonat)', val: '22 – 26 mEq/L' },
-      { cat: 'Analisa Gas Darah', name: 'Base Excess (BE)', val: '-2 s/d +2 mEq/L' },
-      { cat: 'Analisa Gas Darah', name: 'Saturasi O₂ (SaO₂)', val: '95 – 100 %' },
-      { cat: 'Analisa Gas Darah', name: 'AaDO₂ (Alveolar-arterial gradient)', val: '5 – 15 mmHg' },
-      // Urinalisis (9)
-      { cat: 'Urinalisis', name: 'Berat Jenis Urin (SG)', val: '1,005 – 1,030' },
-      { cat: 'Urinalisis', name: 'pH Urin', val: '4,5 – 8,0' },
-      { cat: 'Urinalisis', name: 'Protein Urin Kualitatif / 24 Jam', val: 'Negatif / < 150 mg/24j' },
-      { cat: 'Urinalisis', name: 'Glukosa & Keton Urin', val: 'Negatif' },
-      { cat: 'Urinalisis', name: 'Bilirubin & Nitrit Urin', val: 'Negatif' },
-      { cat: 'Urinalisis', name: 'Urobilinogen Urin', val: '0,1 – 1,0 EU/dL' },
-      { cat: 'Urinalisis', name: 'Leukosit Urin (Sedimen)', val: '0 – 5 /LPB' },
-      { cat: 'Urinalisis', name: 'Eritrosit Urin (Sedimen)', val: '0 – 2 /LPB' },
-      { cat: 'Urinalisis', name: 'Albumin-Creatinine Ratio (uACR)', val: '< 30 mg/g' },
-      // Cairan Serebrospinal / LCS (6)
-      { cat: 'LCS (Pungsi Lumbal)', name: 'Tekanan Pembukaan LCS', val: '70 – 180 mmH₂O' },
-      { cat: 'LCS (Pungsi Lumbal)', name: 'Tampilan & Warna LCS', val: 'Jernih, tidak berwarna' },
-      { cat: 'LCS (Pungsi Lumbal)', name: 'Jumlah Sel LCS (Dewasa)', val: '0 – 5 sel/µL (limfosit)' },
-      { cat: 'LCS (Pungsi Lumbal)', name: 'Protein Total LCS', val: '15 – 45 mg/dL' },
-      { cat: 'LCS (Pungsi Lumbal)', name: 'Glukosa LCS', val: '45 – 80 mg/dL' },
-      { cat: 'LCS (Pungsi Lumbal)', name: 'Rasio Glukosa LCS : Darah', val: '≥ 0,6 (60%)' }
-    ];
-
-    // =========================================================================
-    // 2. STATE APLIKASI GLOBAL
-    // =========================================================================
     let currentUser = null;
-    let packagesList = [...DEFAULT_PACKAGES];
+    let allPackages = [];
     let userTokens = [];
-    let historyList = [];
-    let selectedPackage = null;
-
-    // Filter States
-    let landingFilter = 'all';
-    let portalCatFilter = 'all';
+    let userHistory = [];
+    let portalCategoryFilter = 'all';
     let portalSearchQuery = '';
     let historyStatusFilter = 'all';
+    let landingFilter = 'all';
+    let selectedPackage = null;
 
-    // Payment Modal States
+    // State Ujian Aktif
+    let examSession = null;
+    let examTimerInterval = null;
+    let examPaused = false;
+
+    // State Pembahasan & Viewer
+    let revAttempt = null;
+    let revCurrentIdx = 0;
+    let revGridFilter = 'all';
+    let viewerCurrentIdx = 0;
+    let viewerZoom = 1;
+
+    // State Pembayaran
     let payIsMaster = false;
     let paySelectedPkgIds = new Set();
     let payDiscountAmount = 0;
-    let payAppliedPromo = '';
-    let activeOrderId = null;
-    let payCountdownTimer = null;
-    let payPollTimer = null;
+    let payPromoApplied = '';
+    let payCountdownInterval = null;
+    let payStatusPollInterval = null;
+    let activeOrderId = '';
+    let orderPollBusy = false;
 
-    // Exam States
-    let examSession = null;
-    let examTimerInterval = null;
-
-    // Review & Viewer States
-    let revSession = null;
-    let revCurrentIdx = 0;
-    let revGridFilter = 'all';
-    let viewerZoom = 1.0;
-    let viewerCurrentIdx = 0;
-
-    // Calculator State
+    // State Kalkulator
     let calcExpr = '';
-    let calcLastAns = '0';
+    let calcLastAns = 0;
 
-    // =========================================================================
-    // 3. HELPER & KOMUNIKASI API GOOGLE APPS SCRIPT
-    // =========================================================================
+    // =====================================================================
+    // INISIALISASI APLIKASI
+    // =====================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initDraggableCalc();
+      startUknpdpdCountdown();
+      updateDashboardHeaderDate();
+
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('user-menu-wrap');
+        if (wrap && !wrap.contains(e.target)) closeProfileMenu();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closePembahasanViewer();
+          closeLabModal();
+          closeTokenModal();
+          closeAuthModal();
+          closeBuyTokenModal();
+        } else if (!document.getElementById('modal-pembahasan-viewer').classList.contains('hidden')) {
+          if (e.key === 'ArrowLeft') stepViewerPage(-1);
+          if (e.key === 'ArrowRight') stepViewerPage(1);
+        } else if (!document.getElementById('view-exam').classList.contains('hidden') && !examPaused) {
+          if (e.key === 'ArrowLeft') navigateQuestion(-1);
+          if (e.key === 'ArrowRight') navigateQuestion(1);
+        }
+      });
+
+      restoreSessionAndBootstrap();
+    });
+
+    async function restoreSessionAndBootstrap() {
+      try {
+        const savedUser = localStorage.getItem(STORAGE_KEYS.USER);
+        const savedPkgs = localStorage.getItem(STORAGE_KEYS.PACKAGES);
+        if (savedPkgs) allPackages = JSON.parse(savedPkgs) || [];
+        if (savedUser) currentUser = JSON.parse(savedUser);
+      } catch (_) {}
+
+      renderLandingProducts();
+
+      if (currentUser && currentUser.username) {
+        loadUserScopedCache();
+        enterPortalUI();
+        await Promise.all([
+          loadPackagesFromServer(false),
+          syncUserTokensFromServer(true),
+          syncUserHistoryFromServer(true)
+        ]);
+      } else {
+        loadPackagesFromServer(false);
+      }
+    }
+
+    function loadUserScopedCache() {
+      if (!currentUser) return;
+      const uKey = currentUser.username.toLowerCase();
+      try {
+        userTokens = JSON.parse(localStorage.getItem(`${STORAGE_KEYS.TOKENS}_${uKey}`) || '[]');
+        userHistory = JSON.parse(localStorage.getItem(`${STORAGE_KEYS.HISTORY}_${uKey}`) || '[]');
+      } catch (_) {
+        userTokens = [];
+        userHistory = [];
+      }
+    }
+
+    function saveUserScopedCache() {
+      if (!currentUser) return;
+      const uKey = currentUser.username.toLowerCase();
+      try {
+        localStorage.setItem(`${STORAGE_KEYS.TOKENS}_${uKey}`, JSON.stringify(userTokens));
+        localStorage.setItem(`${STORAGE_KEYS.HISTORY}_${uKey}`, JSON.stringify(userHistory));
+      } catch (_) {}
+    }
+
+    // =====================================================================
+    // KOMUNIKASI API GOOGLE APPS SCRIPT (GAS)
+    // =====================================================================
+    async function gasRequest(action, payload = {}, method = 'POST') {
+      if (!GAS_API_URL || GAS_API_URL.includes('ISI_URL')) {
+        throw new Error('URL Google Apps Script belum dikonfigurasi.');
+      }
+
+      let url = GAS_API_URL;
+      const opt = { method, redirect: 'follow' };
+      if (method === 'GET') {
+        url += `?${new URLSearchParams({ action, ...payload })}`;
+      } else {
+        opt.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+        opt.body = JSON.stringify({ action, ...payload });
+      }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 45000);
+      let data;
+      try {
+        const res = await fetch(url, { ...opt, signal: ctrl.signal });
+        data = JSON.parse(await res.text());
+      } catch (err) {
+        console.error('GAS', action, err);
+        if (err.name === 'AbortError') throw new Error('Server terlalu lama merespons. Coba lagi.');
+        if (err instanceof SyntaxError) throw new Error('Balasan server bukan JSON. Cek deployment Apps Script (akses: Anyone).');
+        throw new Error('Tidak bisa terhubung ke server.');
+      } finally {
+        clearTimeout(timer);
+      }
+      if (data && (data.success === false || data.ok === false || data.status === 'error' || data.error)) {
+        console.warn('GAS', action, data);
+        throw new Error(data.message || (typeof data.error === 'string' ? data.error : `Permintaan "${action}" ditolak server.`));
+      }
+      return data;
+    }
+
+    // =====================================================================
+    // UTILITAS UI, FORMATTER, TOAST & URL DRIVE
+    // =====================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById('global-toast');
+      const txt = document.getElementById('global-toast-text');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => box.classList.add('hidden'), 3400);
+    }
+
     function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -1507,165 +1508,89 @@
     }
 
     function formatRupiah(num) {
-      const n = Number(num) || 0;
-      return 'Rp ' + n.toLocaleString('id-ID');
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
-    function formatScoreID(score) {
-      const n = Number(score) || 0;
-      return n.toFixed(2).replace('.', ',');
+    function formatCommaScore(num) {
+      return Number(num || 0).toFixed(2).replace('.', ',');
     }
 
-    function normalizeImageUrl(url) {
+    function formatSecondsHMS(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return [h, m, r].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function normalizeDriveImageUrl(url) {
       if (!url) return '';
-      let s = String(url).trim();
-      const driveMatch = s.match(/(?:\/file\/d\/|\/d\/|[?&]id=)([a-zA-Z0-9_-]{20,})/);
-      if (driveMatch && driveMatch[1] && (s.includes('drive.google.com') || s.includes('docs.google.com'))) {
-        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1200`;
+      const raw = String(url).trim();
+      if (raw.includes('drive.google.com/thumbnail')) return raw;
+      const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://lh3.googleusercontent.com/d/${match[1]}`;
       }
-      if (!/^(https?:\/\/|data:image\/|\/|\.\/)/i.test(s)) {
-        s = './' + s;
-      }
-      if (/\s/.test(s)) {
-        s = s.replace(/ /g, '%20');
-      }
-      return s;
+      return raw;
     }
 
-    let toastTimeout = null;
-    function showToast(msg, ms = 3200) {
-      const el = document.getElementById('global-toast');
-      const txt = document.getElementById('global-toast-text');
-      if (!el || !txt) return;
-      txt.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => el.classList.add('hidden'), ms);
-    }
-
-    async function callGasApi(action, payload = {}, method = 'POST') {
-      if (!GAS_API_URL || GAS_API_URL.includes('ISI_URL')) {
-        return { ok: false, offline: true, message: 'URL GAS belum dikonfigurasi' };
+    function normalizePdfViewerUrl(url, pageNum) {
+      if (!url) return '';
+      let raw = String(url).trim();
+      const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        raw = `https://drive.google.com/file/d/${match[1]}/preview`;
       }
-      try {
-        const url = new URL(GAS_API_URL);
-        url.searchParams.set('action', action);
-
-        if (method === 'GET') {
-          Object.entries(payload).forEach(([k, v]) => {
-            if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
-          });
-          const res = await fetch(url.toString(), { method: 'GET' });
-          const rawText = await res.text();
-          return JSON.parse(rawText);
-        } else {
-          const res = await fetch(url.toString(), {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action, type: action, ...payload })
-          });
-          const rawText = await res.text();
-          try {
-            return JSON.parse(rawText);
-          } catch (_) {
-            return { ok: false, message: 'Respons server bukan JSON valid. Pastikan Apps Script sudah di-Deploy (New version).' };
-          }
-        }
-      } catch (err) {
-        return { ok: false, offline: true, message: err.message || 'Gagal terhubung ke server' };
+      if (pageNum && !raw.includes('#page=')) {
+        raw += `#page=${pageNum}`;
       }
+      return raw;
     }
 
-    function saveLocalState() {
-      try {
-        if (currentUser) localStorage.setItem(STORE_USER, JSON.stringify(currentUser));
-        else localStorage.removeItem(STORE_USER);
-        localStorage.setItem(STORE_HISTORY, JSON.stringify(historyList));
-        localStorage.setItem(STORE_TOKENS, JSON.stringify(userTokens));
-      } catch (_) {}
-    }
-
-    function loadLocalState() {
-      try {
-        const u = localStorage.getItem(STORE_USER);
-        if (u) currentUser = JSON.parse(u);
-        const h = localStorage.getItem(STORE_HISTORY);
-        if (h) historyList = JSON.parse(h);
-        const t = localStorage.getItem(STORE_TOKENS);
-        if (t) userTokens = JSON.parse(t);
-      } catch (_) {}
-    }
-
-    function mergeServerTokens(masterTokObj, savedTokArr) {
-      const merged = [];
-      const seen = new Set();
-
-      if (masterTokObj && masterTokObj.tokenCode && !masterTokObj.isExpired) {
-        const code = String(masterTokObj.tokenCode).trim().toUpperCase();
-        seen.add(code);
-        merged.push({
-          code,
-          pkgName: `Master Token All-Access (${masterTokObj.remainingLabel || 'Aktif'})`,
-          daysLeft: masterTokObj.remainingDays,
-          remainingLabel: masterTokObj.remainingLabel || '30h',
-          status: masterTokObj.status || 'AKTIF (DIKLAIM)',
-          isMaster: true
-        });
-      }
-
-      if (Array.isArray(savedTokArr)) {
-        savedTokArr.forEach(item => {
-          const code = typeof item === 'string'
-            ? item.trim().toUpperCase()
-            : String(item.code || item.token || item.tokenCode || '').trim().toUpperCase();
-          if (!code || seen.has(code)) return;
-          seen.add(code);
-          merged.push({
-            code,
-            pkgName: typeof item === 'object' ? (item.examName || item.pkgName || 'Paket Satuan') : 'Paket Satuan',
-            status: typeof item === 'object' ? (item.status || 'TERJUAL') : 'TERJUAL',
-            isMaster: code.startsWith('MST-')
-          });
-        });
-      }
-
-      userTokens = merged;
-      saveLocalState();
-      renderUserTokensBox();
-    }
-
-    // =========================================================================
-    // 4. NAVIGASI VIEW UTAMA (LANDING / PORTAL / EXAM / REVIEW)
-    // =========================================================================
-    function switchMainView(viewName) {
-      ['view-landing', 'view-portal', 'view-exam', 'view-review'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
+    function updateDashboardHeaderDate() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
       });
-      const target = document.getElementById('view-' + viewName);
-      if (target) target.classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+      const el = document.getElementById('dash-date-label');
+      if (el) el.textContent = dateStr;
 
-    function handleEnterPortal(authMode = 'login') {
-      if (currentUser && currentUser.username) {
-        enterPortalDashboard();
-      } else {
-        openAuthModal(authMode);
+      const hour = now.getHours();
+      let greet = 'Selamat malam';
+      if (hour >= 4 && hour < 11) greet = 'Selamat pagi';
+      else if (hour >= 11 && hour < 15) greet = 'Selamat siang';
+      else if (hour >= 15 && hour < 19) greet = 'Selamat sore';
+
+      const gEl = document.getElementById('dash-greeting-title');
+      if (gEl && currentUser) {
+        gEl.textContent = `${greet}, ${currentUser.nama || currentUser.username}.`;
       }
     }
 
-    function backToLanding() {
-      switchMainView('landing');
+    function startUknpdpdCountdown() {
+      const target = new Date('2027-02-14T08:00:00+07:00').getTime();
+      const tick = () => {
+        const el = document.getElementById('uknpdpd-countdown-val');
+        if (!el) return;
+        const diff = Math.max(0, target - Date.now());
+        const days = Math.floor(diff / 86400000);
+        const rem = Math.floor((diff % 86400000) / 1000);
+        el.textContent = `${days} Hari ${formatSecondsHMS(rem)}`;
+      };
+      tick();
+      setInterval(tick, 1000);
     }
 
-    // =========================================================================
-    // 5. LANDING PAGE: KATALOG PRODUK & FAQ
-    // =========================================================================
-    function filterLandingProducts(filter) {
-      landingFilter = filter;
+    // =====================================================================
+    // LANDING PAGE: KATALOG PAKET & FAQ
+    // =====================================================================
+    function filterLandingProducts(cat) {
+      landingFilter = cat;
       document.querySelectorAll('.l-filter-btn').forEach(btn => {
-        const active = btn.dataset.filter === filter;
+        const active = btn.dataset.filter === cat;
         btn.className = active
           ? 'l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer'
           : 'l-filter-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 hover:text-[#0A2A3A] border border-slate-200 transition cursor-pointer';
@@ -1675,90 +1600,117 @@
 
     function renderLandingProducts() {
       const grid = document.getElementById('landing-product-grid');
-      const allBtn = document.getElementById('l-filter-all-btn');
-      if (allBtn) allBtn.textContent = `Semua Produk (${packagesList.length})`;
       if (!grid) return;
 
-      const list = packagesList.filter(p => landingFilter === 'all' || p.category === landingFilter);
-      if (list.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">Memuat daftar paket dari database Visite...</div>`;
-        return;
-      }
+      const items = [
+        {
+          id: 'master-30',
+          type: 'master',
+          badge: 'ALL-ACCESS 30 HARI',
+          badgeCls: 'bg-amber-100 text-amber-800',
+          title: 'Master Token Visite (30 Hari)',
+          desc: 'Buka seluruh paket Try Out UKMPPD & Drill Sistem Organ tanpa batas selama 1 bulan penuh.',
+          price: 'Rp 50.000',
+          meta: 'Semua Paket &bull; Pembahasan Lengkap'
+        },
+        ...allPackages.map(p => {
+          const isDrill = String(p.category || p.name || '').toLowerCase().includes('drill');
+          return {
+            id: p.id,
+            type: isDrill ? 'drill' : 'tryout',
+            badge: isDrill ? 'DRILL SISTEM' : 'TRY OUT CBT',
+            badgeCls: isDrill ? 'bg-[#1C8C7A]/15 text-[#1C8C7A]' : 'bg-[#EAF0F3] text-[#0A2A3A]',
+            title: p.name,
+            desc: p.description || `Simulasi ${p.questionCount || 50} soal klinis terstandar CBT dengan pembahasan & nilai lab.`,
+            price: formatRupiah(p.price || 15000),
+            meta: `${p.questionCount || 50} Soal &bull; ${p.durationMinutes || 50} Menit`
+          };
+        })
+      ];
 
-      grid.innerHTML = list.map(pkg => {
-        const isMaster = pkg.category === 'master';
-        return `
-          <div class="pkg-card bg-white rounded-3xl border ${isMaster ? 'border-[#1C8C7A] ring-2 ring-[#1C8C7A]/15' : 'border-slate-200/90'} overflow-hidden flex flex-col justify-between">
-            <div>
-              <div class="${isMaster ? 'bg-gradient-to-r from-[#0A2A3A] to-[#1C8C7A]' : 'bg-[#0A2A3A]'} px-5 py-4 text-white">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${isMaster ? 'bg-[#F4D03F] text-[#0A2A3A]' : 'bg-white/15 text-[#7FD1C0]'}">
-                    ${escapeHtml(pkg.tag || pkg.category)}
-                  </span>
-                  <span class="text-[11px] font-bold text-slate-300">${pkg.durationMin} mnt</span>
-                </div>
-                <h3 class="font-extrabold text-sm sm:text-base leading-snug line-clamp-2">${escapeHtml(pkg.name)}</h3>
-              </div>
-              <div class="p-5">
-                <p class="text-xs text-slate-600 leading-relaxed mb-4 line-clamp-3">${escapeHtml(pkg.desc || 'Simulasi CBT standar nasional lengkap dengan pembahasan klinis.')}</p>
-                <div class="flex items-center gap-3 text-[11px] font-bold text-slate-500">
-                  <span>${pkg.questionsCount} Soal</span>
-                  <span>&bull;</span>
-                  <span>Pembahasan Lengkap</span>
-                </div>
-              </div>
-            </div>
-            <div class="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-[10px] text-slate-400 font-semibold">Biaya Akses</div>
-                <div class="text-base font-extrabold text-[#0A2A3A]">${formatRupiah(pkg.price || 15000)}</div>
-              </div>
-              <button type="button" onclick="handleLandingSelectPkg('${escapeHtml(pkg.id)}')"
-                class="px-4 py-2 rounded-xl ${isMaster ? 'bg-[#F4D03F] hover:bg-amber-300 text-[#0A2A3A]' : 'bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white'} font-extrabold text-xs transition cursor-pointer">
-                Mulai
+      const fallbackItems = items.length > 1 ? items : [
+        items[0],
+        {
+          id: 'to-1',
+          type: 'tryout',
+          badge: 'TRY OUT CBT',
+          badgeCls: 'bg-[#EAF0F3] text-[#0A2A3A]',
+          title: 'Try Out Komprehensif UKMPPD #1',
+          desc: 'Simulasi 150 soal lintas departemen klinis sesuai blueprint kompetensi dokter Indonesia.',
+          price: 'Rp 15.000',
+          meta: '150 Soal &bull; 150 Menit'
+        },
+        {
+          id: 'drill-kardio',
+          type: 'drill',
+          badge: 'DRILL SISTEM',
+          badgeCls: 'bg-[#1C8C7A]/15 text-[#1C8C7A]',
+          title: 'Drill Sistem Kardiovaskular & Respirasi',
+          desc: 'Pendalaman kasus EKG, sindrom koroner akut, gagal jantung, asma, dan PPOK.',
+          price: 'Rp 15.000',
+          meta: '50 Soal &bull; 50 Menit'
+        },
+        {
+          id: 'drill-obgyn',
+          type: 'drill',
+          badge: 'DRILL SISTEM',
+          badgeCls: 'bg-[#1C8C7A]/15 text-[#1C8C7A]',
+          title: 'Drill Obstetri & Ginekologi',
+          desc: 'Kasus kegawatdaruratan maternal, preeklampsia, partograf, dan kesehatan reproduksi.',
+          price: 'Rp 15.000',
+          meta: '50 Soal &bull; 50 Menit'
+        }
+      ];
+
+      const filtered = fallbackItems.filter(it => landingFilter === 'all' || it.type === landingFilter);
+      grid.innerHTML = filtered.map(it => `
+        <div class="pkg-card bg-white rounded-3xl border border-slate-200/90 p-5 flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${it.badgeCls} mb-3">
+              ${it.badge}
+            </span>
+            <h3 class="font-extrabold text-base text-[#0A2A3A] leading-snug mb-2">${escapeHtml(it.title)}</h3>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">${escapeHtml(it.desc)}</p>
+          </div>
+          <div class="pt-4 border-t border-slate-100">
+            <div class="text-[11px] font-semibold text-slate-400 mb-1">${it.meta}</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-base text-[#0A2A3A]">${it.price}</span>
+              <button type="button" onclick="handleEnterPortal('login')"
+                class="px-3.5 py-2 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-xs transition cursor-pointer">
+                Akses Paket
               </button>
             </div>
           </div>
-        `;
-      }).join('');
-    }
-
-    function handleLandingSelectPkg(pkgId) {
-      const pkg = packagesList.find(p => p.id === pkgId);
-      if (!currentUser) {
-        openAuthModal('login');
-        showToast('Silakan masuk atau daftar akun untuk memulai paket.');
-        return;
-      }
-      enterPortalDashboard();
-      if (pkg && pkg.category === 'master') {
-        openBuyTokenModal('MASTER');
-      } else if (pkg) {
-        openTokenModalForPackage(pkg.id);
-      }
+        </div>
+      `).join('');
     }
 
     function toggleFaq(idx) {
       const answers = document.querySelectorAll('.faq-answer');
       const icons = document.querySelectorAll('.faq-icon');
-      answers.forEach((ans, i) => {
+      answers.forEach((el, i) => {
         if (i === idx) {
-          const isHidden = ans.classList.contains('hidden');
-          ans.classList.toggle('hidden');
+          const isHidden = el.classList.contains('hidden');
+          el.classList.toggle('hidden', !isHidden);
           if (icons[i]) icons[i].textContent = isHidden ? '−' : '+';
         } else {
-          ans.classList.add('hidden');
+          el.classList.add('hidden');
           if (icons[i]) icons[i].textContent = '+';
         }
       });
     }
 
-    // =========================================================================
-    // 6. AUTH MODAL (LOGIN & REGISTER)
-    // =========================================================================
-    function openAuthModal(tab = 'login') {
+    // =====================================================================
+    // AUTENTIKASI PESERTA (LOGIN / REGISTER / LOGOUT)
+    // =====================================================================
+    function handleEnterPortal(mode = 'login') {
+      if (currentUser && currentUser.username) {
+        enterPortalUI();
+        return;
+      }
       document.getElementById('modal-auth').classList.remove('hidden');
-      switchAuthTab(tab);
+      switchAuthTab(mode);
     }
 
     function closeAuthModal() {
@@ -1780,53 +1732,42 @@
         : 'py-2 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer';
     }
 
-    function showAuthError(msg) {
-      const box = document.getElementById('auth-error-box');
-      box.textContent = msg;
-      box.classList.remove('hidden');
-    }
-
     async function submitLogin(e) {
       e.preventDefault();
       const username = document.getElementById('login-username').value.trim();
       const password = document.getElementById('login-password').value.trim();
-      if (!username || !password) return;
-
       const btn = document.getElementById('btn-submit-login');
+      const errBox = document.getElementById('auth-error-box');
+      errBox.classList.add('hidden');
+
       btn.disabled = true;
       btn.textContent = 'Memeriksa akun...';
 
-      const res = await callGasApi('login', { username, password }, 'POST');
-      btn.disabled = false;
-      btn.textContent = 'Masuk ke Portal';
-
-      const isSuccess = res && (
-        res.ok === true ||
-        res.success === true ||
-        String(res.status || '').toLowerCase() === 'success' ||
-        String(res.status || '').toLowerCase() === 'ok'
-      );
-
-      if (isSuccess) {
-        const uData = res.user || res.data || res;
-        currentUser = {
-          username: uData.username || username,
-          nama: uData.nama || uData.namaLengkap || uData.name || username,
-          info: uData.info || uData.kelas || uData.keterangan || 'Peserta Visite'
-        };
-
-        mergeServerTokens(res.masterToken || null, res.savedTokens || res.tokens || []);
+      try {
+        const res = await gasRequest('login', { username, password });
+        if (!res || res.status === 'error' || res.success === false) {
+          throw new Error(res?.message || 'Username atau password tidak cocok.');
+        }
+        const userObj = res.user || res.data || { username, nama: res.nama || username, info: res.info || 'Peserta Visite' };
+        userObj.username = userObj.username || username;
+        currentUser = userObj;
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(currentUser));
+        loadUserScopedCache();
         closeAuthModal();
-        enterPortalDashboard();
-        showToast(`Selamat datang kembali, ${currentUser.nama}!`);
-      } else if (res && res.offline) {
-        currentUser = { username, nama: username, info: 'Dokter Muda Visite' };
-        saveLocalState();
-        closeAuthModal();
-        enterPortalDashboard();
-        showToast('Masuk dalam mode offline.');
-      } else {
-        showAuthError((res && (res.message || res.error)) || 'Username atau password tidak sesuai.');
+        enterPortalUI();
+        showToast(`Selamat datang kembali, ${currentUser.nama || currentUser.username}!`);
+
+        await Promise.all([
+          loadPackagesFromServer(false),
+          syncUserTokensFromServer(true),
+          syncUserHistoryFromServer(true)
+        ]);
+      } catch (err) {
+        errBox.textContent = err.message || 'Gagal masuk ke portal.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Portal';
       }
     }
 
@@ -1836,99 +1777,77 @@
       const info = document.getElementById('reg-info').value.trim();
       const username = document.getElementById('reg-username').value.trim();
       const password = document.getElementById('reg-password').value.trim();
-      if (!nama || !username || !password) return;
-
       const btn = document.getElementById('btn-submit-reg');
+      const errBox = document.getElementById('auth-error-box');
+      errBox.classList.add('hidden');
+
       btn.disabled = true;
       btn.textContent = 'Mendaftarkan akun...';
 
-      const res = await callGasApi('register', { nama, info, username, password }, 'POST');
-      btn.disabled = false;
-      btn.textContent = 'Daftar & Masuk';
-
-      if (res && (res.ok || res.success || res.offline)) {
-        const uData = res.user || {};
-        currentUser = {
-          username: uData.username || username,
-          nama: uData.nama || uData.name || nama,
-          info: uData.info || info || 'Peserta Visite'
-        };
-        userTokens = [];
-        saveLocalState();
+      try {
+        const res = await gasRequest('register', { nama, info, username, password });
+        if (!res || res.status === 'error' || res.success === false) {
+          throw new Error(res?.message || 'Registrasi gagal. Username mungkin sudah digunakan.');
+        }
+        currentUser = res.user || { username, nama, info };
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(currentUser));
+        loadUserScopedCache();
         closeAuthModal();
-        enterPortalDashboard();
+        enterPortalUI();
         showToast('Akun berhasil dibuat!');
-      } else {
-        showAuthError((res && (res.message || res.error)) || 'Gagal mendaftar. Username mungkin sudah dipakai.');
+        await loadPackagesFromServer(false);
+      } catch (err) {
+        errBox.textContent = err.message || 'Gagal mendaftar.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Daftar & Masuk';
       }
+    }
+
+    function enterPortalUI() {
+      document.getElementById('view-landing').classList.add('hidden');
+      document.getElementById('view-exam').classList.add('hidden');
+      document.getElementById('view-review').classList.add('hidden');
+      document.getElementById('view-portal').classList.remove('hidden');
+
+      const displayName = currentUser?.nama || currentUser?.username || 'Peserta';
+      const displayInfo = currentUser?.info || 'Dokter Muda Visite';
+      const initials = displayName
+        .replace(/^dr\.?\s*/i, '')
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(w => w[0]?.toUpperCase() || '')
+        .join('') || 'VS';
+
+      document.getElementById('nav-user-name').textContent = displayName;
+      document.getElementById('nav-user-info').textContent = displayInfo;
+      document.getElementById('nav-user-initials').textContent = initials;
+      document.getElementById('dd-user-name').textContent = displayName;
+      document.getElementById('dd-user-info').textContent = displayInfo;
+
+      updateDashboardHeaderDate();
+      renderUserTokenBox();
+      renderDashboardAnalytics();
+      renderPortalPackages();
+      renderHistoryTab();
+    }
+
+    function backToLanding() {
+      document.getElementById('view-portal').classList.add('hidden');
+      document.getElementById('view-exam').classList.add('hidden');
+      document.getElementById('view-review').classList.add('hidden');
+      document.getElementById('view-landing').classList.remove('hidden');
+      renderLandingProducts();
     }
 
     function logoutPortal() {
       currentUser = null;
       userTokens = [];
-      saveLocalState();
-      switchMainView('landing');
-      showToast('Anda telah keluar dari portal.');
-    }
-
-    // =========================================================================
-    // 7. PORTAL DASHBOARD: HEADER, COUNTDOWN UKNPDPD & TOKEN AKUN
-    // =========================================================================
-    function enterPortalDashboard() {
-      switchMainView('portal');
-      updateUserHeaderUI();
-      updateGreetingAndDate();
-      renderUserTokensBox();
-      renderDashboardAnalytics();
-      loadPackagesFromServer(false);
-      syncUserTokensFromServer(true);
-    }
-
-    function updateUserHeaderUI() {
-      if (!currentUser) return;
-      const nama = currentUser.nama || currentUser.username || 'Peserta';
-      const info = currentUser.info || 'Dokter Muda';
-      const initials = nama.replace(/^dr\.?\s*/i, '').split(/\s+/).slice(0, 2).map(s => s[0] || '').join('').toUpperCase() || 'VS';
-
-      document.getElementById('nav-user-name').textContent = nama;
-      document.getElementById('nav-user-info').textContent = info;
-      document.getElementById('nav-user-initials').textContent = initials;
-      document.getElementById('dd-user-name').textContent = nama;
-      document.getElementById('dd-user-info').textContent = info;
-    }
-
-    function updateGreetingAndDate() {
-      const now = new Date();
-      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      const dateStr = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
-      document.getElementById('dash-date-label').textContent = dateStr;
-
-      const hr = now.getHours();
-      let greet = 'Selamat malam';
-      if (hr < 11) greet = 'Selamat pagi';
-      else if (hr < 15) greet = 'Selamat siang';
-      else if (hr < 19) greet = 'Selamat sore';
-
-      const nama = currentUser ? (currentUser.nama || currentUser.username) : 'Peserta';
-      document.getElementById('dash-greeting-title').textContent = `${greet}, ${nama}.`;
-    }
-
-    function startUknpdpdCountdown() {
-      const target = new Date('2027-02-14T08:00:00+07:00').getTime();
-      const tick = () => {
-        const el = document.getElementById('uknpdpd-countdown-val');
-        if (!el) return;
-        const diff = Math.max(0, target - Date.now());
-        const d = Math.floor(diff / 86400000);
-        const h = Math.floor((diff % 86400000) / 3600000);
-        const m = Math.floor((diff % 3600000) / 60000);
-        const s = Math.floor((diff % 60000) / 1000);
-        const pad = n => String(n).padStart(2, '0');
-        el.textContent = `${d} Hari ${pad(h)}:${pad(m)}:${pad(s)}`;
-      };
-      tick();
-      setInterval(tick, 1000);
+      userHistory = [];
+      localStorage.removeItem(STORAGE_KEYS.USER);
+      backToLanding();
+      showToast('Anda telah keluar dari akun.');
     }
 
     function toggleProfileMenu(e) {
@@ -1939,11 +1858,6 @@
     function closeProfileMenu() {
       document.getElementById('profile-dropdown').classList.add('hidden');
     }
-
-    document.addEventListener('click', (e) => {
-      const wrap = document.getElementById('user-menu-wrap');
-      if (wrap && !wrap.contains(e.target)) closeProfileMenu();
-    });
 
     function switchPortalTab(tab) {
       const isDash = tab === 'dashboard';
@@ -1957,251 +1871,359 @@
         ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0A2A3A] text-white shadow-sm transition cursor-pointer'
         : 'px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-[#0A2A3A] transition cursor-pointer';
 
-      if (isDash) renderDashboardAnalytics();
-      else renderHistoryTab(historyStatusFilter);
+      if (!isDash) renderHistoryTab();
+      else renderDashboardAnalytics();
+    }
+
+    // =====================================================================
+    // SINKRONISASI PAKET, TOKEN AKUN & RIWAYAT DARI GOOGLE SHEETS
+    // =====================================================================
+    async function loadPackagesFromServer(manualToast = false) {
+      const loadBox = document.getElementById('pkg-loading-box');
+      const grid = document.getElementById('portal-pkg-grid');
+      if (!allPackages.length && loadBox) {
+        loadBox.classList.remove('hidden');
+        if (grid) grid.classList.add('hidden');
+      }
+
+      try {
+        const res = await gasRequest('getPackages', {}, 'GET');
+        const list = res?.packages || res?.data || (Array.isArray(res) ? res : []);
+        if (Array.isArray(list) && list.length > 0) {
+          allPackages = list.map((p, idx) => ({
+            id: String(p.name || `Paket-${idx + 1}`).replace(/['"\\<>&]/g, ''),
+            name: String(p.name || p.nama || p.title || `Paket CBT ${idx + 1}`),
+            category: String(p.category || p.kategori || (String(p.name || '').toLowerCase().includes('drill') ? 'Drill Sistem' : 'Try Out')),
+            questionCount: Number(p.questionCount || p.jumlahSoal || p.totalSoal || 50),
+            durationMinutes: Number(p.durationMinutes || p.durasi || 150),
+            price: Number(p.price || p.harga || 15000),
+            description: String(p.description || p.deskripsi || ''),
+            pdfUrl: String(p.pdfUrl || p.pembahasanUrl || p.linkPembahasan || '')
+          }));
+          localStorage.setItem(STORAGE_KEYS.PACKAGES, JSON.stringify(allPackages));
+        }
+        if (manualToast) showToast('Daftar paket berhasil diperbarui.');
+      } catch (err) {
+        if (manualToast) showToast('Gagal memuat paket terbaru: ' + err.message);
+      } finally {
+        if (loadBox) loadBox.classList.add('hidden');
+        if (grid) grid.classList.remove('hidden');
+        renderLandingProducts();
+        renderPortalPackages();
+        renderDashboardAnalytics();
+      }
     }
 
     async function syncUserTokensFromServer(silent = false) {
-      if (!currentUser || !currentUser.username) return;
-      if (!silent) showToast('Menyinkronkan token akun...');
-
-      const [masterRes, tokensRes] = await Promise.all([
-        callGasApi('getUserMasterToken', { username: currentUser.username }, 'POST'),
-        callGasApi('getUserTokens', { username: currentUser.username }, 'POST')
-      ]);
-
-      const masterObj = (masterRes && masterRes.tokenCode) ? masterRes : null;
-      const savedArr = Array.isArray(tokensRes)
-        ? tokensRes
-        : (tokensRes && Array.isArray(tokensRes.tokens) ? tokensRes.tokens : []);
-
-      if (masterObj || Array.isArray(savedArr)) {
-        mergeServerTokens(masterObj, savedArr);
-        if (!silent) showToast(`Berhasil memuat ${userTokens.length} token aktif.`);
-      } else {
-        renderUserTokensBox();
+      if (!currentUser?.username) return;
+      const username = currentUser.username;
+      try {
+        const [list, master] = await Promise.all([
+          gasRequest('getUserTokens', { username }),
+          gasRequest('getUserMasterToken', { username })
+        ]);
+        if (currentUser?.username !== username) return;
+        userTokens = (Array.isArray(list) ? list : []).map(t => ({
+          code: String(t.code || '').toUpperCase(), label: t.examName || '', daysLeft: null
+        })).filter(t => t.code);
+        if (master && !master.isExpired) {
+          userTokens.unshift({ code: master.tokenCode, label: `${master.remainingLabel} (s/d ${master.expiresAt})`, daysLeft: master.remainingDays });
+        }
+        saveUserScopedCache();
+        renderUserTokenBox();
+        if (!silent) showToast('Token akun berhasil disinkronkan.');
+      } catch (err) {
+        if (!silent) showToast('Gagal menyinkronkan token: ' + err.message);
       }
     }
 
-    function renderUserTokensBox() {
-      const listEl = document.getElementById('dash-token-list');
+    function renderUserTokenBox() {
       const countEl = document.getElementById('dash-token-count');
-      if (!listEl || !countEl) return;
+      const listEl = document.getElementById('dash-token-list');
+      if (!countEl || !listEl) return;
 
-      countEl.textContent = userTokens.length;
-      if (userTokens.length === 0) {
-        listEl.innerHTML = `<span class="text-[11px] text-slate-400">Belum ada token aktif. Klik <strong>+ Beli</strong> untuk mendapatkan token.</span>`;
+      countEl.textContent = String(userTokens.length);
+      if (!userTokens.length) {
+        listEl.innerHTML = `<span class="text-[11px] text-slate-400">Belum ada token aktif. Klik <strong>+ Beli</strong> untuk memesan.</span>`;
         return;
       }
 
-      listEl.innerHTML = userTokens.map(tok => {
-        const code = typeof tok === 'string' ? tok : (tok.code || tok.token || '');
-        const isMaster = code.toUpperCase().startsWith('MST-');
-        const daysLeft = (typeof tok === 'object' && tok.daysLeft !== undefined) ? `${tok.daysLeft}h` : (isMaster ? '30h' : '');
-        const pkgHint = (typeof tok === 'object' && tok.pkgName) ? `title="${escapeHtml(tok.pkgName)} — Klik untuk salin"` : `title="Klik untuk menyalin token"`;
-
+      listEl.innerHTML = userTokens.map(t => {
+        const isMaster = t.code.startsWith('MST-');
+        const extra = isMaster && t.daysLeft !== null
+          ? `<span class="text-[9.5px] font-extrabold bg-amber-300 text-[#0A2A3A] px-1.5 py-0.2 rounded ml-1">${t.daysLeft}h</span>`
+          : '';
         return `
-          <button type="button" ${pkgHint} onclick="copyTokenText('${escapeHtml(code)}')"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold border transition cursor-pointer ${isMaster ? 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100' : 'bg-[#EAF0F3] border-slate-200 text-[#0A2A3A] hover:bg-[#1C8C7A] hover:text-white'}">
-            <span>${escapeHtml(code)}</span>
-            ${daysLeft ? `<span class="text-[9.5px] px-1.5 py-0.2 rounded bg-[#0A2A3A] text-[#F4D03F]">${daysLeft}</span>` : ''}
+          <button type="button" onclick="copyTokenText('${escapeHtml(t.code)}')"
+            title="${escapeHtml(t.label || 'Klik untuk menyalin token')}"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold ${isMaster ? 'bg-[#0A2A3A] text-[#F4D03F]' : 'bg-[#EAF0F3] text-[#0A2A3A] hover:bg-[#1C8C7A] hover:text-white'} transition cursor-pointer">
+            <span>${escapeHtml(t.code)}</span>${extra}
           </button>
         `;
       }).join('');
     }
 
     function copyTokenText(code) {
-      if (!code) return;
-      navigator.clipboard?.writeText(code).catch(() => {});
-      showToast(`Kode token ${code} disalin!`);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      showToast(`Token ${code} disalin ke clipboard!`);
     }
 
-    // =========================================================================
-    // 8. ANALITIK DASHBOARD
-    // =========================================================================
-    function renderDashboardAnalytics() {
-      const completed = historyList.filter(h => h.status === 'Selesai');
-      let totalCorrect = 0;
-      let totalQuestions = 0;
+    function toServerAttempt(r) {
+      return {
+        id: r.id, examName: r.packageName, attemptNo: r.attemptNumber,
+        dateShort: new Date(r.timestamp || Date.now()).toLocaleDateString('id-ID'),
+        date: r.dateText, score: r.status === 'Selesai' ? r.score : null, status: r.status,
+        correct: r.correct, wrong: r.wrong, empty: r.empty, flaggedCount: r.flaggedCount,
+        total: r.totalQuestions, rawAnswers: r.answers || {}, rawFlags: r.flags || {},
+        currentIndex: r.currentIdx || 0, remainingSec: r.remainingSeconds || 0,
+        totalMinutes: r.totalMinutes || 150
+      };
+    }
 
-      const pkgStats = {};
-      completed.forEach(item => {
-        const c = Number(item.correct) || 0;
-        const t = Number(item.total) || 0;
+    function fromServerAttempt(s, i) {
+      const ms = String(s.id).match(/\d{13}/);
+      return {
+        id: String(s.id), packageId: s.examName, packageName: s.examName,
+        attemptNumber: s.attemptNo, dateText: s.date || s.dateShort,
+        timestamp: ms ? Number(ms[0]) : -i,
+        score: Number(s.score || 0), correct: s.correct, wrong: s.wrong, empty: s.empty,
+        flaggedCount: s.flaggedCount, totalQuestions: s.total, status: s.status,
+        answers: s.rawAnswers || {}, flags: s.rawFlags || {},
+        currentIdx: s.currentIndex, remainingSeconds: s.remainingSec,
+        totalMinutes: s.totalMinutes, synced: true
+      };
+    }
+
+    async function syncUserHistoryFromServer(silent = false) {
+      if (!currentUser?.username) return;
+      const username = currentUser.username;
+      const lbl = document.getElementById('history-sync-label');
+      if (lbl && !silent) lbl.textContent = 'Menyinkronkan...';
+      try {
+        const res = await gasRequest('getUserHistory', { username });
+        if (currentUser?.username !== username) return;
+        const map = new Map(userHistory.map(h => [String(h.id), h]));
+        const onServer = new Map();
+        (res?.attempts || []).forEach((raw, i) => {
+          const srv = fromServerAttempt(raw, i);
+          onServer.set(srv.id, srv.status);
+          const local = map.get(srv.id);
+          if (!local) map.set(srv.id, srv);
+          else if (local.status === 'Berjalan' && srv.status === 'Selesai') map.set(srv.id, { ...local, ...srv });
+        });
+        userHistory = [...map.values()].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        const pending = userHistory.filter(h => !onServer.has(String(h.id)) ||
+          (onServer.get(String(h.id)) === 'Berjalan' && !h.synced));
+        if (pending.length) {
+          await gasRequest('syncHistoryBatch', {
+            username, fullName: currentUser.nama || username,
+            attempts: pending.map(toServerAttempt)
+          });
+          pending.forEach(h => { h.synced = true; });
+        }
+        saveUserScopedCache();
+        renderDashboardAnalytics();
+        renderHistoryTab();
+        if (!silent) showToast('Riwayat pengerjaan berhasil disinkronkan.');
+      } catch (err) {
+        if (!silent) showToast('Gagal sinkronisasi riwayat: ' + err.message);
+      } finally {
+        if (lbl) lbl.textContent = 'Sinkronkan';
+      }
+    }
+
+    function formatTimestampIndo(ts) {
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return String(ts || '-');
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    // =====================================================================
+    // ANALITIK DASHBOARD (STATISTIK KATEGORI, SALAH TERBANYAK, GRAFIK)
+    // =====================================================================
+    function renderDashboardAnalytics() {
+      const completed = userHistory.filter(h => h.status === 'Selesai');
+
+      // 1. Akurasi Keseluruhan & Per Paket
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      const pkgMap = new Map();
+
+      completed.forEach(att => {
+        const c = Number(att.correct || 0);
+        const w = Number(att.wrong || 0);
+        const ans = c + w;
         totalCorrect += c;
-        totalQuestions += t;
-        const key = item.pkgName || item.pkgId || 'Paket CBT';
-        if (!pkgStats[key]) pkgStats[key] = { name: key, correct: 0, total: 0, lastScore: Number(item.score) || 0, lastPct: 0 };
-        pkgStats[key].correct += c;
-        pkgStats[key].total += t;
-        pkgStats[key].lastScore = Number(item.score) || 0;
-        pkgStats[key].lastPct = t > 0 ? Math.round((c / t) * 100) : 0;
+        totalAnswered += ans;
+
+        const key = att.packageId || att.packageName;
+        if (!pkgMap.has(key)) {
+          pkgMap.set(key, {
+            packageId: att.packageId,
+            packageName: att.packageName,
+            correct: 0,
+            wrong: 0,
+            lastAttempt: att
+          });
+        }
+        const entry = pkgMap.get(key);
+        entry.correct += c;
+        entry.wrong += w;
+        if ((att.timestamp || 0) >= (entry.lastAttempt.timestamp || 0)) {
+          entry.lastAttempt = att;
+        }
       });
 
-      const overallPct = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+      const overallPct = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
       document.getElementById('stat-overall-pct').textContent = `${overallPct}%`;
-      document.getElementById('stat-overall-sub').textContent = `benar dari ${totalQuestions} soal`;
+      document.getElementById('stat-overall-sub').textContent = `benar dari ${totalAnswered} soal`;
 
-      const sortedStats = Object.values(pkgStats).map(s => ({
-        ...s,
-        pct: s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0
-      })).sort((a, b) => a.pct - b.pct);
+      const barsContainer = document.getElementById('stat-category-bars');
+      const sortedPkgs = Array.from(pkgMap.values())
+        .map(item => {
+          const tot = item.correct + item.wrong;
+          const acc = tot > 0 ? Math.round((item.correct / tot) * 100) : 0;
+          return { ...item, tot, acc };
+        })
+        .sort((a, b) => a.acc - b.acc);
 
-      const barsEl = document.getElementById('stat-category-bars');
-      if (sortedStats.length === 0) {
-        barsEl.innerHTML = `
-          <div class="py-6 px-4 rounded-2xl bg-white/5 border border-white/10 text-center text-xs text-slate-300">
-            Belum ada data pengerjaan selesai. Mulai salah satu paket di bawah untuk melihat statistik akurasi Anda.
-          </div>
-        `;
+      if (!sortedPkgs.length) {
+        barsContainer.innerHTML = `
+          <div class="py-6 text-center text-xs text-slate-400 bg-white/5 rounded-2xl border border-white/10">
+            Belum ada riwayat ujian selesai. Selesaikan 1 paket untuk melihat grafik akurasi.
+          </div>`;
       } else {
-        barsEl.innerHTML = sortedStats.slice(0, 5).map(st => `
-          <div>
-            <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
-              <span class="font-bold text-white truncate">${escapeHtml(st.name)}</span>
-              <span class="font-mono text-[11px] text-[#F4D03F] shrink-0">${st.pct}% (${st.correct}/${st.total})</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-700/80 rounded-full overflow-hidden flex">
-              <div style="width:${st.pct}%" class="bg-[#F4D03F] h-full transition-all"></div>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      const weakEl = document.getElementById('stat-weakest-list');
-      if (sortedStats.length === 0) {
-        weakEl.innerHTML = `
-          <div class="py-6 px-4 rounded-2xl bg-[#EAF0F3]/60 text-center text-xs text-slate-500">
-            Riwayat evaluasi kelemahan paket akan muncul otomatis setelah Anda menyelesaikan simulasi pertama.
-          </div>
-        `;
-      } else {
-        weakEl.innerHTML = sortedStats.slice(0, 3).map((st, idx) => {
-          const wrongCount = st.total - st.correct;
+        barsContainer.innerHTML = sortedPkgs.slice(0, 5).map(item => {
+          const wrongPct = Math.max(0, 100 - item.acc);
           return `
-            <div class="p-3.5 rounded-2xl bg-[#EAF0F3]/65 border border-slate-200/70 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="text-[10px] font-extrabold uppercase text-rose-600">Prioritas Evaluasi #${idx + 1}</div>
-                <div class="text-xs font-extrabold text-[#0A2A3A] truncate mt-0.5">${escapeHtml(st.name)}</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">${wrongCount} salah dari ${st.total} soal</div>
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-white truncate max-w-[70%]">${escapeHtml(item.packageName)}</span>
+                <span class="font-mono text-[11px] text-[#F4D03F]">${item.acc}% benar (${item.correct}/${item.tot})</span>
               </div>
-              <div class="text-right shrink-0">
-                <div class="text-sm font-extrabold text-[#0A2A3A]">${st.pct}%</div>
-                <div class="text-[10px] text-slate-400">Akurasi</div>
+              <div class="w-full h-2.5 rounded-full bg-slate-700/80 overflow-hidden flex">
+                <div style="width: ${item.acc}%" class="bg-[#F4D03F] h-full"></div>
+                <div style="width: ${wrongPct}%" class="bg-slate-500/60 h-full"></div>
               </div>
             </div>
           `;
         }).join('');
       }
 
-      const scores = completed.slice(-8).map(c => Number(c.score) || 0);
-      const avg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
-      document.getElementById('stat-avg-score').textContent = formatScoreID(avg);
-      document.getElementById('stat-min-score').textContent = scores.length ? `Terendah ${formatScoreID(Math.min(...scores))}` : 'Terendah -';
-      document.getElementById('stat-last-score').textContent = scores.length ? `Terakhir ${formatScoreID(scores[scores.length - 1])}` : 'Terakhir -';
-
-      const chartEl = document.getElementById('stat-score-chart');
-      if (scores.length === 0) {
-        chartEl.innerHTML = `<div class="h-full rounded-2xl bg-[#EAF0F3]/50 flex items-center justify-center text-xs text-slate-400">Grafik skor akan tampil setelah menyelesaikan try out</div>`;
+      // 2. Paling Banyak Salah
+      const weakEl = document.getElementById('stat-weakest-list');
+      if (!sortedPkgs.length) {
+        weakEl.innerHTML = `<div class="text-xs text-slate-400 py-6 text-center bg-slate-50 rounded-2xl">Belum ada data percobaan.</div>`;
       } else {
-        const w = 320, h = 88, pad = 12;
-        const pts = scores.map((val, i) => {
-          const x = scores.length === 1 ? w / 2 : pad + (i * (w - pad * 2)) / (scores.length - 1);
-          const y = h - pad - ((Math.min(100, Math.max(0, val)) / 100) * (h - pad * 2));
+        weakEl.innerHTML = sortedPkgs.slice(0, 3).map(item => {
+          const la = item.lastAttempt;
+          const laTot = (la.correct || 0) + (la.wrong || 0) + (la.empty || 0) || la.totalQuestions || 1;
+          const laPct = Math.round(((la.correct || 0) / laTot) * 100);
+          return `
+            <div class="p-3.5 rounded-2xl bg-[#EAF0F3]/65 border border-slate-200/70 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="font-extrabold text-xs text-[#0A2A3A] truncate">${escapeHtml(item.packageName)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${la.wrong || 0} salah &bull; Skor ${formatCommaScore(la.score)}</div>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${laPct < 60 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'} shrink-0">
+                ${laPct}%
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. Perkembangan Skor (Sparkline SVG)
+      const chronological = [...completed].reverse().slice(-10);
+      const avgEl = document.getElementById('stat-avg-score');
+      const chartEl = document.getElementById('stat-score-chart');
+      const minEl = document.getElementById('stat-min-score');
+      const lastEl = document.getElementById('stat-last-score');
+
+      if (!chronological.length) {
+        avgEl.textContent = '0,00';
+        minEl.textContent = 'Terendah -';
+        lastEl.textContent = 'Terakhir -';
+        chartEl.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400 bg-slate-50 rounded-2xl">Belum ada grafik skor</div>`;
+      } else {
+        const scores = chronological.map(x => Number(x.score || 0));
+        const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+        const minVal = Math.min(...scores);
+        const lastVal = scores[scores.length - 1];
+
+        avgEl.textContent = formatCommaScore(avg);
+        minEl.textContent = `Terendah ${formatCommaScore(minVal)}`;
+        lastEl.textContent = `Terakhir ${formatCommaScore(lastVal)}`;
+
+        const w = 320;
+        const h = 84;
+        const pad = 10;
+        const pts = scores.map((sc, idx) => {
+          const x = scores.length === 1 ? w / 2 : pad + (idx / (scores.length - 1)) * (w - pad * 2);
+          const y = h - pad - (Math.min(100, Math.max(0, sc)) / 100) * (h - pad * 2);
           return `${x.toFixed(1)},${y.toFixed(1)}`;
         });
-        const circles = pts.map(pt => {
-          const [cx, cy] = pt.split(',');
-          return `<circle cx="${cx}" cy="${cy}" r="4" fill="#1C8C7A" stroke="#ffffff" stroke-width="2" />`;
-        }).join('');
+
         chartEl.innerHTML = `
           <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
-            <line x1="0" y1="${h - pad}" x2="${w}" y2="${h - pad}" stroke="#e2e8f0" stroke-dasharray="4 4" />
-            <polyline fill="none" stroke="#0A2A3A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />
-            ${circles}
+            <polyline fill="none" stroke="#1C8C7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />
+            ${pts.map(pt => {
+              const [cx, cy] = pt.split(',');
+              return `<circle cx="${cx}" cy="${cy}" r="4" fill="#0A2A3A" stroke="#F4D03F" stroke-width="2" />`;
+            }).join('')}
           </svg>
         `;
       }
 
-      const playablePkgs = packagesList.filter(p => p.category !== 'master');
-      const triedIds = new Set(historyList.map(h => h.pkgId));
-      document.getElementById('stat-tried-fraction').textContent = `${triedIds.size}/${playablePkgs.length}`;
+      // 4. Progress Paket
+      const totalPkgs = allPackages.length;
+      const triedSet = new Set(completed.map(c => c.packageId || c.packageName));
+      document.getElementById('stat-tried-fraction').textContent = `${triedSet.size}/${totalPkgs}`;
 
-      const tryoutPkgs = playablePkgs.filter(p => p.category === 'tryout');
-      const drillPkgs = playablePkgs.filter(p => p.category === 'drill');
-      const tryoutDone = tryoutPkgs.filter(p => triedIds.has(p.id)).length;
-      const drillDone = drillPkgs.filter(p => triedIds.has(p.id)).length;
+      const tryoutPkgs = allPackages.filter(p => !String(p.category || p.name).toLowerCase().includes('drill'));
+      const drillPkgs = allPackages.filter(p => String(p.category || p.name).toLowerCase().includes('drill'));
+      const triedTryout = tryoutPkgs.filter(p => triedSet.has(p.id) || triedSet.has(p.name)).length;
+      const triedDrill = drillPkgs.filter(p => triedSet.has(p.id) || triedSet.has(p.name)).length;
+
+      const toPct = tryoutPkgs.length ? Math.round((triedTryout / tryoutPkgs.length) * 100) : 0;
+      const drPct = drillPkgs.length ? Math.round((triedDrill / drillPkgs.length) * 100) : 0;
 
       document.getElementById('stat-progress-groups').innerHTML = `
         <div>
           <div class="flex justify-between text-xs font-bold mb-1.5">
             <span class="text-[#0A2A3A]">Paket Try Out Lengkap</span>
-            <span class="text-[#1C8C7A]">${tryoutDone}/${tryoutPkgs.length} paket</span>
+            <span class="text-[#1C8C7A]">${triedTryout}/${tryoutPkgs.length} (${toPct}%)</span>
           </div>
-          <div class="w-full h-2.5 bg-[#EAF0F3] rounded-full overflow-hidden">
-            <div style="width:${tryoutPkgs.length ? Math.round((tryoutDone / tryoutPkgs.length) * 100) : 0}%" class="h-full bg-[#0A2A3A] rounded-full"></div>
+          <div class="w-full h-2.5 rounded-full bg-[#EAF0F3] overflow-hidden">
+            <div style="width: ${toPct}%" class="h-full bg-[#0A2A3A] rounded-full"></div>
           </div>
         </div>
         <div>
           <div class="flex justify-between text-xs font-bold mb-1.5">
-            <span class="text-[#0A2A3A]">Paket Drill Per Sistem</span>
-            <span class="text-[#1C8C7A]">${drillDone}/${drillPkgs.length} paket</span>
+            <span class="text-[#0A2A3A]">Drill Sistem Organ</span>
+            <span class="text-[#1C8C7A]">${triedDrill}/${drillPkgs.length} (${drPct}%)</span>
           </div>
-          <div class="w-full h-2.5 bg-[#EAF0F3] rounded-full overflow-hidden">
-            <div style="width:${drillPkgs.length ? Math.round((drillDone / drillPkgs.length) * 100) : 0}%" class="h-full bg-[#1C8C7A] rounded-full"></div>
+          <div class="w-full h-2.5 rounded-full bg-[#EAF0F3] overflow-hidden">
+            <div style="width: ${drPct}%" class="h-full bg-[#1C8C7A] rounded-full"></div>
           </div>
         </div>
       `;
     }
 
-    // =========================================================================
-    // 9. PAKET SAYA (MEMUAT LANGSUNG TAB SOAL DARI GOOGLE SHEETS)
-    // =========================================================================
-    async function loadPackagesFromServer(force = false) {
-      const loadBox = document.getElementById('pkg-loading-box');
-      const grid = document.getElementById('portal-pkg-grid');
-      if (force && loadBox && grid) {
-        loadBox.classList.remove('hidden');
-        grid.classList.add('hidden');
-      }
-
-      const res = await callGasApi('getPackages', {}, 'POST');
-      const rawPackages = Array.isArray(res)
-        ? res
-        : (res && Array.isArray(res.packages) ? res.packages : []);
-
-      if (rawPackages.length > 0) {
-        const sheetPackages = rawPackages.map(p => {
-          const pkgName = String(p.name || p.title || '').trim();
-          const qCount = Number(p.questionCount || p.questionsCount || p.jumlahSoal) || 0;
-          const isDrill = pkgName.toLowerCase().includes('drill');
-          const cat = isDrill ? 'drill' : 'tryout';
-          const dur = Number(p.durationMin || p.durasi) || (qCount >= 100 ? 150 : 65);
-
-          return {
-            id: pkgName,
-            name: pkgName,
-            category: cat,
-            questionsCount: qCount,
-            durationMin: dur,
-            price: Number(p.price || p.harga) || 15000,
-            tag: isDrill ? `DRILL ${qCount} SOAL` : `TRY OUT ${qCount} SOAL`,
-            desc: p.desc || p.deskripsi || `Paket simulasi ${pkgName} (${qCount} soal klinis lengkap dengan pembahasan).`
-          };
-        });
-
-        packagesList = [MASTER_PACKAGE_CARD, ...sheetPackages];
-      }
-
-      if (loadBox) loadBox.classList.add('hidden');
-      if (grid) grid.classList.remove('hidden');
-      renderLandingProducts();
-      renderPortalPackages();
-      renderDashboardAnalytics();
-    }
-
+    // =====================================================================
+    // DAFTAR PAKET DI DASHBOARD ("PAKET SAYA")
+    // =====================================================================
     function setPortalCategoryFilter(cat) {
-      portalCatFilter = cat;
+      portalCategoryFilter = cat;
       document.querySelectorAll('.p-cat-btn').forEach(btn => {
         const active = btn.dataset.pcat === cat;
         btn.className = active
@@ -2212,7 +2234,7 @@
     }
 
     function handleGlobalSearch(val) {
-      portalSearchQuery = (val || '').trim().toLowerCase();
+      portalSearchQuery = String(val || '').trim().toLowerCase();
       renderPortalPackages();
     }
 
@@ -2221,50 +2243,53 @@
       const badge = document.getElementById('pkg-count-badge');
       if (!grid) return;
 
-      const playable = packagesList.filter(p => p.category !== 'master');
-      const filtered = playable.filter(p => {
-        const matchCat = portalCatFilter === 'all' || p.category === portalCatFilter;
-        const matchQ = !portalSearchQuery || p.name.toLowerCase().includes(portalSearchQuery) || (p.desc || '').toLowerCase().includes(portalSearchQuery);
-        return matchCat && matchQ;
+      const filtered = allPackages.filter(p => {
+        const isDrill = String(p.category || p.name).toLowerCase().includes('drill');
+        if (portalCategoryFilter === 'tryout' && isDrill) return false;
+        if (portalCategoryFilter === 'drill' && !isDrill) return false;
+        if (portalSearchQuery) {
+          const hay = `${p.name} ${p.category} ${p.description}`.toLowerCase();
+          if (!hay.includes(portalSearchQuery)) return false;
+        }
+        return true;
       });
 
-      badge.textContent = `${filtered.length} Paket Tersedia`;
+      if (badge) badge.textContent = `${filtered.length} Paket`;
 
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-3xl p-8 text-center text-xs text-slate-500">Tidak ada paket soal yang cocok atau tab soal belum tersedia di Google Sheets.</div>`;
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white border border-slate-200 rounded-3xl p-10 text-center text-sm text-slate-500">
+            Tidak ada paket yang cocok dengan filter atau pencarian Anda.
+          </div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(pkg => {
-        const attempts = historyList.filter(h => h.pkgId === pkg.id && h.status === 'Selesai');
-        const bestScore = attempts.length ? Math.max(...attempts.map(a => Number(a.score) || 0)) : null;
+      grid.innerHTML = filtered.map(p => {
+        const isDrill = String(p.category || p.name).toLowerCase().includes('drill');
+        const attempts = userHistory.filter(h => (h.packageId === p.id || h.packageName === p.name) && h.status === 'Selesai');
+        const bestScore = attempts.length ? Math.max(...attempts.map(a => Number(a.score || 0))) : null;
 
         return `
-          <div class="pkg-card bg-white rounded-3xl border border-slate-200/90 overflow-hidden flex flex-col justify-between">
+          <div class="pkg-card bg-white rounded-3xl border border-slate-200/90 p-5 flex flex-col justify-between">
             <div>
-              <div class="bg-[#0A2A3A] px-5 py-4 text-white">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-[#7FD1C0]">
-                    ${escapeHtml(pkg.tag)}
-                  </span>
-                  <span class="text-[11px] font-bold text-[#F4D03F]">${pkg.durationMin} mnt</span>
-                </div>
-                <h3 class="font-extrabold text-sm sm:text-[15px] leading-snug line-clamp-2">${escapeHtml(pkg.name)}</h3>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${isDrill ? 'bg-[#1C8C7A]/15 text-[#1C8C7A]' : 'bg-[#EAF0F3] text-[#0A2A3A]'}">
+                  ${isDrill ? 'DRILL SISTEM' : 'TRY OUT CBT'}
+                </span>
+                ${bestScore !== null ? `<span class="text-[10.5px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Skor ${formatCommaScore(bestScore)}</span>` : ''}
               </div>
-
-              <div class="p-5">
-                <p class="text-xs text-slate-600 leading-relaxed line-clamp-2 mb-4">${escapeHtml(pkg.desc)}</p>
-                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 pt-3 border-t border-slate-100">
-                  <span>${pkg.questionsCount} Soal CBT</span>
-                  ${bestScore !== null ? `<span class="text-[#1C8C7A]">Skor Terbaik: ${formatScoreID(bestScore)}</span>` : `<span>Belum dicoba</span>`}
-                </div>
-              </div>
+              <h3 class="font-extrabold text-base text-[#0A2A3A] leading-snug mb-2">${escapeHtml(p.name)}</h3>
+              <p class="text-xs text-slate-500 line-clamp-2 mb-4">${escapeHtml(p.description || 'Simulasi soal klinis terstandar CBT beserta pembahasan.')}</p>
             </div>
 
-            <div class="px-5 pb-5">
-              <button type="button" onclick="openTokenModalForPackage('${escapeHtml(pkg.id)}')"
-                class="w-full py-2.5 px-4 rounded-full bg-[#F4D03F] hover:bg-amber-300 text-[#0A2A3A] font-extrabold text-xs transition cursor-pointer shadow-sm">
-                Kerjakan Paket &rarr;
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                <span>${p.questionCount} Soal</span>
+                <span>${p.durationMinutes} Menit</span>
+              </div>
+              <button type="button" onclick="openTokenModal('${escapeHtml(p.id)}')"
+                class="w-full py-2.5 px-4 rounded-xl bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-xs transition cursor-pointer">
+                Mulai Kerjakan &rarr;
               </button>
             </div>
           </div>
@@ -2272,110 +2297,35 @@
       }).join('');
     }
 
-    // =========================================================================
-    // 10. RIWAYAT PENGERJAAN TAB
-    // =========================================================================
-    function renderHistoryTab(filter = 'all') {
-      historyStatusFilter = filter;
-      const pillsEl = document.getElementById('history-filter-pills');
-      const listEl = document.getElementById('history-list-container');
+    // =====================================================================
+    // MODAL VERIFIKASI TOKEN & MULAI UJIAN
+    // =====================================================================
+    function openTokenModal(pkgId) {
+      const pkg = allPackages.find(p => String(p.id) === String(pkgId));
+      if (!pkg) return;
+      selectedPackage = pkg;
 
-      const totalAll = historyList.length;
-      const totalDone = historyList.filter(h => h.status === 'Selesai').length;
-      const totalRun = historyList.filter(h => h.status === 'Berjalan').length;
-
-      const tabs = [
-        { key: 'all', label: `Semua (${totalAll})` },
-        { key: 'Selesai', label: `Selesai (${totalDone})` },
-        { key: 'Berjalan', label: `Berjalan (${totalRun})` }
-      ];
-
-      pillsEl.innerHTML = tabs.map(t => `
-        <button type="button" onclick="renderHistoryTab('${t.key}')"
-          class="px-4 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer ${filter === t.key ? 'bg-[#0A2A3A] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:text-[#0A2A3A]'}">
-          ${t.label}
-        </button>
-      `).join('');
-
-      const rows = historyList.filter(h => filter === 'all' || h.status === filter).slice().reverse();
-      if (rows.length === 0) {
-        listEl.innerHTML = `
-          <div class="p-10 text-center space-y-2">
-            <div class="text-sm font-extrabold text-[#0A2A3A]">Belum ada riwayat pengerjaan</div>
-            <p class="text-xs text-slate-500">Pilih salah satu paket pada menu Dashboard &amp; Paket untuk memulai simulasi CBT.</p>
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = rows.map(item => {
-        const isDone = item.status === 'Selesai';
-        return `
-          <div class="px-6 py-4 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center hover:bg-slate-50/80 transition">
-            <div class="md:col-span-5">
-              <div class="font-extrabold text-xs sm:text-sm text-[#0A2A3A]">${escapeHtml(item.pkgName)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${item.total || 0} Soal &bull; ${item.correct || 0} Benar</div>
-            </div>
-            <div class="md:col-span-1 text-xs font-bold text-slate-600">Ke-${item.attempt || 1}</div>
-            <div class="md:col-span-2 text-xs text-slate-500">${escapeHtml(item.dateStr || '-')}</div>
-            <div class="md:col-span-1 text-sm font-extrabold text-[#0A2A3A]">${isDone ? formatScoreID(item.score) : '-'}</div>
-            <div class="md:col-span-1">
-              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${isDone ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
-                ${escapeHtml(item.status)}
-              </span>
-            </div>
-            <div class="md:col-span-2 md:text-right">
-              ${isDone
-                ? `<button type="button" onclick="openReviewById('${escapeHtml(item.id)}')" class="px-4 py-2 rounded-full bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white text-xs font-bold cursor-pointer transition">Lihat Pembahasan</button>`
-                : `<button type="button" onclick="resumePausedHistory('${escapeHtml(item.id)}')" class="px-4 py-2 rounded-full bg-[#F4D03F] hover:bg-amber-300 text-[#0A2A3A] text-xs font-extrabold cursor-pointer transition">Lanjutkan</button>`
-              }
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 11. MODAL TOKEN: VERIFYTOKEN -> GETQUESTIONS (SOAL ASLI GOOGLE SHEETS)
-    // =========================================================================
-    function openTokenModalForPackage(pkgId) {
-      selectedPackage = packagesList.find(p => p.id === pkgId);
-      if (!selectedPackage) return;
-
-      document.getElementById('tok-modal-pkg-name').textContent = selectedPackage.name;
-      document.getElementById('tok-modal-pkg-meta').textContent = `${selectedPackage.questionsCount} Soal • Durasi ${selectedPackage.durationMin} Menit`;
+      document.getElementById('tok-modal-pkg-name').textContent = pkg.name;
+      document.getElementById('tok-modal-pkg-meta').textContent = `${pkg.questionCount} Soal • Waktu ${pkg.durationMinutes} Menit`;
       document.getElementById('tok-error-box').classList.add('hidden');
-      document.getElementById('tok-input-code').value = '';
 
-      const picker = document.getElementById('tok-saved-picker');
+      const input = document.getElementById('tok-input-code');
+      const masterTok = userTokens.find(t => t.code.startsWith('MST-'));
+      const matchedTok = userTokens.find(t => t.label && t.label.toLowerCase() === pkg.name.toLowerCase());
+      input.value = masterTok ? masterTok.code : (matchedTok ? matchedTok.code : '');
+
+      const pickerWrap = document.getElementById('tok-saved-picker');
       const pickerList = document.getElementById('tok-saved-picker-list');
       if (userTokens.length > 0) {
-        picker.classList.remove('hidden');
-        pickerList.innerHTML = userTokens.map(tok => {
-          const code = typeof tok === 'string' ? tok : (tok.code || tok.token || '');
-          const label = (typeof tok === 'object' && tok.pkgName && !code.startsWith('MST-'))
-            ? `${code} (${tok.pkgName})`
-            : code;
-          return `
-            <button type="button" onclick="document.getElementById('tok-input-code').value='${escapeHtml(code)}'"
-              class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A2A3A] font-mono text-[11px] font-bold text-[#0A2A3A] cursor-pointer text-left">
-              ${escapeHtml(label)}
-            </button>
-          `;
-        }).join('');
-
-        const masterTok = userTokens.find(t => (typeof t === 'string' ? t : (t.code || '')).toUpperCase().startsWith('MST-'));
-        const matchingPkgTok = userTokens.find(t =>
-          typeof t === 'object' &&
-          t.pkgName &&
-          t.pkgName.trim().toLowerCase() === selectedPackage.name.trim().toLowerCase()
-        );
-        const chosen = masterTok || matchingPkgTok;
-        if (chosen) {
-          document.getElementById('tok-input-code').value = typeof chosen === 'string' ? chosen : chosen.code;
-        }
+        pickerWrap.classList.remove('hidden');
+        pickerList.innerHTML = userTokens.map(t => `
+          <button type="button" onclick="document.getElementById('tok-input-code').value='${escapeHtml(t.code)}'"
+            class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#0A2A3A] font-mono text-[11px] font-bold text-[#0A2A3A] cursor-pointer">
+            ${escapeHtml(t.code)}
+          </button>
+        `).join('');
       } else {
-        picker.classList.add('hidden');
+        pickerWrap.classList.add('hidden');
       }
 
       document.getElementById('modal-token').classList.remove('hidden');
@@ -2389,368 +2339,608 @@
       if (!selectedPackage) return;
       const code = document.getElementById('tok-input-code').value.trim().toUpperCase();
       const errBox = document.getElementById('tok-error-box');
+      const btn = document.getElementById('btn-verify-token');
+      errBox.classList.add('hidden');
+
       if (!code) {
         errBox.textContent = 'Silakan masukkan kode token terlebih dahulu.';
         errBox.classList.remove('hidden');
         return;
       }
 
-      const btn = document.getElementById('btn-verify-token');
       btn.disabled = true;
-      btn.textContent = 'Memverifikasi token...';
-      errBox.classList.add('hidden');
+      btn.textContent = 'Memverifikasi token & memuat soal...';
 
-      const verifyRes = await callGasApi('verifyToken', {
-        examName: selectedPackage.name,
-        inputToken: code,
-        username: currentUser ? currentUser.username : '',
-        fullName: currentUser ? (currentUser.nama || currentUser.username) : ''
-      }, 'POST');
+      try {
+        const res = await gasRequest('verifyToken', {
+          token: code,
+          examName: selectedPackage.name,
+          username: currentUser?.username || '',
+          fullName: currentUser?.nama || ''
+        });
+        if (res?.valid !== true) throw new Error(res?.message || 'Token tidak valid.');
+        const pkg = selectedPackage;
+        const qRes = await gasRequest('getQuestions', { examName: pkg.name });
+        if (!qRes?.questions?.length) throw new Error('Soal untuk paket ini belum tersedia di server.');
+        pkg.durationMinutes = qRes.timeLimit || pkg.durationMinutes;
+        const normalizedQuestions = mapQuestions(qRes.questions, pkg.category);
 
-      if (!verifyRes || verifyRes.valid !== true) {
+        closeTokenModal();
+        startExamSession(selectedPackage, normalizedQuestions, code);
+      } catch (err) {
+        errBox.textContent = err.message || 'Gagal memverifikasi token.';
+        errBox.classList.remove('hidden');
+      } finally {
         btn.disabled = false;
         btn.textContent = 'Mulai Ujian Sekarang';
-        errBox.textContent = (verifyRes && (verifyRes.message || verifyRes.error)) || 'Token tidak valid atau tidak sesuai dengan paket ini.';
-        errBox.classList.remove('hidden');
-        return;
       }
-
-      syncUserTokensFromServer(true);
-
-      btn.textContent = 'Memuat soal...';
-      const qRes = await callGasApi('getQuestions', {
-        examName: selectedPackage.name
-      }, 'POST');
-
-      btn.disabled = false;
-      btn.textContent = 'Mulai Ujian Sekarang';
-
-      if (qRes && (qRes.ok === false || qRes.error)) {
-        errBox.textContent = qRes.error || qRes.message || 'Gagal memuat soal.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const rawQs = Array.isArray(qRes)
-        ? qRes
-        : (qRes && Array.isArray(qRes.questions) ? qRes.questions : []);
-
-      const questions = rawQs.map((q, idx) => ({
-        id: q.id || (idx + 1),
-        number: idx + 1,
-        category: q.category || selectedPackage.name,
-        text: q.question || q.text || q.soal || '',
-        imageUrl: q.imageUrl || q.gambar || '',
-        options: q.options || {
-          A: q.A || '',
-          B: q.B || '',
-          C: q.C || '',
-          D: q.D || '',
-          E: q.E || ''
-        },
-        answer: String(q.correctAnswer || q.answer || q.kunci || '').trim().toUpperCase(),
-        explanation: q.explanation || q.pembahasan || ''
-      }));
-
-      if (questions.length === 0) {
-        errBox.textContent = `Tab paket "${selectedPackage.name}" belum memiliki baris soal.`;
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const serverTimeLimit = (qRes && Number(qRes.timeLimit) > 0) ? Number(qRes.timeLimit) : selectedPackage.durationMin;
-      closeTokenModal();
-      startExamWithQuestions(selectedPackage, questions, null, serverTimeLimit);
     }
 
-    // =========================================================================
-    // 12. ENGINE RUANG UJIAN CBT (VIEW 3)
-    // =========================================================================
-    function startExamWithQuestions(pkg, questions, savedState = null, overrideDurationMin = null) {
-      const durMin = overrideDurationMin || pkg.durationMin || 150;
-      const totalSec = durMin * 60;
-      examSession = savedState || {
-        sessionId: 'SES-' + Date.now(),
-        pkgId: pkg.id,
-        pkgName: pkg.name,
-        category: pkg.category,
-        questions: questions,
+    function mapQuestions(list, category) {
+        return list.map((q, i) => ({
+          id: q.id || i + 1,
+          number: i + 1,
+          category: q.category || q.kategori || category || 'Klinis',
+          text: String(q.question || q.soal || q.text || ''),
+          image: normalizeDriveImageUrl(q.image || q.gambar || q.imageUrl || ''),
+          options: {
+            A: String(q.optionA || q.a || q.options?.A || ''),
+            B: String(q.optionB || q.b || q.options?.B || ''),
+            C: String(q.optionC || q.c || q.options?.C || ''),
+            D: String(q.optionD || q.d || q.options?.D || ''),
+            E: String(q.optionE || q.e || q.options?.E || '')
+          },
+          correctAnswer: String(q.correctAnswer || q.kunci || q.answer || '').trim().toUpperCase(),
+          explanation: String(q.explanation || q.pembahasan || ''),
+          explanationImage: normalizeDriveImageUrl(q.explanationImage || q.gambarPembahasan || ''),
+          pdfPage: Number(q.pdfPage || q.halamanPdf || i + 1)
+        }));
+    }
+
+    async function ensureQuestions(rec) {
+      if (rec.questions?.length) return true;
+      showToast('Memuat soal dari server...');
+      try {
+        const res = await gasRequest('getQuestions', { examName: rec.packageName });
+        rec.questions = mapQuestions(res?.questions || [], 'Klinis');
+        rec.totalMinutes = res?.timeLimit || rec.totalMinutes;
+        saveUserScopedCache();
+      } catch (err) {
+        showToast('Gagal memuat soal: ' + err.message);
+      }
+      return Boolean(rec.questions?.length);
+    }
+
+    // =====================================================================
+    // RUANG UJIAN CBT (NAVIGASI, TIMER, JEDA, PENILAIAN)
+    // =====================================================================
+    function startExamSession(pkg, questions, tokenUsed, resumeData = null) {
+      const priorCount = userHistory.filter(h => h.packageId === pkg.id || h.packageName === pkg.name).length;
+
+      examSession = resumeData || {
+        attemptId: `ATT-${Date.now()}`,
+        packageId: pkg.id,
+        packageName: pkg.name,
+        pdfUrl: pkg.pdfUrl || '',
+        tokenUsed: tokenUsed || '',
+        attemptNumber: priorCount + 1,
+        questions,
         answers: {},
-        flagged: {},
-        currentIndex: 0,
-        remainingSec: totalSec,
-        totalSec: totalSec,
-        isPaused: false
+        flags: {},
+        currentIdx: 0,
+        totalMinutes: pkg.durationMinutes || 150,
+        remainingSeconds: (pkg.durationMinutes || questions.length || 50) * 60,
+        startedAt: Date.now()
       };
 
-      document.getElementById('exam-header-title').textContent = examSession.pkgName;
+      examPaused = false;
       document.getElementById('exam-pause-overlay').classList.add('hidden');
-      switchMainView('exam');
-      renderExamQuestion();
+      document.getElementById('view-landing').classList.add('hidden');
+      document.getElementById('view-portal').classList.add('hidden');
+      document.getElementById('view-review').classList.add('hidden');
+      document.getElementById('view-exam').classList.remove('hidden');
+
+      document.getElementById('exam-header-title').textContent = examSession.packageName;
+      renderCurrentQuestion();
+      renderNavGrid();
       startExamTimer();
     }
 
     function startExamTimer() {
       clearInterval(examTimerInterval);
-      const updateBadge = () => {
-        const s = Math.max(0, examSession.remainingSec);
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const sec = s % 60;
-        const pad = n => String(n).padStart(2, '0');
-        const badge = document.getElementById('exam-timer-badge');
-        badge.textContent = `${pad(h)}:${pad(m)}:${pad(sec)}`;
-        if (s <= 300) badge.classList.replace('bg-[#1C8C7A]', 'bg-rose-600');
-      };
-      updateBadge();
-      examTimerInterval = setInterval(() => {
-        if (!examSession || examSession.isPaused) return;
-        examSession.remainingSec -= 1;
-        updateBadge();
-        if (examSession.remainingSec <= 0) {
-          clearInterval(examTimerInterval);
-          showToast('Waktu ujian habis! Jawaban Anda dikumpulkan otomatis.');
-          finishAndGradeExam();
+      const badge = document.getElementById('exam-timer-badge');
+      const updateDisplay = () => {
+        if (!examSession) return;
+        badge.textContent = formatSecondsHMS(examSession.remainingSeconds);
+        if (examSession.remainingSeconds <= 300) {
+          badge.className = 'font-mono text-xs sm:text-sm font-extrabold bg-rose-600 text-white px-3 py-1.5 rounded-xl animate-pulse';
+        } else {
+          badge.className = 'font-mono text-xs sm:text-sm font-extrabold bg-[#1C8C7A] text-white px-3 py-1.5 rounded-xl';
         }
-      }, 1000);
+      };
+      updateDisplay();
+
+      let lastTick = Date.now();
+      examTimerInterval = setInterval(() => {
+        if (examPaused || !examSession) { lastTick = Date.now(); return; }
+        const passed = Math.floor((Date.now() - lastTick) / 1000);
+        if (passed < 1) return;
+        lastTick += passed * 1000;
+        examSession.remainingSeconds = Math.max(0, examSession.remainingSeconds - passed);
+        updateDisplay();
+        if (examSession.remainingSeconds <= 0) {
+          clearInterval(examTimerInterval);
+          showToast('Waktu ujian habis! Jawaban Anda otomatis dikumpulkan.');
+          finishExamAndScore();
+        }
+      }, 250);
     }
 
-    function renderExamQuestion() {
+    function togglePauseExam() {
+      examPaused = !examPaused;
+      document.getElementById('exam-pause-overlay').classList.toggle('hidden', !examPaused);
+    }
+
+    function saveAndExitPausedExam() {
       if (!examSession) return;
-      const idx = examSession.currentIndex;
+      clearInterval(examTimerInterval);
+      examPaused = false;
+      document.getElementById('exam-pause-overlay').classList.add('hidden');
+
+      autosaveExam();
+      pushAttempt(userHistory[0]);
+      examSession = null;
+
+      enterPortalUI();
+      switchPortalTab('riwayat');
+      showToast('Sesi ujian disimpan. Anda dapat melanjutkannya kapan saja dari tab Riwayat.');
+    }
+
+    async function pushAttempt(rec) {
+      if (!currentUser?.username) return;
+      try {
+        await gasRequest('saveAttempt', {
+          username: currentUser.username,
+          fullName: currentUser.nama || currentUser.username,
+          attempt: toServerAttempt(rec)
+        });
+        rec.synced = true;
+        saveUserScopedCache();
+      } catch (_) {
+        showToast('Riwayat tersimpan di perangkat, belum terkirim ke server.');
+      }
+    }
+
+    function autosaveExam() {
+      if (!examSession) return;
+      const { attemptId, questions, flags } = examSession;
+      const record = {
+        ...examSession,
+        id: attemptId,
+        dateText: formatTimestampIndo(Date.now()),
+        timestamp: Date.now(),
+        score: 0, correct: 0, wrong: 0,
+        empty: questions.length,
+        flaggedCount: Object.values(flags).filter(Boolean).length,
+        totalQuestions: questions.length,
+        status: 'Berjalan',
+        synced: false
+      };
+      userHistory = [record, ...userHistory.filter(h => h.id !== attemptId)];
+      saveUserScopedCache();
+    }
+    window.addEventListener('pagehide', autosaveExam);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) autosaveExam(); });
+
+    function renderCurrentQuestion() {
+      if (!examSession) return;
+      const idx = examSession.currentIdx;
       const total = examSession.questions.length;
       const q = examSession.questions[idx];
 
       document.getElementById('exam-header-progress').textContent = `Soal ${idx + 1} dari ${total}`;
-      document.getElementById('q-number-label').textContent = `Soal No. ${idx + 1}${q.category ? ' • ' + q.category : ''}`;
-      document.getElementById('q-flag-checkbox').checked = !!examSession.flagged[idx];
-      document.getElementById('q-text-body').textContent = q.text || '';
+      document.getElementById('q-number-label').textContent = `Soal No. ${idx + 1} • ${q.category}`;
+      document.getElementById('q-flag-checkbox').checked = Boolean(examSession.flags[idx]);
+      document.getElementById('q-text-body').textContent = q.text;
 
+      // Gambar Soal
       const imgWrap = document.getElementById('q-image-wrap');
       const imgSkel = document.getElementById('q-image-skeleton');
       const imgEl = document.getElementById('q-image-el');
-      const imgSrc = normalizeImageUrl(q.imageUrl);
-      if (imgSrc) {
+      if (q.image) {
         imgWrap.classList.remove('hidden');
         imgSkel.classList.remove('hidden');
         imgEl.classList.add('hidden');
-        imgEl.onload = () => { imgSkel.classList.add('hidden'); imgEl.classList.remove('hidden'); };
-        imgEl.onerror = () => { imgWrap.classList.add('hidden'); };
-        imgEl.src = imgSrc;
+        imgEl.onload = () => {
+          imgSkel.classList.add('hidden');
+          imgEl.classList.remove('hidden');
+        };
+        imgEl.onerror = () => {
+          imgWrap.classList.add('hidden');
+        };
+        imgEl.src = q.image;
       } else {
         imgWrap.classList.add('hidden');
       }
 
-      const optsObj = q.options || {};
-      const selectedOpt = examSession.answers[idx];
-      const optKeys = ['A', 'B', 'C', 'D', 'E'].filter(k => optsObj[k] !== undefined && optsObj[k] !== '');
+      // Opsi Jawaban A-E
+      const selected = examSession.answers[idx] || '';
+      const optsHtml = ['A', 'B', 'C', 'D', 'E']
+        .filter(letter => q.options[letter])
+        .map(letter => {
+          const isChosen = selected === letter;
+          return `
+            <button type="button" onclick="selectAnswer('${letter}')"
+              class="w-full text-left p-3.5 rounded-2xl border-2 transition flex items-start gap-3 cursor-pointer ${
+                isChosen
+                  ? 'border-[#1C8C7A] bg-[#1C8C7A]/10 text-[#0A2A3A] font-bold'
+                  : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-medium'
+              }">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                isChosen ? 'bg-[#1C8C7A] text-white' : 'bg-[#EAF0F3] text-[#0A2A3A]'
+              }">${letter}</span>
+              <span class="text-xs sm:text-sm leading-relaxed pt-0.5">${escapeHtml(q.options[letter])}</span>
+            </button>
+          `;
+        }).join('');
 
-      document.getElementById('q-options-list').innerHTML = optKeys.map(k => {
-        const isSel = selectedOpt === k;
-        return `
-          <button type="button" onclick="selectAnswer('${k}')"
-            class="w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition flex items-start gap-3 cursor-pointer ${isSel ? 'border-[#1C8C7A] bg-[#1C8C7A]/10 text-[#0A2A3A]' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'}">
-            <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-xs shrink-0 ${isSel ? 'bg-[#1C8C7A] text-white' : 'bg-[#EAF0F3] text-[#0A2A3A]'}">${k}</span>
-            <span class="text-xs sm:text-sm font-semibold leading-relaxed pt-0.5">${escapeHtml(optsObj[k])}</span>
-          </button>
-        `;
-      }).join('');
-
+      document.getElementById('q-options-list').innerHTML = optsHtml;
       document.getElementById('btn-prev-q').disabled = idx === 0;
-      document.getElementById('btn-next-q').textContent = idx === total - 1 ? 'Selesai & Kumpulkan' : 'Selanjutnya →';
-
-      renderExamNavGrid();
+      document.getElementById('btn-next-q').textContent = idx === total - 1 ? 'Cek Ringkasan' : 'Selanjutnya →';
     }
 
-    function renderExamNavGrid() {
-      const grid = document.getElementById('q-nav-grid');
+    function selectAnswer(letter) {
+      if (!examSession) return;
+      const idx = examSession.currentIdx;
+      examSession.answers[idx] = examSession.answers[idx] === letter ? '' : letter;
+      renderCurrentQuestion();
+      renderNavGrid();
+    }
+
+    function toggleFlagCurrent() {
+      if (!examSession) return;
+      const idx = examSession.currentIdx;
+      examSession.flags[idx] = document.getElementById('q-flag-checkbox').checked;
+      renderNavGrid();
+    }
+
+    function navigateQuestion(delta) {
+      if (!examSession) return;
+      const next = examSession.currentIdx + delta;
+      if (next >= 0 && next < examSession.questions.length) {
+        examSession.currentIdx = next;
+        renderCurrentQuestion();
+        renderNavGrid();
+      } else if (next >= examSession.questions.length) {
+        confirmFinishExam();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      if (!examSession) return;
+      examSession.currentIdx = idx;
+      renderCurrentQuestion();
+      renderNavGrid();
+    }
+
+    function renderNavGrid() {
+      if (!examSession) return;
       const total = examSession.questions.length;
-      const answeredCount = Object.keys(examSession.answers).length;
+      const answeredCount = Object.values(examSession.answers).filter(Boolean).length;
       document.getElementById('q-answered-summary').textContent = `${answeredCount} / ${total} Terjawab`;
 
+      autosaveExam();
+      const grid = document.getElementById('q-nav-grid');
       grid.innerHTML = examSession.questions.map((_, i) => {
-        const isCur = i === examSession.currentIndex;
-        const isFlag = !!examSession.flagged[i];
-        const isAns = !!examSession.answers[i];
+        const isCurrent = i === examSession.currentIdx;
+        const isFlagged = Boolean(examSession.flags[i]);
+        const isAnswered = Boolean(examSession.answers[i]);
 
-        let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
-        if (isFlag) cls = 'bg-[#F4D03F] text-[#0A2A3A]';
-        else if (isAns) cls = 'bg-[#1C8C7A] text-white';
+        let cls = 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+        if (isFlagged) cls = 'bg-[#F4D03F] text-[#0A2A3A]';
+        else if (isAnswered) cls = 'bg-[#1C8C7A] text-white';
 
+        const ring = isCurrent ? 'ring-2 ring-offset-1 ring-[#0A2A3A]' : '';
         return `
           <button type="button" onclick="jumpToQuestion(${i})"
-            class="h-9 rounded-xl font-extrabold text-xs transition cursor-pointer ${cls} ${isCur ? 'ring-2 ring-offset-2 ring-[#0A2A3A]' : ''}">
+            class="h-9 rounded-xl font-extrabold text-xs transition cursor-pointer ${cls} ${ring}">
             ${i + 1}
           </button>
         `;
       }).join('');
     }
 
-    function selectAnswer(key) {
-      if (!examSession) return;
-      examSession.answers[examSession.currentIndex] = key;
-      renderExamQuestion();
-    }
-
-    function toggleFlagCurrent() {
-      if (!examSession) return;
-      const idx = examSession.currentIndex;
-      examSession.flagged[idx] = document.getElementById('q-flag-checkbox').checked;
-      renderExamNavGrid();
-    }
-
-    function navigateQuestion(delta) {
-      if (!examSession) return;
-      const next = examSession.currentIndex + delta;
-      if (next >= examSession.questions.length) {
-        confirmFinishExam();
-        return;
-      }
-      if (next >= 0) {
-        examSession.currentIndex = next;
-        renderExamQuestion();
-      }
-    }
-
-    function jumpToQuestion(idx) {
-      if (!examSession) return;
-      examSession.currentIndex = idx;
-      renderExamQuestion();
-    }
-
-    function togglePauseExam() {
-      if (!examSession) return;
-      examSession.isPaused = !examSession.isPaused;
-      document.getElementById('exam-pause-overlay').classList.toggle('hidden', !examSession.isPaused);
-    }
-
-    function saveAndExitPausedExam() {
-      if (!examSession) return;
-      clearInterval(examTimerInterval);
-      examSession.isPaused = false;
-
-      const existingIdx = historyList.findIndex(h => h.id === examSession.sessionId);
-      const record = {
-        id: examSession.sessionId,
-        pkgId: examSession.pkgId,
-        pkgName: examSession.pkgName,
-        attempt: historyList.filter(h => h.pkgId === examSession.pkgId).length + (existingIdx === -1 ? 1 : 0),
-        dateStr: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
-        score: 0,
-        correct: Object.keys(examSession.answers).length,
-        total: examSession.questions.length,
-        status: 'Berjalan',
-        savedExam: examSession
-      };
-
-      if (existingIdx >= 0) historyList[existingIdx] = record;
-      else historyList.push(record);
-
-      saveLocalState();
-      examSession = null;
-      switchMainView('portal');
-      switchPortalTab('riwayat');
-      showToast('Sesi ujian disimpan. Anda dapat melanjutkannya kapan saja.');
-    }
-
-    function resumePausedHistory(historyId) {
-      const item = historyList.find(h => h.id === historyId);
-      if (!item || !item.savedExam) {
-        showToast('Data sesi tidak ditemukan.');
-        return;
-      }
-      startExamWithQuestions(
-        { id: item.pkgId, name: item.pkgName, durationMin: 150 },
-        item.savedExam.questions,
-        item.savedExam
-      );
-    }
-
     function confirmFinishExam() {
       if (!examSession) return;
       const total = examSession.questions.length;
-      const answered = Object.keys(examSession.answers).length;
-      const unanswered = total - answered;
-      const msg = unanswered > 0
-        ? `Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin mengumpulkan ujian sekarang?`
-        : 'Semua soal sudah terjawab. Kumpulkan jawaban dan lihat hasil pembahasan sekarang?';
-      if (confirm(msg)) {
-        finishAndGradeExam();
+      const answered = Object.values(examSession.answers).filter(Boolean).length;
+      const empty = total - answered;
+      const msg = empty > 0
+        ? `Masih ada ${empty} soal yang belum terjawab. Yakin ingin mengumpulkan ujian sekarang?`
+        : 'Semua soal telah terjawab. Kumpulkan dan lihat hasil nilai sekarang?';
+
+      if (window.confirm(msg)) {
+        finishExamAndScore();
       }
     }
 
-    function finishAndGradeExam() {
+    async function finishExamAndScore() {
       if (!examSession) return;
       clearInterval(examTimerInterval);
 
-      let correct = 0, wrong = 0, empty = 0, flagged = 0;
-      examSession.questions.forEach((q, i) => {
-        if (examSession.flagged[i]) flagged++;
-        const ans = examSession.answers[i];
+      let correct = 0;
+      let wrong = 0;
+      let empty = 0;
+      let flaggedCount = 0;
+
+      examSession.questions.forEach((q, idx) => {
+        const ans = (examSession.answers[idx] || '').toUpperCase();
+        if (examSession.flags[idx]) flaggedCount++;
         if (!ans) empty++;
-        else if (ans.toUpperCase() === (q.answer || '').toUpperCase()) correct++;
+        else if (ans === q.correctAnswer) correct++;
         else wrong++;
       });
 
-      const total = examSession.questions.length;
-      const score = total > 0 ? (correct / total) * 100 : 0;
-      const existingIdx = historyList.findIndex(h => h.id === examSession.sessionId);
+      const total = examSession.questions.length || 1;
+      const score = (correct / total) * 100;
 
-      const finishedRecord = {
-        id: examSession.sessionId,
-        pkgId: examSession.pkgId,
-        pkgName: examSession.pkgName,
-        attempt: historyList.filter(h => h.pkgId === examSession.pkgId && h.status === 'Selesai').length + 1,
-        dateStr: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
-        score: score,
+      const completedRecord = {
+        id: examSession.attemptId,
+        packageId: examSession.packageId,
+        packageName: examSession.packageName,
+        pdfUrl: examSession.pdfUrl || '',
+        attemptNumber: examSession.attemptNumber,
+        dateText: formatTimestampIndo(Date.now()),
+        timestamp: Date.now(),
+        score,
         correct,
         wrong,
         empty,
-        flagged,
-        total,
+        flaggedCount,
+        totalQuestions: examSession.questions.length,
         status: 'Selesai',
+        answers: { ...examSession.answers },
+        flags: { ...examSession.flags },
         questions: examSession.questions,
-        answers: examSession.answers,
-        flaggedMap: examSession.flagged
+        synced: false
       };
 
-      if (existingIdx >= 0) historyList[existingIdx] = finishedRecord;
-      else historyList.push(finishedRecord);
-
-      saveLocalState();
+      userHistory = [completedRecord, ...userHistory.filter(h => h.id !== completedRecord.id)];
+      saveUserScopedCache();
       examSession = null;
-      openReviewSession(finishedRecord);
+
+      pushAttempt(completedRecord);
+
+      openReviewSession(completedRecord);
     }
 
-    // =========================================================================
-    // 13. VIEW 4: PEMBAHASAN & VIEWER DOKUMEN PEMBAHASAN (PDF, GAMBAR, & TEKS)
-    // =========================================================================
-    function openReviewById(historyId) {
-      const item = historyList.find(h => h.id === historyId);
-      if (item) openReviewSession(item);
+    // =====================================================================
+    // TAB RIWAYAT PENGERJAAN
+    // =====================================================================
+    function renderHistoryTab() {
+      const pillsEl = document.getElementById('history-filter-pills');
+      const listEl = document.getElementById('history-list-container');
+      if (!pillsEl || !listEl) return;
+
+      const countAll = userHistory.length;
+      const countDone = userHistory.filter(h => h.status === 'Selesai').length;
+      const countRun = userHistory.filter(h => h.status === 'Berjalan').length;
+
+      const pills = [
+        { key: 'all', label: `Semua (${countAll})` },
+        { key: 'Selesai', label: `Selesai (${countDone})` },
+        { key: 'Berjalan', label: `Berjalan (${countRun})` }
+      ];
+
+      pillsEl.innerHTML = pills.map(p => {
+        const active = historyStatusFilter === p.key;
+        return `
+          <button type="button" onclick="historyStatusFilter='${p.key}'; renderHistoryTab();"
+            class="px-4 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer ${
+              active ? 'bg-[#0A2A3A] text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:border-[#0A2A3A]'
+            }">
+            ${p.label}
+          </button>
+        `;
+      }).join('');
+
+      const rows = userHistory.filter(h => historyStatusFilter === 'all' || h.status === historyStatusFilter);
+
+      if (!rows.length) {
+        listEl.innerHTML = `
+          <div class="p-10 text-center text-xs sm:text-sm text-slate-400">
+            Belum ada riwayat pengerjaan untuk kategori ini.
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.map(item => {
+        const isDone = item.status === 'Selesai';
+        return `
+          <div class="px-5 sm:px-6 py-4 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center hover:bg-slate-50/80 transition">
+            <div class="md:col-span-5">
+              <div class="font-extrabold text-sm text-[#0A2A3A]">${escapeHtml(item.packageName)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${item.totalQuestions || 0} soal &bull; ${item.synced ? 'Tersinkron Cloud' : 'Lokal'}</div>
+            </div>
+            <div class="md:col-span-1 text-xs font-bold text-slate-600">Ke-${item.attemptNumber || 1}</div>
+            <div class="md:col-span-2 text-xs text-slate-500">${escapeHtml(item.dateText || '-')}</div>
+            <div class="md:col-span-1 font-extrabold text-sm text-[#0A2A3A]">${isDone ? formatCommaScore(item.score) : '-'}</div>
+            <div class="md:col-span-1">
+              <span class="inline-block text-[10.5px] font-extrabold px-2.5 py-1 rounded-full ${
+                isDone ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-100 text-amber-800'
+              }">${escapeHtml(item.status)}</span>
+            </div>
+            <div class="md:col-span-2 flex md:justify-end gap-2">
+              ${isDone
+                ? `<button type="button" onclick="openReviewById('${escapeHtml(item.id)}')"
+                    class="px-4 py-2 rounded-full bg-[#0A2A3A] hover:bg-[#1C8C7A] text-white font-bold text-xs transition cursor-pointer">
+                    Pembahasan
+                  </button>`
+                : `<button type="button" onclick="resumePausedById('${escapeHtml(item.id)}')"
+                    class="px-4 py-2 rounded-full bg-[#F4D03F] hover:bg-amber-300 text-[#0A2A3A] font-extrabold text-xs transition cursor-pointer">
+                    Lanjutkan
+                  </button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function openReviewSession(record) {
-      revSession = record;
+    async function resumePausedById(id) {
+      const rec = userHistory.find(h => String(h.id) === String(id));
+      if (!rec || !(await ensureQuestions(rec))) return;
+      startExamSession(
+        { id: rec.packageId, name: rec.packageName, pdfUrl: rec.pdfUrl },
+        rec.questions,
+        '',
+        {
+          attemptId: rec.id,
+          packageId: rec.packageId,
+          packageName: rec.packageName,
+          pdfUrl: rec.pdfUrl || '',
+          attemptNumber: rec.attemptNumber || 1,
+          questions: rec.questions,
+          answers: rec.answers || {},
+          flags: rec.flags || {},
+          currentIdx: rec.currentIdx || 0,
+          totalMinutes: rec.totalMinutes || 150,
+          remainingSeconds: rec.remainingSeconds || 1800
+        }
+      );
+    }
+
+    // =====================================================================
+    // HALAMAN PEMBAHASAN & VIEWER PEMBAHASAN (MODAL)
+    // =====================================================================
+    async function openReviewById(id) {
+      const rec = userHistory.find(h => String(h.id) === String(id));
+      if (!rec) return;
+      await ensureQuestions(rec);
+      openReviewSession(rec);
+    }
+
+    function openReviewSession(attempt) {
+      revAttempt = attempt;
       revCurrentIdx = 0;
       revGridFilter = 'all';
 
-      document.getElementById('rev-breadcrumb-pkg').textContent = record.pkgName;
-      document.getElementById('rev-score-val').textContent = formatScoreID(record.score);
-      document.getElementById('rev-meta-text').textContent = `Percobaan ke-${record.attempt || 1} • ${record.dateStr} • ${record.total} Soal CBT`;
-      document.getElementById('rev-correct-count').textContent = record.correct || 0;
-      document.getElementById('rev-wrong-count').textContent = record.wrong || 0;
-      document.getElementById('rev-empty-count').textContent = record.empty || 0;
-      document.getElementById('rev-flagged-count').textContent = record.flagged || 0;
+      document.getElementById('view-landing').classList.add('hidden');
+      document.getElementById('view-portal').classList.add('hidden');
+      document.getElementById('view-exam').classList.add('hidden');
+      document.getElementById('view-review').classList.remove('hidden');
 
-      switchMainView('review');
-      setReviewGridFilter('all');
+      document.getElementById('rev-breadcrumb-pkg').textContent = attempt.packageName;
+      document.getElementById('rev-score-val').textContent = formatCommaScore(attempt.score);
+      document.getElementById('rev-meta-text').textContent =
+        `${attempt.packageName} • Percobaan ke-${attempt.attemptNumber || 1} • ${attempt.dateText || ''}`;
+
+      document.getElementById('rev-correct-count').textContent = attempt.correct || 0;
+      document.getElementById('rev-wrong-count').textContent = attempt.wrong || 0;
+      document.getElementById('rev-empty-count').textContent = attempt.empty || 0;
+      document.getElementById('rev-flagged-count').textContent = attempt.flaggedCount || 0;
+
+      if (!attempt.questions || !attempt.questions.length) {
+        document.getElementById('rev-q-text').textContent =
+          'Detail butir soal untuk riwayat lama ini tersimpan di cloud. Silakan buka Viewer Pembahasan atau kerjakan ulang paket untuk melihat analisis tiap butir soal.';
+        document.getElementById('rev-q-options').innerHTML = '';
+        document.getElementById('rev-number-grid').innerHTML = '';
+        return;
+      }
+
       renderReviewQuestion();
+      renderReviewNumberGrid();
     }
 
     function exitReviewToPortal(tab) {
-      switchMainView('portal');
+      document.getElementById('view-review').classList.add('hidden');
+      enterPortalUI();
       switchPortalTab(tab || 'dashboard');
+    }
+
+    function renderReviewQuestion() {
+      if (!revAttempt || !revAttempt.questions || !revAttempt.questions.length) return;
+      const total = revAttempt.questions.length;
+      const q = revAttempt.questions[revCurrentIdx];
+      const userAns = (revAttempt.answers?.[revCurrentIdx] || '').toUpperCase();
+      const keyAns = (q.correctAnswer || '').toUpperCase();
+
+      document.getElementById('rev-q-counter').textContent = `SOAL ${revCurrentIdx + 1} DARI ${total}`;
+      document.getElementById('rev-q-category').textContent = (q.category || 'SIMULASI CBT VISITE').toUpperCase();
+
+      const pill = document.getElementById('rev-q-status-pill');
+      if (!userAns) {
+        pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+        pill.textContent = 'Tidak dijawab (Kosong)';
+      } else if (userAns === keyAns) {
+        pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700';
+        pill.textContent = 'Jawabanmu benar';
+      } else {
+        pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-rose-50 text-rose-700';
+        pill.textContent = `Jawabanmu salah (Kunci: ${keyAns})`;
+      }
+
+      const imgWrap = document.getElementById('rev-q-image-wrap');
+      const imgSkel = document.getElementById('rev-q-image-skeleton');
+      const imgEl = document.getElementById('rev-q-image-el');
+      if (q.image) {
+        imgWrap.classList.remove('hidden');
+        imgSkel.classList.remove('hidden');
+        imgEl.classList.add('hidden');
+        imgEl.onload = () => { imgSkel.classList.add('hidden'); imgEl.classList.remove('hidden'); };
+        imgEl.onerror = () => { imgWrap.classList.add('hidden'); };
+        imgEl.src = q.image;
+      } else {
+        imgWrap.classList.add('hidden');
+      }
+
+      document.getElementById('rev-q-text').textContent = q.text;
+
+      document.getElementById('rev-q-options').innerHTML = ['A', 'B', 'C', 'D', 'E']
+        .filter(l => q.options[l])
+        .map(l => {
+          const isKey = l === keyAns;
+          const isUser = l === userAns;
+          let boxCls = 'border-slate-200 bg-white text-slate-700';
+          let badge = '';
+
+          if (isKey) {
+            boxCls = 'border-emerald-500 bg-emerald-50/70 text-emerald-950 font-bold';
+            badge = `<span class="ml-auto text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-md">Kunci</span>`;
+          } else if (isUser && !isKey) {
+            boxCls = 'border-rose-400 bg-rose-50/70 text-rose-950 font-bold';
+            badge = `<span class="ml-auto text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-md">Pilihanmu</span>`;
+          }
+
+          return `
+            <div class="p-3.5 rounded-2xl border-2 ${boxCls} flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-extrabold shrink-0">${l}</span>
+              <span class="text-xs sm:text-sm leading-relaxed pt-0.5">${escapeHtml(q.options[l])}</span>
+              ${badge}
+            </div>
+          `;
+        }).join('');
+
+      document.getElementById('rev-q-exp-preview').textContent = q.explanation
+        ? q.explanation
+        : 'Klik "Buka pembahasan" untuk membuka viewer pembahasan lengkap kasus ini.';
+
+      const prevBtn = document.getElementById('rev-btn-prev');
+      const nextBtn = document.getElementById('rev-btn-next');
+      prevBtn.disabled = revCurrentIdx === 0;
+      nextBtn.disabled = revCurrentIdx >= total - 1;
+      prevBtn.textContent = revCurrentIdx > 0 ? `← Soal ${revCurrentIdx}` : '← Soal 1';
+      nextBtn.textContent = revCurrentIdx < total - 1 ? `Soal ${revCurrentIdx + 2} →` : `Soal ${total}`;
+    }
+
+    function navigateReviewQuestion(delta) {
+      if (!revAttempt || !revAttempt.questions) return;
+      const next = revCurrentIdx + delta;
+      if (next >= 0 && next < revAttempt.questions.length) {
+        revCurrentIdx = next;
+        renderReviewQuestion();
+        renderReviewNumberGrid();
+      }
     }
 
     function setReviewGridFilter(filter) {
@@ -2761,185 +2951,46 @@
           ? 'rev-grid-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0A2A3A] text-white cursor-pointer'
           : 'rev-grid-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer';
       });
-      renderReviewGrid();
+      renderReviewNumberGrid();
     }
 
-    function renderReviewGrid() {
-      if (!revSession || !revSession.questions) return;
+    function renderReviewNumberGrid() {
+      if (!revAttempt || !revAttempt.questions) return;
       const grid = document.getElementById('rev-number-grid');
-      grid.innerHTML = revSession.questions.map((q, i) => {
-        const userAns = revSession.answers ? revSession.answers[i] : null;
-        const isCorrect = userAns && userAns.toUpperCase() === (q.answer || '').toUpperCase();
-        const isFlag = revSession.flaggedMap && revSession.flaggedMap[i];
+      grid.innerHTML = revAttempt.questions.map((q, i) => {
+        const uAns = (revAttempt.answers?.[i] || '').toUpperCase();
+        const kAns = (q.correctAnswer || '').toUpperCase();
+        const isCorrect = uAns && uAns === kAns;
+        const isFlagged = Boolean(revAttempt.flags?.[i]);
 
         if (revGridFilter === 'wrong' && isCorrect) return '';
-        if (revGridFilter === 'flagged' && !isFlag) return '';
+        if (revGridFilter === 'flagged' && !isFlagged) return '';
 
-        const cls = isCorrect
-          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-          : (userAns ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-slate-100 text-slate-600 border-slate-200');
+        let cls = 'bg-slate-100 text-slate-600';
+        if (isCorrect) cls = 'bg-emerald-500 text-white';
+        else if (uAns) cls = 'bg-rose-500 text-white';
 
+        const ring = i === revCurrentIdx ? 'ring-2 ring-offset-1 ring-[#0A2A3A]' : '';
         return `
-          <button type="button" onclick="revCurrentIdx=${i}; renderReviewQuestion();"
-            class="h-9 rounded-xl border font-extrabold text-xs transition cursor-pointer ${cls} ${i === revCurrentIdx ? 'ring-2 ring-[#0A2A3A]' : ''}">
+          <button type="button" onclick="revCurrentIdx=${i}; renderReviewQuestion(); renderReviewNumberGrid();"
+            class="h-9 rounded-xl font-extrabold text-xs transition cursor-pointer ${cls} ${ring}">
             ${i + 1}
           </button>
         `;
       }).join('');
     }
 
-    function renderReviewQuestion() {
-      if (!revSession || !revSession.questions) return;
-      const total = revSession.questions.length;
-      const q = revSession.questions[revCurrentIdx];
-      const userAns = revSession.answers ? revSession.answers[revCurrentIdx] : null;
-      const rightAns = (q.answer || '').toUpperCase();
-      const isCorrect = userAns && userAns.toUpperCase() === rightAns;
-
-      document.getElementById('rev-q-counter').textContent = `SOAL ${revCurrentIdx + 1} DARI ${total}`;
-      document.getElementById('rev-q-category').textContent = (q.category || 'SIMULASI CBT VISITE').toUpperCase();
-
-      const pill = document.getElementById('rev-q-status-pill');
-      if (isCorrect) {
-        pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700';
-        pill.textContent = 'Jawabanmu benar';
-      } else if (userAns) {
-        pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-rose-50 text-rose-700';
-        pill.textContent = `Jawabanmu salah (Kunci: ${rightAns})`;
-      } else {
-        pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
-        pill.textContent = `Tidak dijawab (Kunci: ${rightAns})`;
-      }
-
-      const imgWrap = document.getElementById('rev-q-image-wrap');
-      const imgSkel = document.getElementById('rev-q-image-skeleton');
-      const imgEl = document.getElementById('rev-q-image-el');
-      const imgSrc = normalizeImageUrl(q.imageUrl);
-      if (imgSrc) {
-        imgWrap.classList.remove('hidden');
-        imgSkel.classList.remove('hidden');
-        imgEl.classList.add('hidden');
-        imgEl.onload = () => { imgSkel.classList.add('hidden'); imgEl.classList.remove('hidden'); };
-        imgEl.onerror = () => imgWrap.classList.add('hidden');
-        imgEl.src = imgSrc;
-      } else {
-        imgWrap.classList.add('hidden');
-      }
-
-      document.getElementById('rev-q-text').textContent = q.text || '';
-
-      const rawExpPreview = String(q.explanation || '').trim();
-      if (isPdfExplanation(rawExpPreview)) {
-        const pageMatch = rawExpPreview.match(/#page=(\d+)/i);
-        document.getElementById('rev-q-exp-preview').textContent = pageMatch
-          ? `Dokumen pembahasan PDF siap dibuka (otomatis menuju halaman ${pageMatch[1]}).`
-          : 'Dokumen pembahasan PDF siap dibuka untuk soal ini.';
-      } else if (isImageExplanation(rawExpPreview)) {
-        document.getElementById('rev-q-exp-preview').textContent = 'Slide gambar pembahasan siap dibuka untuk soal ini.';
-      } else {
-        document.getElementById('rev-q-exp-preview').textContent = rawExpPreview || 'Pembahasan lengkap tersedia di viewer pembahasan sub paket ini.';
-      }
-
-      const optsObj = q.options || {};
-      const optKeys = ['A', 'B', 'C', 'D', 'E'].filter(k => optsObj[k] !== undefined && optsObj[k] !== '');
-
-      document.getElementById('rev-q-options').innerHTML = optKeys.map(k => {
-        const isKey = k === rightAns;
-        const isUser = userAns && k === userAns.toUpperCase();
-        let boxCls = 'border-slate-200 bg-white text-slate-700';
-        let badgeCls = 'bg-[#EAF0F3] text-[#0A2A3A]';
-        let tagHtml = '';
-
-        if (isKey) {
-          boxCls = 'border-emerald-500 bg-emerald-50/70 text-emerald-950';
-          badgeCls = 'bg-emerald-600 text-white';
-          tagHtml = `<span class="text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-md ml-auto">Kunci Jawaban</span>`;
-        } else if (isUser && !isKey) {
-          boxCls = 'border-rose-400 bg-rose-50/70 text-rose-950';
-          badgeCls = 'bg-rose-600 text-white';
-          tagHtml = `<span class="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-md ml-auto">Jawabanmu</span>`;
-        }
-
-        return `
-          <div class="p-3.5 rounded-2xl border-2 flex items-center gap-3 ${boxCls}">
-            <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-xs shrink-0 ${badgeCls}">${k}</span>
-            <span class="text-xs sm:text-sm font-semibold leading-relaxed">${escapeHtml(optsObj[k])}</span>
-            ${tagHtml}
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('rev-btn-prev').disabled = revCurrentIdx === 0;
-      document.getElementById('rev-btn-prev').textContent = `← Soal ${Math.max(1, revCurrentIdx)}`;
-      document.getElementById('rev-btn-next').disabled = revCurrentIdx === total - 1;
-      document.getElementById('rev-btn-next').textContent = `Soal ${Math.min(total, revCurrentIdx + 2)} →`;
-
-      renderReviewGrid();
-    }
-
-    function navigateReviewQuestion(delta) {
-      if (!revSession) return;
-      const next = revCurrentIdx + delta;
-      if (next >= 0 && next < revSession.questions.length) {
-        revCurrentIdx = next;
-        renderReviewQuestion();
-      }
-    }
-
-    // Viewer Pembahasan Modal (PDF, Gambar, & Teks)
-    function isPdfExplanation(rawUrl) {
-      if (!rawUrl) return false;
-      const url = String(rawUrl).trim();
-      return /\.pdf(\?|#|$)/i.test(url) ||
-        /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)/i.test(url);
-    }
-
-    function isImageExplanation(rawUrl) {
-      if (!rawUrl) return false;
-      const url = String(rawUrl).trim();
-      return (
-        (/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(url) || url.startsWith('data:image/')) &&
-        !isPdfExplanation(url)
-      );
-    }
-
-    function resolvePembahasanPdfUrl(rawUrl) {
-      if (!rawUrl) return '';
-      let url = String(rawUrl).trim();
-
-      // Google Drive PDF -> /preview
-      const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
-      if (driveMatch && driveMatch[1]) {
-        return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
-      }
-
-      // Link github.com/.../blob/... -> ubah ke GitHub Pages agar bisa tampil di iframe
-      const ghBlobMatch = url.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/[^/]+\/(.+)$/i);
-      if (ghBlobMatch) {
-        url = `https://${ghBlobMatch[1].toLowerCase()}.github.io/${ghBlobMatch[2]}/${ghBlobMatch[3]}`;
-      }
-
-      // Path relatif (mis. Assets/Pembahasan/...pdf#page=1) -> ./Assets/...
-      if (!/^(https?:\/\/|\/|\.\/)/i.test(url)) {
-        url = './' + url;
-      }
-
-      if (/\s/.test(url)) {
-        url = url.replace(/ /g, '%20');
-      }
-      return url;
-    }
-
+    // Modal Viewer Pembahasan (Mendukung PDF #page= maupun Pembahasan Terstruktur)
     function openPembahasanViewer(idx = 0) {
-      if (!revSession || !revSession.questions) return;
-      viewerCurrentIdx = idx;
-      viewerZoom = 1.0;
+      if (!revAttempt) return;
+      viewerCurrentIdx = idx || 0;
+      viewerZoom = 1;
       document.getElementById('viewer-zoom-sheet').style.transform = 'scale(1)';
       document.getElementById('viewer-zoom-label').textContent = '100%';
-      document.getElementById('viewer-doc-title').textContent = `PEMBAHASAN — ${revSession.pkgName}`;
-      document.getElementById('viewer-pkg-banner').textContent = String(revSession.pkgName || '').toUpperCase();
+      document.getElementById('viewer-doc-title').textContent = `PEMBAHASAN • ${revAttempt.packageName.toUpperCase()}`;
+      document.getElementById('viewer-pkg-banner').textContent = revAttempt.packageName;
       document.getElementById('modal-pembahasan-viewer').classList.remove('hidden');
-      renderViewerSheet();
+      renderViewerPage();
     }
 
     function closePembahasanViewer() {
@@ -2947,250 +2998,198 @@
     }
 
     function stepViewerPage(delta) {
-      if (!revSession) return;
+      const total = revAttempt?.questions?.length || 1;
       const next = viewerCurrentIdx + delta;
-      if (next >= 0 && next < revSession.questions.length) {
+      if (next >= 0 && next < total) {
         viewerCurrentIdx = next;
-        renderViewerSheet();
-        const scrollArea = document.getElementById('viewer-scroll-area');
-        if (scrollArea) scrollArea.scrollTo({ top: 0, behavior: 'smooth' });
+        renderViewerPage();
       }
     }
 
     function changeViewerZoom(delta) {
-      viewerZoom = Math.min(1.5, Math.max(0.7, +(viewerZoom + delta).toFixed(1)));
+      viewerZoom = Math.min(1.5, Math.max(0.7, +(viewerZoom + delta).toFixed(2)));
       document.getElementById('viewer-zoom-sheet').style.transform = `scale(${viewerZoom})`;
       document.getElementById('viewer-zoom-label').textContent = `${Math.round(viewerZoom * 100)}%`;
     }
 
-    function renderViewerSheet() {
-      const total = revSession.questions.length;
-      const q = revSession.questions[viewerCurrentIdx];
-      const userAns = revSession.answers ? revSession.answers[viewerCurrentIdx] : '-';
-      const rightAns = (q.answer || '').toUpperCase();
-      const rawExp = String(q.explanation || '').trim();
+    function renderViewerPage() {
+      const body = document.getElementById('viewer-page-body');
+      const total = revAttempt?.questions?.length || 1;
+      document.getElementById('viewer-page-num').textContent = String(viewerCurrentIdx + 1);
+      document.getElementById('viewer-page-total').textContent = String(total);
 
-      document.getElementById('viewer-page-num').textContent = viewerCurrentIdx + 1;
-      document.getElementById('viewer-page-total').textContent = total;
+      const q = revAttempt?.questions?.[viewerCurrentIdx];
+      const pkgObj = allPackages.find(p => p.id === revAttempt?.packageId || p.name === revAttempt?.packageName);
+      const pdfLink = revAttempt?.pdfUrl || pkgObj?.pdfUrl || '';
 
-      const sheetEl = document.getElementById('viewer-zoom-sheet');
-      const bannerRightEl = document.getElementById('viewer-banner-right');
-      const pageBodyEl = document.getElementById('viewer-page-body');
-
-      // 1. MODE PDF (langsung tampil di iframe, tombol Buka PDF Tab Baru di kanan atas banner)
-      if (isPdfExplanation(rawExp)) {
-        const pdfSrc = resolvePembahasanPdfUrl(rawExp);
-        sheetEl.classList.remove('max-w-3xl');
-        sheetEl.classList.add('max-w-full');
-        pageBodyEl.className = 'p-2 sm:p-3 text-slate-800';
-
-        bannerRightEl.innerHTML = `
-          <a href="${escapeHtml(pdfSrc)}" target="_blank" rel="noopener"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0A2A3A] hover:bg-[#071e2a] text-white border border-white/20 text-xs font-extrabold shadow-sm transition">
-            <span>Buka PDF Tab Baru</span>
-            <span>&nearr;</span>
-          </a>
-        `;
-
-        pageBodyEl.innerHTML = `
-          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-            <iframe src="${escapeHtml(pdfSrc)}" title="Pembahasan PDF Soal ${viewerCurrentIdx + 1}"
-              class="w-full h-[78vh] sm:h-[81vh] bg-white border-0 block"></iframe>
+      if (pdfLink && (!q || !q.explanation)) {
+        const pageNum = q?.pdfPage || viewerCurrentIdx + 1;
+        const embedUrl = normalizePdfViewerUrl(pdfLink, pageNum);
+        body.innerHTML = `
+          <div class="w-full h-[72vh] rounded-xl overflow-hidden border border-slate-200">
+            <iframe src="${escapeHtml(embedUrl)}" class="w-full h-full border-0" allow="autoplay"></iframe>
           </div>
         `;
         return;
       }
 
-      // Kembalikan lebar & banner default untuk mode Gambar / Teks
-      sheetEl.classList.remove('max-w-full');
-      sheetEl.classList.add('max-w-3xl');
-      pageBodyEl.className = 'p-4 sm:p-8 text-slate-800 space-y-5';
-      bannerRightEl.innerHTML = `
-        <div class="hidden sm:block">
-          <div class="text-[10px] uppercase tracking-wider text-slate-300">Satu visite soal setiap hari</div>
-          <div class="text-xs font-bold text-[#F4D03F] mt-0.5">Standar Klinis UKMPPD</div>
-        </div>
-      `;
-
-      // 2. MODE GAMBAR SLIDE PEMBAHASAN
-      if (isImageExplanation(rawExp)) {
-        const imgSrc = normalizeImageUrl(rawExp);
-        pageBodyEl.innerHTML = `
-          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A]">PEMBAHASAN SOAL NO. ${viewerCurrentIdx + 1}</span>
-            <span class="text-xs font-bold text-slate-500">Jawaban Peserta: <strong>${escapeHtml(userAns || 'Kosong')}</strong> | Kunci: <strong class="text-emerald-700">${escapeHtml(rightAns)}</strong></span>
-          </div>
-          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-            <img src="${escapeHtml(imgSrc)}" alt="Pembahasan Soal ${viewerCurrentIdx + 1}" class="w-full h-auto object-contain mx-auto" />
-          </div>
-        `;
+      if (!q) {
+        body.innerHTML = `<div class="text-sm text-slate-500">Pembahasan belum tersedia untuk nomor ini.</div>`;
         return;
       }
 
-      // 3. MODE TEKS BIASA
-      const optsHtml = Object.entries(q.options || {})
-        .filter(([_, v]) => v !== undefined && v !== '')
-        .map(([k, v]) => `
-          <div class="p-2.5 rounded-xl border ${k === rightAns ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-950' : 'border-slate-200 text-slate-700'} text-xs">
-            <strong>${k}.</strong> ${escapeHtml(v)} ${k === rightAns ? ' ✓ (Kunci)' : ''}
+      const uAns = (revAttempt.answers?.[viewerCurrentIdx] || '-').toUpperCase();
+      const kAns = (q.correctAnswer || '-').toUpperCase();
+
+      body.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <span class="text-xs font-extrabold uppercase tracking-wider bg-[#EAF0F3] text-[#0A2A3A] px-3 py-1 rounded-lg">
+            Soal No. ${viewerCurrentIdx + 1} &bull; ${escapeHtml(q.category || 'Klinis')}
+          </span>
+          <div class="flex items-center gap-2 text-xs font-extrabold">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Jawabanmu: ${uAns}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">Kunci: ${kAns}</span>
           </div>
-        `).join('');
-
-      pageBodyEl.innerHTML = `
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-[#1C8C7A]">PEMBAHASAN SOAL NO. ${viewerCurrentIdx + 1}</span>
-          <span class="text-xs font-bold text-slate-500">Jawaban Peserta: <strong>${escapeHtml(userAns || 'Kosong')}</strong> | Kunci: <strong class="text-emerald-700">${escapeHtml(rightAns)}</strong></span>
         </div>
 
-        <div class="text-sm text-slate-800 leading-relaxed whitespace-pre-line font-medium bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-          ${escapeHtml(q.text || '')}
-        </div>
+        <div class="text-sm leading-relaxed text-slate-800 whitespace-pre-line font-medium">${escapeHtml(q.text)}</div>
 
-        <div class="space-y-2">${optsHtml}</div>
+        ${q.image ? `<img src="${escapeHtml(q.image)}" alt="Gambar Soal" class="max-h-64 rounded-xl border border-slate-200 mx-auto" />` : ''}
 
-        <div class="bg-[#EAF0F3] border-l-4 border-[#0A2A3A] p-4 sm:p-5 rounded-r-2xl space-y-2">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A]">Analisis &amp; Pembahasan Klinis</div>
-          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-            ${escapeHtml(rawExp || 'Pembahasan belum tersedia untuk nomor ini.')}
-          </p>
+        <div class="bg-[#EAF0F3]/75 border-l-4 border-[#1C8C7A] rounded-r-2xl p-4 sm:p-5 space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[#0A2A3A]">Pembahasan Klinis</div>
+          <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(q.explanation || 'Kunci jawaban yang tepat adalah opsi ' + kAns + '.')}</div>
+          ${q.explanationImage ? `<img src="${escapeHtml(q.explanationImage)}" alt="Gambar Pembahasan" class="max-h-72 rounded-xl border border-slate-200 mt-3" />` : ''}
         </div>
       `;
     }
 
-    // =========================================================================
-    // 14. MODAL 3: BELI TOKEN & PEMBAYARAN QRIS (buatPesananBaru & cekStatusPesanan)
-    // =========================================================================
-    function openBuyTokenModal(preselectName = '') {
-      clearInterval(payCountdownTimer);
-      clearInterval(payPollTimer);
+    // =====================================================================
+    // MODAL PEMBELIAN TOKEN & PEMBAYARAN QRIS
+    // =====================================================================
+    function openBuyTokenModal(preselectPkgName = '') {
+      payIsMaster = false;
+      paySelectedPkgIds = new Set();
+      payDiscountAmount = 0;
+      payPromoApplied = '';
+
+      if (currentUser?.nama) {
+        document.getElementById('pay-nama').value = currentUser.nama;
+      }
+      if (preselectPkgName) {
+        const found = allPackages.find(p => p.name.toLowerCase() === preselectPkgName.toLowerCase());
+        if (found) paySelectedPkgIds.add(String(found.id));
+      }
 
       document.getElementById('pay-step-form').classList.remove('hidden');
       document.getElementById('pay-step-detail').classList.add('hidden');
       document.getElementById('pay-step-success').classList.add('hidden');
-      document.getElementById('pay-modal-title').textContent = 'Beli Token Visite';
-
-      if (currentUser && currentUser.nama) {
-        document.getElementById('pay-nama').value = currentUser.nama;
-      }
-
-      paySelectedPkgIds.clear();
-      payDiscountAmount = 0;
-      payAppliedPromo = '';
-      document.getElementById('pay-promo-code').value = '';
       document.getElementById('pay-disc-row').classList.add('hidden');
+      document.getElementById('pay-promo-code').value = '';
 
-      if (preselectName === 'MASTER') {
-        selectPayMode(true);
-      } else {
-        selectPayMode(false);
-        if (preselectName) {
-          const found = packagesList.find(p => p.name.trim().toLowerCase() === preselectName.trim().toLowerCase() && p.category !== 'master');
-          if (found) paySelectedPkgIds.add(found.id);
-        }
-      }
-
+      selectPayMode(false);
       renderPayPackageChecklist();
-      updatePaySummary();
+      recalcPayTotal();
       document.getElementById('modal-payment').classList.remove('hidden');
     }
 
     function closeBuyTokenModal() {
-      clearInterval(payCountdownTimer);
-      clearInterval(payPollTimer);
+      clearInterval(payCountdownInterval);
+      clearInterval(payStatusPollInterval);
       document.getElementById('modal-payment').classList.add('hidden');
     }
 
     function selectPayMode(isMaster) {
       payIsMaster = isMaster;
       document.getElementById('pay-chk-master').checked = isMaster;
-
-      const boxSat = document.getElementById('pay-box-satuan');
-      const boxMas = document.getElementById('pay-box-master');
-      if (isMaster) {
-        boxMas.className = 'border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition';
-        boxSat.className = 'border-2 border-slate-200 rounded-2xl p-3.5 space-y-3 cursor-pointer transition opacity-70';
-      } else {
-        boxSat.className = 'border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 space-y-3 cursor-pointer transition';
-        boxMas.className = 'border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition';
-      }
-      updatePaySummary();
+      document.getElementById('pay-box-satuan').className = !isMaster
+        ? 'border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 space-y-3 cursor-pointer transition'
+        : 'border-2 border-slate-200 rounded-2xl p-3.5 space-y-3 cursor-pointer transition opacity-75';
+      document.getElementById('pay-box-master').className = isMaster
+        ? 'border-2 border-[#1C8C7A] bg-[#1C8C7A]/5 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition'
+        : 'border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition';
+      recalcPayTotal();
     }
 
     function renderPayPackageChecklist() {
-      const container = document.getElementById('pay-pkg-checklist');
-      const q = (document.getElementById('pay-pkg-search').value || '').toLowerCase();
-      const playable = packagesList.filter(p => p.category !== 'master' && (!q || p.name.toLowerCase().includes(q)));
+      const box = document.getElementById('pay-pkg-checklist');
+      const q = (document.getElementById('pay-pkg-search')?.value || '').trim().toLowerCase();
+      const list = allPackages.filter(p => !q || p.name.toLowerCase().includes(q));
 
-      if (playable.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 py-2 text-center">Belum ada paket soal .</div>`;
+      if (!list.length) {
+        box.innerHTML = `<div class="text-xs text-slate-400 py-2 text-center">Tidak ada paket ditemukan.</div>`;
         return;
       }
 
-      container.innerHTML = playable.map(p => {
-        const checked = paySelectedPkgIds.has(p.id);
+      box.innerHTML = list.map(p => {
+        const checked = paySelectedPkgIds.has(String(p.id));
         return `
           <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border ${checked ? 'border-[#1C8C7A]' : 'border-slate-200'} text-xs cursor-pointer">
-            <div class="flex items-center gap-2 min-w-0">
+            <span class="flex items-center gap-2 min-w-0">
               <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePayPackage('${escapeHtml(p.id)}')" class="rounded text-[#1C8C7A]" />
               <span class="font-bold text-[#0A2A3A] truncate">${escapeHtml(p.name)}</span>
-            </div>
-            <span class="text-[11px] font-bold text-slate-500 shrink-0">${formatRupiah(p.price || 15000)}</span>
+            </span>
+            <span class="font-extrabold text-[#1C8C7A] shrink-0">${formatRupiah(p.price || 15000)}</span>
           </label>
         `;
       }).join('');
     }
 
     function togglePayPackage(pkgId) {
+      payIsMaster = false;
       selectPayMode(false);
-      if (paySelectedPkgIds.has(pkgId)) paySelectedPkgIds.delete(pkgId);
-      else paySelectedPkgIds.add(pkgId);
+      const key = String(pkgId);
+      if (paySelectedPkgIds.has(key)) paySelectedPkgIds.delete(key);
+      else paySelectedPkgIds.add(key);
       renderPayPackageChecklist();
-      updatePaySummary();
+      recalcPayTotal();
     }
 
-    function applyPayPromo() {
-      const code = document.getElementById('pay-promo-code').value.trim().toUpperCase();
-      if (!code) return;
-      if (code === 'UKMPPD10' || code === 'UNDANA') {
-        payAppliedPromo = code;
-        payDiscountAmount = 5000;
-        showToast(`Kode promo ${code} diterapkan (Potongan Rp 5.000)!`);
-      } else {
-        payAppliedPromo = '';
-        payDiscountAmount = 0;
-        showToast('Kode promo tidak valid (coba: UKMPPD10 atau UNDANA).');
-      }
-      updatePaySummary();
-    }
-
-    function updatePaySummary() {
-      const qty = paySelectedPkgIds.size;
-      document.getElementById('pay-qty-badge').textContent = `${qty} Paket`;
-
+    function recalcPayTotal() {
+      document.getElementById('pay-qty-badge').textContent = `${paySelectedPkgIds.size} Paket`;
       let subtotal = 0;
       if (payIsMaster) {
         subtotal = 50000;
       } else {
         paySelectedPkgIds.forEach(id => {
-          const p = packagesList.find(x => x.id === id);
-          subtotal += (p ? (p.price || 15000) : 15000);
+          const pkg = allPackages.find(p => String(p.id) === id);
+          subtotal += Number(pkg?.price || 15000);
         });
       }
 
-      const disc = subtotal > 0 ? Math.min(subtotal, payDiscountAmount) : 0;
-      const total = Math.max(0, subtotal - disc);
-
+      const finalTotal = Math.max(0, subtotal - payDiscountAmount);
       document.getElementById('pay-sub-text').textContent = formatRupiah(subtotal);
-      document.getElementById('pay-disc-row').classList.toggle('hidden', disc <= 0);
-      document.getElementById('pay-disc-text').textContent = `- ${formatRupiah(disc)}`;
-      document.getElementById('pay-tot-text').textContent = formatRupiah(total);
+      document.getElementById('pay-tot-text').textContent = formatRupiah(finalTotal);
+    }
+
+    async function applyPayPromo() {
+      const code = document.getElementById('pay-promo-code').value.trim().toUpperCase();
+      if (!code) return;
+      try {
+        // Samakan dengan daftar promo di buatPesananBaru (Code.gs)
+        if (!['UKMPPD10', 'UNDANA'].includes(code)) {
+          payDiscountAmount = 0;
+          payPromoApplied = '';
+          document.getElementById('pay-disc-row').classList.add('hidden');
+          recalcPayTotal();
+          throw new Error('Kode promo tidak berlaku.');
+        }
+        payDiscountAmount = 5000;
+        payPromoApplied = code;
+        document.getElementById('pay-disc-row').classList.remove('hidden');
+        document.getElementById('pay-disc-text').textContent = `- ${formatRupiah(payDiscountAmount)}`;
+        recalcPayTotal();
+        showToast(`Kode promo ${code} diterapkan!`);
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     async function submitCreateOrder() {
       const nama = document.getElementById('pay-nama').value.trim();
       const wa = document.getElementById('pay-wa').value.trim();
       if (!nama || !wa) {
-        showToast('Harap isi Nama Lengkap dan Nomor WhatsApp.');
+        showToast('Mohon lengkapi Nama Lengkap dan Nomor WhatsApp.');
         return;
       }
       if (!payIsMaster && paySelectedPkgIds.size === 0) {
@@ -3199,121 +3198,284 @@
       }
 
       const selectedNames = payIsMaster
-        ? ['Master Token All-Access (Semua Paket 30 Hari)']
-        : Array.from(paySelectedPkgIds).map(id => (packagesList.find(p => p.id === id)?.name || id));
-
-      let subtotal = payIsMaster ? 50000 : paySelectedPkgIds.size * 15000;
-      const fallbackTotal = Math.max(0, subtotal - Math.min(subtotal, payDiscountAmount));
+        ? ['Master Token All-Access (30 Hari)']
+        : Array.from(paySelectedPkgIds).map(id => allPackages.find(p => String(p.id) === id)?.name || id);
 
       const btn = document.getElementById('btn-create-order');
       btn.disabled = true;
       btn.textContent = 'Membuat tagihan QRIS...';
 
-      const res = await callGasApi('buatPesananBaru', {
-        payload: {
+      try {
+        const res = await gasRequest('buatPesananBaru', {
+          username: currentUser?.username || '',
           nama,
           wa,
-          username: currentUser ? currentUser.username : '',
           isMaster: payIsMaster,
           selectedPackages: payIsMaster ? [] : selectedNames,
-          qty: payIsMaster ? 1 : selectedNames.length,
-          promo: payAppliedPromo
+          promo: payPromoApplied
+        });
+
+        if (!res || res.status === 'error') {
+          throw new Error(res?.message || 'Gagal membuat pesanan.');
         }
-      }, 'POST');
 
-      btn.disabled = false;
-      btn.textContent = 'Lanjut ke Pembayaran';
+        const order = res.order || res;
+        const serverId = order.orderId || order.invoiceId || order.invoice;
+        if (!serverId) {
+          console.warn('createOrder', res);
+          throw new Error('Server tidak mengirim nomor invoice. Pesanan belum dianggap tercatat.');
+        }
+        activeOrderId = String(serverId);
+        const totalPay = Number(order.totalBayar);
+        const qrisImg = normalizeDriveImageUrl(order.qrisUrl || order.qrImage || '');
 
-      if (!res || (!res.success && !res.orderId)) {
-        showToast((res && (res.message || res.error)) || 'Gagal membuat pesanan. Coba lagi.');
-        return;
+        document.getElementById('det-inv-id').textContent = activeOrderId;
+        document.getElementById('det-pkg-label').textContent = selectedNames.join(' • ');
+        document.getElementById('det-tot-label').textContent = formatRupiah(totalPay);
+
+        const payBox = document.getElementById('det-pay-box');
+        payBox.innerHTML = qrisImg
+          ? `<img src="${escapeHtml(qrisImg)}" alt="QRIS Visite" class="max-h-60 mx-auto rounded-xl border border-slate-200 mb-2" />
+             <div class="text-[11px] text-slate-500">Scan QRIS menggunakan GoPay, OVO, DANA, ShopeePay, atau Mobile Banking.</div>`
+          : `<div class="text-xs font-bold text-[#0A2A3A] mb-1">Pembayaran QRIS Visite</div>
+             <div class="text-[11px] text-slate-500">Silakan lakukan transfer sebesar <strong>${formatRupiah(totalPay)}</strong> dan unggah bukti di bawah ini.</div>`;
+
+        const adminWa = String(order.adminWa || ADMIN_WA).replace(/[^0-9]/g, '');
+        const waMsg = encodeURIComponent(
+          `Halo Admin Visite, saya konfirmasi pembayaran pesanan:\n• Invoice: ${activeOrderId}\n• Nama: ${nama}\n• Paket: ${selectedNames.join(', ')}\n• Total: ${formatRupiah(totalPay)}`
+        );
+        document.getElementById('btn-wa-confirm').href = `https://wa.me/${adminWa}?text=${waMsg}`;
+
+        document.getElementById('pay-step-form').classList.add('hidden');
+        document.getElementById('pay-step-detail').classList.remove('hidden');
+        startPaymentCountdown(3600);
+        startOrderStatusPolling();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lanjut ke Pembayaran';
       }
-
-      activeOrderId = res.orderId;
-      const totalFinal = res.totalBayar !== undefined ? Number(res.totalBayar) : fallbackTotal;
-      const qrisUrl = res.qrisUrl || 'https://raw.githubusercontent.com/CatalystT30/tryout-uknpdpd/main/qris-visite.jpg';
-      const adminWa = res.adminWa || '6287775144800';
-
-      document.getElementById('pay-step-form').classList.add('hidden');
-      document.getElementById('pay-step-detail').classList.remove('hidden');
-      document.getElementById('pay-modal-title').textContent = 'Detail Pembayaran QRIS';
-      document.getElementById('det-inv-id').textContent = activeOrderId;
-      document.getElementById('det-pkg-label').textContent = selectedNames.join(' • ');
-      document.getElementById('det-tot-label').textContent = formatRupiah(totalFinal);
-
-      const payBox = document.getElementById('det-pay-box');
-      payBox.innerHTML = `<img src="${escapeHtml(normalizeImageUrl(qrisUrl))}" alt="QRIS Visite" class="max-h-56 mx-auto rounded-xl border border-slate-200" /><div class="text-[11px] text-slate-500 mt-2">Scan QRIS di atas melalui GoPay, OVO, DANA, ShopeePay, atau Mobile Banking</div>`;
-
-      const waMsg = encodeURIComponent(`Halo Admin Visite, saya ingin konfirmasi pembayaran:\nNo. Invoice: ${activeOrderId}\nNama: ${nama}\nPaket: ${selectedNames.join(', ')}\nTotal: ${formatRupiah(totalFinal)}`);
-      document.getElementById('btn-wa-confirm').href = `https://wa.me/${adminWa}?text=${waMsg}`;
-
-      startPaymentCountdown(3599);
-      startOrderPolling(activeOrderId);
     }
 
     function startPaymentCountdown(seconds) {
-      clearInterval(payCountdownTimer);
+      clearInterval(payCountdownInterval);
       let rem = seconds;
-      payCountdownTimer = setInterval(() => {
+      const el = document.getElementById('pay-cd-text');
+      payCountdownInterval = setInterval(() => {
         rem = Math.max(0, rem - 1);
         const m = String(Math.floor(rem / 60)).padStart(2, '0');
         const s = String(rem % 60).padStart(2, '0');
-        document.getElementById('pay-cd-text').textContent = `${m}:${s}`;
-        if (rem === 0) clearInterval(payCountdownTimer);
+        if (el) el.textContent = `${m}:${s}`;
+        if (rem <= 0) clearInterval(payCountdownInterval);
       }, 1000);
     }
 
-    function startOrderPolling(orderId) {
-      clearInterval(payPollTimer);
-      payPollTimer = setInterval(async () => {
-        const res = await callGasApi('cekStatusPesanan', { orderId }, 'POST');
-        if (res && (res.found || res.ok) && String(res.status || '').toUpperCase() === 'LUNAS') {
-          clearInterval(payPollTimer);
-          clearInterval(payCountdownTimer);
-
-          const issued = Array.isArray(res.tokens) ? res.tokens : (res.token ? [res.token] : []);
-          syncUserTokensFromServer(true);
-
-          document.getElementById('pay-step-detail').classList.add('hidden');
-          document.getElementById('pay-step-success').classList.remove('hidden');
-          document.getElementById('issued-tokens-list').innerHTML = issued.map(tk => `
-            <button type="button" onclick="copyTokenText('${escapeHtml(tk)}')"
-              class="w-full py-2.5 px-4 rounded-xl bg-white border border-[#1C8C7A] font-mono text-sm font-extrabold text-[#0A2A3A] hover:bg-[#1C8C7A] hover:text-white transition cursor-pointer">
-              ${escapeHtml(tk)} (Klik Salin)
-            </button>
-          `).join('');
+    function startOrderStatusPolling() {
+      clearInterval(payStatusPollInterval);
+      payStatusPollInterval = setInterval(async () => {
+        if (!activeOrderId || orderPollBusy) return;
+        orderPollBusy = true;
+        try {
+          const res = await gasRequest('cekStatusPesanan', { orderId: activeOrderId }, 'GET');
+          const status = String(res?.orderStatus || res?.order?.status || res?.status || '').toUpperCase();
+          if (status === 'LUNAS' || status === 'PAID' || status === 'VERIFIED') {
+            if (!res.tokens?.length) {
+              showToast('Pembayaran lunas, token belum terbit. Hubungi admin.');
+              return;
+            }
+            clearInterval(payStatusPollInterval);
+            clearInterval(payCountdownInterval);
+            const tokens = res.tokens || (res.token ? [res.token] : []);
+            document.getElementById('pay-step-detail').classList.add('hidden');
+            document.getElementById('pay-step-success').classList.remove('hidden');
+            document.getElementById('issued-tokens-list').innerHTML = tokens.map(t => `
+              <button type="button" onclick="copyTokenText('${escapeHtml(t)}')"
+                class="w-full py-2.5 px-4 rounded-xl bg-white border border-slate-200 font-mono font-extrabold text-sm text-[#0A2A3A] hover:bg-[#0A2A3A] hover:text-white transition cursor-pointer">
+                ${escapeHtml(t)} (Klik Salin)
+              </button>
+            `).join('');
+            await syncUserTokensFromServer(true);
+          }
+        } catch (_) {
+        } finally {
+          orderPollBusy = false;
         }
       }, 6000);
     }
 
+    function shrinkImage(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * k);
+          c.height = Math.round(img.height * k);
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
     function uploadProofFile(input) {
-      const file = input.files && input.files[0];
+      const file = input.files?.[0];
       if (!file) return;
       const msgEl = document.getElementById('det-upload-msg');
-      msgEl.textContent = 'Mengunggah bukti transfer ke Google Drive...';
+      msgEl.textContent = 'Mengunggah bukti pembayaran...';
 
       const reader = new FileReader();
       reader.onload = async () => {
-        const res = await callGasApi('uploadBuktiBayar', {
-          orderId: activeOrderId,
-          base64Data: String(reader.result),
-          fileName: file.name
-        }, 'POST');
-
-        msgEl.textContent = (res && (res.success || res.ok))
-          ? 'Bukti transfer berhasil dikirim ke admin!'
-          : ((res && res.message) || 'Gagal mengunggah bukti. Silakan kirim lewat WhatsApp.');
+        try {
+          await gasRequest('uploadBuktiBayar', {
+            orderId: activeOrderId,
+            fileName: file.type.startsWith('image/') ? file.name.replace(/\.\w+$/, '') + '.jpg' : file.name,
+            base64Data: await shrinkImage(reader.result)
+          });
+          msgEl.textContent = 'Bukti berhasil diunggah! Menunggu verifikasi admin.';
+        } catch (err) {
+          msgEl.textContent = 'Gagal mengunggah bukti: ' + err.message;
+        }
       };
       reader.readAsDataURL(file);
     }
 
-    // =========================================================================
-    // 15. MODAL 4: REFERENSI NILAI NORMAL LABORATORIUM (104 PARAMETER)
-    // =========================================================================
+    // =====================================================================
+    // REFERENSI NILAI NORMAL LABORATORIUM (104 PARAMETER KLINIS)
+    // =====================================================================
+    const LAB_REFERENCE_DATA = [
+      // HEMATOLOGI (1-22)
+      ['Hematologi', 'Hemoglobin (Laki-laki)', '13,5 – 17,5 g/dL'],
+      ['Hematologi', 'Hemoglobin (Perempuan)', '12,0 – 15,5 g/dL'],
+      ['Hematologi', 'Hemoglobin (Ibu Hamil)', '≥ 11,0 g/dL (TM I & III) / ≥ 10,5 g/dL (TM II)'],
+      ['Hematologi', 'Hematokrit (Laki-laki)', '40 – 52 %'],
+      ['Hematologi', 'Hematokrit (Perempuan)', '36 – 48 %'],
+      ['Hematologi', 'Eritrosit (Laki-laki)', '4,5 – 5,9 × 10⁶/µL'],
+      ['Hematologi', 'Eritrosit (Perempuan)', '4,1 – 5,1 × 10⁶/µL'],
+      ['Hematologi', 'Leukosit (WBC)', '4.000 – 11.000 /µL'],
+      ['Hematologi', 'Trombosit (PLT)', '150.000 – 450.000 /µL'],
+      ['Hematologi', 'MCV (Mean Corpuscular Volume)', '80 – 100 fL'],
+      ['Hematologi', 'MCH (Mean Corpuscular Hemoglobin)', '27 – 33 pg'],
+      ['Hematologi', 'MCHC', '32 – 36 g/dL'],
+      ['Hematologi', 'RDW (Red Cell Distribution Width)', '11,5 – 14,5 %'],
+      ['Hematologi', 'Retikulosit', '0,5 – 2,0 %'],
+      ['Hematologi', 'LED (Laju Endap Darah) Laki-laki', '0 – 15 mm/jam'],
+      ['Hematologi', 'LED (Laju Endap Darah) Perempuan', '0 – 20 mm/jam'],
+      ['Hematologi', 'Basofil', '0 – 1 %'],
+      ['Hematologi', 'Eosinofil', '1 – 3 %'],
+      ['Hematologi', 'Neutrofil Batang', '2 – 6 %'],
+      ['Hematologi', 'Neutrofil Segmen', '50 – 70 %'],
+      ['Hematologi', 'Limfosit', '20 – 40 %'],
+      ['Hematologi', 'Monosit', '2 – 8 %'],
+
+      // KOAGULASI & BESI (23-32)
+      ['Koagulasi', 'Bleeding Time (Waktu Perdarahan)', '1 – 6 menit'],
+      ['Koagulasi', 'Clotting Time (Waktu Pembekuan)', '5 – 15 menit'],
+      ['Koagulasi', 'PT (Prothrombin Time)', '11 – 13,5 detik'],
+      ['Koagulasi', 'INR (Normal / Terapi Warfarin)', '0,8 – 1,2 / Target 2,0 – 3,0'],
+      ['Koagulasi', 'aPTT', '25 – 35 detik'],
+      ['Koagulasi', 'D-Dimer', '< 500 ng/mL (< 0,5 µg/mL)'],
+      ['Koagulasi', 'Fibrinogen', '200 – 400 mg/dL'],
+      ['Status Besi', 'Serum Iron (SI)', '60 – 170 µg/dL'],
+      ['Status Besi', 'TIBC (Total Iron Binding Capacity)', '240 – 450 µg/dL'],
+      ['Status Besi', 'Feritin Serum', '30 – 300 ng/mL (L) / 15 – 150 ng/mL (P)'],
+
+      // KIMIA DARAH & METABOLIK (33-46)
+      ['Metabolik', 'Glukosa Darah Puasa (GDP)', '70 – 99 mg/dL'],
+      ['Metabolik', 'Glukosa Darah 2 Jam PP / Sewaktu', '< 140 mg/dL (2JPP) / < 200 mg/dL (GDS)'],
+      ['Metabolik', 'HbA1c', '< 5,7 % (Normal) / ≥ 6,5 % (Diabetes)'],
+      ['Profil Lipid', 'Kolesterol Total', '< 200 mg/dL'],
+      ['Profil Lipid', 'LDL Kolesterol', '< 100 mg/dL (Optimal)'],
+      ['Profil Lipid', 'HDL Kolesterol', '> 40 mg/dL (L) / > 50 mg/dL (P)'],
+      ['Profil Lipid', 'Trigliserida', '< 150 mg/dL'],
+      ['Metabolik', 'Asam Urat (Laki-laki)', '3,5 – 7,0 mg/dL'],
+      ['Metabolik', 'Asam Urat (Perempuan)', '2,5 – 6,0 mg/dL'],
+      ['Jantung', 'Troponin I', '< 0,04 ng/mL'],
+      ['Jantung', 'Troponin T', '< 0,01 ng/mL (hs-cTnT < 14 ng/L)'],
+      ['Jantung', 'CK-MB', '< 25 U/L (< 5% Total CK)'],
+      ['Jantung', 'NT-proBNP', '< 125 pg/mL (< 75 th) / < 450 pg/mL (≥ 75 th)'],
+      ['Inflamasi', 'CRP (C-Reactive Protein)', '< 5 mg/L (< 0,5 mg/dL)'],
+
+      // FUNGSI GINJAL & ELEKTROLIT (47-58)
+      ['Ginjal', 'Ureum', '15 – 40 mg/dL'],
+      ['Ginjal', 'BUN (Blood Urea Nitrogen)', '7 – 20 mg/dL'],
+      ['Ginjal', 'Kreatinin Serum (Laki-laki)', '0,7 – 1,3 mg/dL'],
+      ['Ginjal', 'Kreatinin Serum (Perempuan)', '0,6 – 1,1 mg/dL'],
+      ['Ginjal', 'eGFR Normal', '≥ 90 mL/menit/1,73 m²'],
+      ['Elektrolit', 'Natrium (Na⁺)', '135 – 145 mEq/L'],
+      ['Elektrolit', 'Kalium (K⁺)', '3,5 – 5,0 mEq/L'],
+      ['Elektrolit', 'Klorida (Cl⁻)', '98 – 106 mEq/L'],
+      ['Elektrolit', 'Kalsium Total (Ca)', '8,5 – 10,5 mg/dL'],
+      ['Elektrolit', 'Kalsium Ion (Ca²⁺)', '4,5 – 5,3 mg/dL (1,12 – 1,32 mmol/L)'],
+      ['Elektrolit', 'Magnesium (Mg)', '1,7 – 2,2 mg/dL'],
+      ['Elektrolit', 'Fosfat (PO₄)', '2,5 – 4,5 mg/dL'],
+
+      // FUNGSI HATI & PANKREAS (59-72)
+      ['Hati', 'SGOT / AST', '5 – 40 U/L'],
+      ['Hati', 'SGPT / ALT', '7 – 56 U/L'],
+      ['Hati', 'Bilirubin Total', '0,2 – 1,2 mg/dL'],
+      ['Hati', 'Bilirubin Direk (Terkonjugasi)', '0,0 – 0,3 mg/dL'],
+      ['Hati', 'Bilirubin Indirek', '0,2 – 0,9 mg/dL'],
+      ['Hati', 'Alkali Fosfatase (ALP)', '44 – 147 U/L'],
+      ['Hati', 'Gamma-GT (GGT)', '9 – 48 U/L'],
+      ['Hati', 'Protein Total', '6,0 – 8,3 g/dL'],
+      ['Hati', 'Albumin Serum', '3,5 – 5,0 g/dL'],
+      ['Hati', 'Globulin', '2,0 – 3,5 g/dL'],
+      ['Pankreas', 'Amilase Serum', '30 – 110 U/L'],
+      ['Pankreas', 'Lipase Serum', '10 – 140 U/L'],
+      ['Infeksi', 'Prokalsitonin (PCT)', '< 0,05 ng/mL (Sepsis > 2,0 ng/mL)'],
+      ['Metabolik', 'Laktat Darah Arteri', '0,5 – 1,6 mmol/L'],
+
+      // ENDOKRIN & HORMON (73-82)
+      ['Endokrin', 'TSH (Thyroid Stimulating Hormone)', '0,4 – 4,0 mIU/L'],
+      ['Endokrin', 'Free T4 (FT4)', '0,8 – 1,8 ng/dL (10 – 23 pmol/L)'],
+      ['Endokrin', 'Free T3 (FT3)', '2,3 – 4,2 pg/mL'],
+      ['Endokrin', 'Kortisol Pagi (08.00)', '5 – 25 µg/dL'],
+      ['Endokrin', 'Hormon Paratiroid (PTH Intact)', '10 – 65 pg/mL'],
+      ['Endokrin', 'Prolaktin', '2 – 18 ng/mL (L) / 2 – 29 ng/mL (P tidak hamil)'],
+      ['Endokrin', 'β-hCG Serum (Tidak Hamil)', '< 5 mIU/mL'],
+      ['Endokrin', 'PSA (Prostate Specific Antigen)', '< 4,0 ng/mL'],
+      ['Endokrin', 'AFP (Alpha-Fetoprotein)', '< 10 ng/mL'],
+      ['Endokrin', 'CEA (Carcinoembryonic Antigen)', '< 2,5 ng/mL (Non-perokok)'],
+
+      // ANALISA GAS DARAH / AGD (83-89)
+      ['AGD', 'pH Darah Arteri', '7,35 – 7,45'],
+      ['AGD', 'PaCO₂', '35 – 45 mmHg'],
+      ['AGD', 'PaO₂', '80 – 100 mmHg'],
+      ['AGD', 'HCO₃⁻ (Bikarbonat)', '22 – 26 mEq/L'],
+      ['AGD', 'Base Excess (BE)', '-2 s/d +2 mEq/L'],
+      ['AGD', 'SaO₂ (Saturasi Oksigen Arteri)', '95 – 100 %'],
+      ['AGD', 'Anion Gap Serum', '8 – 16 mEq/L'],
+
+      // URINALISIS (90-98)
+      ['Urin', 'pH Urin', '4,5 – 8,0'],
+      ['Urin', 'Berat Jenis (BJ) Urin', '1,005 – 1,030'],
+      ['Urin', 'Protein Urin', 'Negatif (< 150 mg/24 jam)'],
+      ['Urin', 'Glukosa / Keton / Bilirubin Urin', 'Negatif'],
+      ['Urin', 'Nitrit & Leukosit Esterase', 'Negatif'],
+      ['Urin', 'Eritrosit Sedimen Urin', '0 – 2 /LPB'],
+      ['Urin', 'Leukosit Sedimen Urin', '0 – 5 /LPB'],
+      ['Urin', 'Mikroalbuminuria', '30 – 300 mg/24 jam'],
+      ['Urin', 'Osmolalitas Urin', '300 – 900 mOsm/kg'],
+
+      // CAIRAN SEREBROSPINAL / LCS (99-104)
+      ['LCS', 'Tekanan Pembukaan LCS', '70 – 180 mmH₂O'],
+      ['LCS', 'Tampilan Makroskopis LCS', 'Jernih, tidak berwarna'],
+      ['LCS', 'Jumlah Sel LCS (Dewasa)', '0 – 5 sel/µL (Dominan limfosit)'],
+      ['LCS', 'Protein LCS', '15 – 45 mg/dL'],
+      ['LCS', 'Glukosa LCS', '50 – 80 mg/dL (≥ 2/3 glukosa darah)'],
+      ['LCS', 'Rasio Glukosa LCS / Darah', '≥ 0,6']
+    ];
+
     function openLabModal() {
-      document.getElementById('modal-lab').classList.remove('hidden');
       document.getElementById('lab-search-input').value = '';
       renderLabTable();
+      document.getElementById('modal-lab').classList.remove('hidden');
     }
 
     function closeLabModal() {
@@ -3321,31 +3483,83 @@
     }
 
     function renderLabTable() {
+      const q = (document.getElementById('lab-search-input')?.value || '').trim().toLowerCase();
       const body = document.getElementById('lab-table-body');
-      const q = (document.getElementById('lab-search-input').value || '').trim().toLowerCase();
-      const filtered = LAB_REFERENCE_DATA.filter(item =>
-        !q || item.name.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q) || item.val.toLowerCase().includes(q)
+      const filtered = LAB_REFERENCE_DATA.filter(([cat, name, val]) =>
+        !q || cat.toLowerCase().includes(q) || name.toLowerCase().includes(q) || val.toLowerCase().includes(q)
       );
 
-      if (filtered.length === 0) {
-        body.innerHTML = `<div class="py-8 text-center text-slate-400">Parameter tidak ditemukan.</div>`;
+      if (!filtered.length) {
+        body.innerHTML = `<div class="py-8 text-center text-slate-400">Parameter laboratorium tidak ditemukan.</div>`;
         return;
       }
 
-      body.innerHTML = filtered.map(item => `
-        <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+      body.innerHTML = filtered.map(([cat, name, val]) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#1C8C7A] block">${escapeHtml(item.cat)}</span>
-            <span class="font-bold text-[#0A2A3A]">${escapeHtml(item.name)}</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#1C8C7A]">${escapeHtml(cat)}</span>
+            <div class="font-bold text-[#0A2A3A] text-xs sm:text-sm">${escapeHtml(name)}</div>
           </div>
-          <span class="font-mono font-extrabold text-[#0A2A3A] bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">${escapeHtml(item.val)}</span>
+          <div class="font-mono font-extrabold text-xs text-[#0A2A3A] bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-right shrink-0">
+            ${escapeHtml(val)}
+          </div>
         </div>
       `).join('');
     }
 
-    // =========================================================================
-    // 16. WIDGET KALKULATOR SAINTIFIK & DRAG-AND-DROP
-    // =========================================================================
+    // =====================================================================
+    // KALKULATOR SAINTIFIK MENGAMBANG (DRAGGABLE)
+    // =====================================================================
+    function initDraggableCalc() {
+      const widget = document.getElementById('calc-widget');
+      const header = document.getElementById('calc-drag-header');
+      if (!widget || !header) return;
+
+      let dragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      const onDown = (clientX, clientY) => {
+        dragging = true;
+        const rect = widget.getBoundingClientRect();
+        widget.style.right = 'auto';
+        widget.style.left = rect.left + 'px';
+        widget.style.top = rect.top + 'px';
+        startX = clientX;
+        startY = clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        const maxLeft = Math.max(0, window.innerWidth - widget.offsetWidth);
+        const maxTop = Math.max(0, window.innerHeight - widget.offsetHeight);
+        const nextLeft = Math.min(maxLeft, Math.max(0, origLeft + (clientX - startX)));
+        const nextTop = Math.min(maxTop, Math.max(0, origTop + (clientY - startY)));
+        widget.style.left = nextLeft + 'px';
+        widget.style.top = nextTop + 'px';
+      };
+
+      header.addEventListener('mousedown', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        onDown(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', () => { dragging = false; });
+
+      header.addEventListener('touchstart', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        const t = e.touches[0];
+        onDown(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', () => { dragging = false; });
+    }
+
     function toggleCalcWidget() {
       document.getElementById('calc-widget').classList.toggle('hidden');
     }
@@ -3370,8 +3584,8 @@
       if (!calcExpr) return;
       try {
         let parsed = calcExpr
-          .replace(/ANS/g, `(${calcLastAns})`)
           .replace(/π/g, 'Math.PI')
+          .replace(/ANS/g, `(${calcLastAns})`)
           .replace(/√\(/g, 'Math.sqrt(')
           .replace(/sin\(/g, 'Math.sin((Math.PI/180)*')
           .replace(/cos\(/g, 'Math.cos((Math.PI/180)*')
@@ -3385,96 +3599,22 @@
 
         const openCount = (parsed.match(/\(/g) || []).length;
         const closeCount = (parsed.match(/\)/g) || []).length;
-        if (openCount > closeCount) parsed += ')'.repeat(openCount - closeCount);
+        if (openCount > closeCount) {
+          parsed += ')'.repeat(openCount - closeCount);
+        }
 
-        const result = Function('"use strict"; return (' + parsed + ')')();
-        if (!Number.isFinite(result)) throw new Error('Math Error');
-
-        const formatted = Number.isInteger(result) ? String(result) : String(+result.toFixed(6));
-        document.getElementById('calc-history-line').textContent = calcExpr + ' =';
-        document.getElementById('calc-display').value = formatted;
-        calcLastAns = formatted;
-        calcExpr = formatted;
+        const result = Function(`"use strict"; return (${parsed});`)();
+        if (typeof result !== 'number' || !isFinite(result)) throw new Error('Error');
+        const rounded = Math.round(result * 1e8) / 1e8;
+        document.getElementById('calc-history-line').textContent = `${calcExpr} =`;
+        calcLastAns = rounded;
+        calcExpr = String(rounded);
+        document.getElementById('calc-display').value = calcExpr;
       } catch (_) {
         document.getElementById('calc-display').value = 'Error';
         calcExpr = '';
       }
     }
-
-    function initDraggableCalculator() {
-      const widget = document.getElementById('calc-widget');
-      const header = document.getElementById('calc-drag-header');
-      if (!widget || !header) return;
-
-      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
-
-      const onStart = (clientX, clientY) => {
-        dragging = true;
-        const rect = widget.getBoundingClientRect();
-        widget.style.right = 'auto';
-        widget.style.left = rect.left + 'px';
-        widget.style.top = rect.top + 'px';
-        startX = clientX;
-        startY = clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-      };
-
-      const onMove = (clientX, clientY) => {
-        if (!dragging) return;
-        const maxLeft = window.innerWidth - widget.offsetWidth - 8;
-        const maxTop = window.innerHeight - widget.offsetHeight - 8;
-        const nextLeft = Math.min(Math.max(8, origLeft + (clientX - startX)), Math.max(8, maxLeft));
-        const nextTop = Math.min(Math.max(8, origTop + (clientY - startY)), Math.max(8, maxTop));
-        widget.style.left = nextLeft + 'px';
-        widget.style.top = nextTop + 'px';
-      };
-
-      header.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
-      document.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-      document.addEventListener('mouseup', () => { dragging = false; });
-
-      header.addEventListener('touchstart', e => {
-        if (e.touches[0]) onStart(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      document.addEventListener('touchmove', e => {
-        if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      document.addEventListener('touchend', () => { dragging = false; });
-    }
-
-    // =========================================================================
-    // 17. INISIALISASI SAAT HALAMAN DIMUAT
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      loadLocalState();
-      renderLandingProducts();
-      startUknpdpdCountdown();
-      initDraggableCalculator();
-
-      if (currentUser && currentUser.username) {
-        enterPortalDashboard();
-      } else {
-        switchMainView('landing');
-        loadPackagesFromServer(false);
-      }
-
-      document.addEventListener('keydown', (e) => {
-        const viewer = document.getElementById('modal-pembahasan-viewer');
-        const viewerOpen = viewer && !viewer.classList.contains('hidden');
-
-        if (e.key === 'Escape') {
-          closePembahasanViewer();
-          closeLabModal();
-          closeAuthModal();
-          closeTokenModal();
-        } else if (viewerOpen && e.key === 'ArrowLeft') {
-          stepViewerPage(-1);
-        } else if (viewerOpen && e.key === 'ArrowRight') {
-          stepViewerPage(1);
-        }
-      });
-    });
   </script>
 </body>
 </html>
